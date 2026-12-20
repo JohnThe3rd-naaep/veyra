@@ -1,5 +1,8 @@
 name: Build unsigned IPA
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -69,3 +72,13 @@ jobs:
           name: Veyra-ipa
           path: dist/*.ipa
           if-no-files-found: error
+
+      - name: Publish Veyra v0.3 release
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'release: v0.3')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3
+          target_commitish: ${{ github.sha }}
+          name: Veyra v0.3
+          generate_release_notes: true
+          files: dist/*.ipa
