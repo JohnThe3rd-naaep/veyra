@@ -35,7 +35,7 @@ final class ExtensionRuntimeService {
             guard let encoded = value.addingPercentEncoding(withAllowedCharacters: allowed) else {
                 throw ExtensionRuntimeError.invalidParameter(name)
             }
-            resolved = resolved.replacingOccurrences(of: "{\\(name)}", with: encoded)
+            resolved = resolved.replacingOccurrences(of: "{\(name)}", with: encoded)
         }
 
         guard !resolved.contains("{"), !resolved.contains("}"),
@@ -75,7 +75,7 @@ final class ExtensionRuntimeService {
 
 private extension ExtensionEndpoint {
     var parameterNames: [String] {
-        let pattern = #"\\{([A-Za-z0-9_]+)\\}"#
+        let pattern = #"\{([A-Za-z0-9_]+)\}"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let range = NSRange(urlTemplate.startIndex..<urlTemplate.endIndex, in: urlTemplate)
         var seen = Set<String>()
@@ -99,12 +99,12 @@ private enum ExtensionRuntimeError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupportedMethod(let method): return "The HTTP method \\(method) is not supported."
-        case .missingParameter(let name): return "Enter a value for \\(name)."
-        case .invalidParameter(let name): return "The value for \\(name) could not be encoded."
+        case .unsupportedMethod(let method): return "The HTTP method \(method) is not supported."
+        case .missingParameter(let name): return "Enter a value for \(name)."
+        case .invalidParameter(let name): return "The value for \(name) could not be encoded."
         case .invalidURL: return "The resolved endpoint URL is invalid or uses an unsupported scheme."
         case .invalidResponse: return "The endpoint did not return a valid HTTP response."
-        case .httpStatus(let code): return "The endpoint returned HTTP \\(code)."
+        case .httpStatus(let code): return "The endpoint returned HTTP \(code)."
         case .responseTooLarge: return "The response exceeds the 512 KB test limit."
         case .nonTextResponse: return "The endpoint returned data that is not UTF-8 text or JSON."
         }
