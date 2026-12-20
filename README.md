@@ -4,7 +4,14 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (latest — glass interface, animated aurora shader, new logo, redesigned Settings, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Both include `Veyra-unsigned.ipa`.
+> **Releases:** [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (latest — launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+
+### What's new in 0.6
+
+- **Launch screen overlay** (`Sources/Views/LaunchOverlayView.swift`) — appears over the app when it opens: pulsing glass "V" logo, "VEYRA · ANIME · MOVIES · SERIES", a short loading state, then a frosted **Join our Discord server** card, a credits card and a dismiss button ("Continue to Veyra", plus an ✕ in the top corner).
+- **Credits on the launch screen** — *"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, and *"For updates, join the Discord server."*
+- **Settings → Community** — paste and save your Discord invite link (`https://discord.gg/…` or `discord.com/invite/…`, stored on-device in `discordInviteURL`), open it for testing, toggle **Show launch screen** on/off, and **Preview Launch Screen**. The Join button opens the saved invite in Veyra's in-app browser; until an invite is saved it shows a short hint pointing to Settings → Community. No invite is bundled in the repo.
+- Credits updated in Settings (Design: Kyuuuz 💗) and version bumped to `0.6.0`.
 
 ### What's new in 0.5
 
@@ -81,6 +88,25 @@ Open it from the **Open Link** pill on Home or the **Search → Open a Link** to
 | Direct `.m3u8` (HLS) link | **Play Now** only — HLS is a playlist of segments, not one file, so it is not saved to Downloads. |
 
 The same direct-link rules apply in the detail page's **Watch / Download** sheet (anime episodes, series seasons/episodes, or movies), where playback updates your progress and Continue Watching row.
+
+---
+
+## Launch screen & Discord
+
+When Veyra opens, `LaunchOverlayView` covers the app with a splash/loading screen:
+
+- pulsing glass "V" logo, **VEYRA** wordmark and tagline, brief "Loading your library…" state;
+- a **Join our Discord server** card with a **Join Discord Server** button;
+- a credits card: *"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*;
+- **Continue to Veyra** and a top-corner ✕ to dismiss.
+
+**Discord invite:** the repo does not bundle a Discord server or invite. To connect one:
+
+1. Create a Discord server and generate an invite link (`https://discord.gg/…` or `https://discord.com/invite/…`).
+2. In Veyra open **Settings → Community**, paste the invite and tap **Save Invite** (stored on-device under `discordInviteURL`).
+3. Toggle **Show launch screen** to control whether the overlay appears on launch; **Preview Launch Screen** shows it immediately.
+
+Until an invite is saved, tapping **Join Discord Server** shows a short hint pointing to Settings → Community. You can also change the default by setting `discordInviteURL` in `SettingsView` / `LaunchOverlayView` (`@AppStorage("discordInviteURL")`).
 
 ---
 
@@ -161,7 +187,8 @@ veyra/
 │  │  ├─ PlayerView.swift          # AVPlayerViewController wrapper + progress reporting
 │  │  ├─ DownloadsView.swift       # Downloads tab + DownloadRow
 │  │  ├─ LibraryView.swift         # Library tab + LibraryRow
-│  │  ├─ SettingsView.swift        # Settings (TMDB key, credits, …) + SupportedSitesSheet
+│  │  ├─ SettingsView.swift        # Settings (appearance, TMDB key, providers, community, credits, …) + SupportedSitesSheet
+│  │  ├─ LaunchOverlayView.swift   # Launch/loading overlay: Discord card, credits, dismiss button
 │  │  ├─ ProvidersView.swift       # ProvidersSheet (manage/import/export) + ProviderEditorSheet
 │  │  └─ SafariView.swift          # SFSafariViewController wrapper
 │  └─ Assets.xcassets/AppIcon.appiconset/  # 1024px app icon
@@ -182,7 +209,8 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
 
-- **v0.5 (latest):** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
+- **v0.6 (latest):** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
+- **v0.5:** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
 - **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
 
 Download the IPA straight from there and sign it (see below).
@@ -279,7 +307,9 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 ## Credits
 
-- **Created by [@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** — code, design, logo, providers and everything in between.
+- **Created by [@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** — code, logo, providers and everything in between.
+- **Design:** Thank you to **Kyuuuz** for the design 💗
+- **Thank you to JohnThe3rd 💗**
 - **Anime metadata & artwork:** [AniList](https://anilist.co) — thank you for the public GraphQL API.
 - **Movie & series metadata & artwork:** [TMDB](https://www.themoviedb.org) — *This product uses the TMDB API but is not endorsed or certified by TMDB.*
 - **Built with:** SwiftUI, AVKit, SafariServices, UniformTypeIdentifiers and URLSession (Apple).

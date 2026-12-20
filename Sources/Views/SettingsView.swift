@@ -6,6 +6,8 @@ struct SettingsView: View {
     @EnvironmentObject private var providers: ProviderStore
     @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @AppStorage("auroraEnabled") private var auroraEnabled = true
+    @AppStorage("discordInviteURL") private var discordInviteURL = ""
+    @AppStorage("showLaunchScreen") private var showLaunchScreen = true
 
     @State private var showSupportedSites = false
     @State private var showProviders = false
@@ -16,9 +18,13 @@ struct SettingsView: View {
     @State private var tmdbDraft = ""
     @State private var tmdbMessage: String?
     @State private var tmdbMessageIsError = false
+    @State private var discordDraft = ""
+    @State private var discordMessage: String?
+    @State private var discordMessageIsError = false
+    @State private var showLaunchPreview = false
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.6"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -35,6 +41,7 @@ struct SettingsView: View {
                         appearanceCard
                         tmdbCard
                         providersCard
+                        communityCard
                         downloadsCard
                         libraryCard
                         legalCard
@@ -52,6 +59,12 @@ struct SettingsView: View {
         }
         .onAppear {
             tmdbDraft = tmdbAPIKey
+            discordDraft = discordInviteURL
+        }
+        .fullScreenCover(isPresented: $showLaunchPreview) {
+            LaunchOverlayView {
+                showLaunchPreview = false
+            }
         }
         .sheet(isPresented: $showSupportedSites) {
             SupportedSitesSheet()
@@ -354,6 +367,155 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Community (Discord + launch screen)
+
+    private var validDiscordInvite: URL? {
+        let trimmed = discordInviteURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else { return nil }
+        return url
+    }
+
+    private var communityCard: some View {
+        settingsCard(title: "Community", icon: "bubble.left.and.bubble.right.fill") {
+            Text("The launch screen's Join Discord Server button opens this invite link. Paste your server's invite (for example https://discord.gg/xxxxxx); it's stored only on this device.")
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(Color.vTextSecondary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 6) {
+                Image(systemName: validDiscordInvite == nil ? "circle" : "checkmark.circle.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(validDiscordInvite == nil ? Color.vTextTertiary : Color.vSuccess)
+                Text(validDiscordInvite == nil ? "No invite saved — the Join button shows a hint until you add one" : "Invite saved — the Join button opens it in Veyra's browser")
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(validDiscordInvite == nil ? Color.vTextTertiary : Color.vTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            TextField(
+                "",
+                text: $discordDraft,
+                prompt: Text(discordInviteURL.isEmpty ? "https://discord.gg/your-invite" : discordInviteURL)
+                    .foregroundColor(Color.vTextTertiary)
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled(true)
+            .keyboardType(.URL)
+            .font(.system(size: 12.5, weight: .medium, design: .monospaced))
+            .foregroundStyle(Color.vText)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.white.opacity(0.06))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+            }
+            .onChange(of: discordDraft) { _, _ in
+                discordMessage = nil
+            }
+
+            if let discordMessage = discordMessage {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: discordMessageIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(discordMessageIsError ? Color.vDanger : Color.vSuccess)
+                        .padding(.top, 1)
+                    Text(discordMessage)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(discordMessageIsError ? Color.vDanger : Color.vText)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Button {
+                saveDiscordInvite()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark")
+                    Text("Save Invite")
+                }
+            }
+            .buttonStyle(PrimaryGlowButtonStyle())
+
+            if let url = validDiscordInvite {
+                Button {
+                    webURL = WebURL(url: url)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.up.right.square")
+                        Text("Open Discord Invite")
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+            }
+
+            Divider().overlay(Color.white.opacity(0.10))
+
+            Toggle(isOn: $showLaunchScreen) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Show launch screen")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                    Text("Shows the Veyra loading screen with the Discord button and credits when the app opens.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.vTextSecondary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Color.vVeyra)
+
+            Button {
+                showLaunchPreview = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "eye.fill")
+                    Text("Preview Launch Screen")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+        }
+    }
+
+    private func saveDiscordInvite() {
+        let trimmed = discordDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            discordInviteURL = ""
+            discordDraft = ""
+            discordMessageIsError = false
+            discordMessage = "Invite cleared. The launch screen's Join button will show a hint until you add one."
+            return
+        }
+
+        let candidate = trimmed.contains("://") ? trimmed : "https://" + trimmed
+        guard let url = URL(string: candidate),
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty else {
+            discordMessageIsError = true
+            discordMessage = "That doesn't look like a valid link. Try something like https://discord.gg/xxxxxx."
+            return
+        }
+
+        let lowerHost = host.lowercased()
+        guard lowerHost.contains("discord.gg") || lowerHost.contains("discord.com") || lowerHost.contains("discordapp.com") else {
+            discordMessageIsError = true
+            discordMessage = "Use a Discord invite link (discord.gg/… or discord.com/invite/…)."
+            return
+        }
+
+        discordInviteURL = url.absoluteString
+        discordDraft = url.absoluteString
+        discordMessageIsError = false
+        discordMessage = "Saved. The launch screen's Join Discord Server button now opens this invite."
+    }
+
     // MARK: - Downloads
 
     private var downloadsCard: some View {
@@ -487,7 +649,7 @@ struct SettingsView: View {
                     Text("Created by @JohnThe3rd-naaep")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.vText)
-                    Text("Code, design, providers and everything in between.")
+                    Text("Design by Kyuuuz 💗  •  Thank you to JohnThe3rd 💗")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Color.vTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -501,9 +663,10 @@ struct SettingsView: View {
                     .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
             )
 
+            creditRow(icon: "paintbrush.fill", title: "Design", value: "Kyuuuz 💗")
             creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
             creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
-            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · AVKit · SafariServices · Metal")
+            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · Metal · AVKit · SafariServices")
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
                 .font(.system(size: 10.5, weight: .medium))
@@ -560,6 +723,9 @@ struct SettingsView: View {
             Text("Created by @JohnThe3rd-naaep")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.vLilac)
+            Text("Thank you to Kyuuuz for the design 💗")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.vTextSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 10)

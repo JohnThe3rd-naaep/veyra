@@ -35,40 +35,59 @@ final class AppState: ObservableObject {
 struct RootTabView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var downloads: DownloadManager
+    @AppStorage("showLaunchScreen") private var showLaunchScreen = true
+    @State private var showLaunchOverlay = false
 
     var body: some View {
-        TabView(selection: $appState.selectedTab) {
-            HomeView()
-                .tabItem {
-                    Label("Home", systemImage: "house.fill")
-                }
-                .tag(AppTab.home)
+        ZStack {
+            TabView(selection: $appState.selectedTab) {
+                HomeView()
+                    .tabItem {
+                        Label("Home", systemImage: "house.fill")
+                    }
+                    .tag(AppTab.home)
 
-            SearchView()
-                .tabItem {
-                    Label("Search", systemImage: "magnifyingglass")
-                }
-                .tag(AppTab.search)
+                SearchView()
+                    .tabItem {
+                        Label("Search", systemImage: "magnifyingglass")
+                    }
+                    .tag(AppTab.search)
 
-            LibraryView()
-                .tabItem {
-                    Label("Library", systemImage: "rectangle.stack.fill")
-                }
-                .tag(AppTab.library)
+                LibraryView()
+                    .tabItem {
+                        Label("Library", systemImage: "rectangle.stack.fill")
+                    }
+                    .tag(AppTab.library)
 
-            DownloadsView()
-                .tabItem {
-                    Label("Downloads", systemImage: "arrow.down.circle.fill")
-                }
-                .badge(downloads.activeCount)
-                .tag(AppTab.downloads)
+                DownloadsView()
+                    .tabItem {
+                        Label("Downloads", systemImage: "arrow.down.circle.fill")
+                    }
+                    .badge(downloads.activeCount)
+                    .tag(AppTab.downloads)
 
-            SettingsView()
-                .tabItem {
-                    Label("Settings", systemImage: "gearshape.fill")
+                SettingsView()
+                    .tabItem {
+                        Label("Settings", systemImage: "gearshape.fill")
+                    }
+                    .tag(AppTab.settings)
+            }
+            .tint(Color.vLilac)
+
+            if showLaunchOverlay {
+                LaunchOverlayView {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        showLaunchOverlay = false
+                    }
                 }
-                .tag(AppTab.settings)
+                .transition(.opacity)
+                .zIndex(5)
+            }
         }
-        .tint(Color.vLilac)
+        .onAppear {
+            if showLaunchScreen && !showLaunchOverlay {
+                showLaunchOverlay = true
+            }
+        }
     }
 }
