@@ -373,3 +373,9 @@ Veyra recognises these Mangayomi catalogues:
 - Manga + anime: `https://m2k3a.github.io/mangayomi-extensions/index.json`
 
 Use **Extensions → Repositories** and choose the matching **Add Mangayomi … Catalogue** shortcut, or paste either URL manually. Both are saved as catalogue-only repositories. Their entries target the Mangayomi extension runtime, which Veyra does not implement; they are therefore not shown as installable Veyra extensions and their downloaded scripts are never executed. This is catalogue recognition, not runtime compatibility.
+
+## Stremio add-on manifest recognition
+
+Veyra can recognise a Stremio add-on `manifest.json` URL when it is pasted into **Extensions → Repositories → Add Repository**. It reads the add-on name, version, declared content types and catalogue/metadata resource names so the manifest can be identified.
+
+This is manifest recognition only. Stremio add-ons use a different API protocol from Veyra's declarative extension packages. This compatibility layer does not execute add-on code and does not enable stream resources or retrieve media streams. Add-ons are therefore saved as catalogue-only entries, not installable Veyra extensions.
