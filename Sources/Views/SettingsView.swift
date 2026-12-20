@@ -205,7 +205,7 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(Color.vViolet)
+            .tint(Color.vVeyra)
         }
     }
 
