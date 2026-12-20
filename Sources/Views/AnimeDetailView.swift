@@ -612,7 +612,7 @@ struct AnimeDetailView: View {
         )
     }
 
-    // MARK: - Your legal providers (search shortcuts)
+    // MARK: - Your providers (search shortcuts)
 
     @ViewBuilder
     private var providersSection: some View {
@@ -647,13 +647,13 @@ struct AnimeDetailView: View {
         return media.displayTitle
     }
 
-    private func openProvider(_ provider: LegalProvider) {
+    private func openProvider(_ provider: StreamingProvider) {
         if let url = provider.searchURL(for: providerSearchTitle) {
             webURL = WebURL(url: url)
         }
     }
 
-    private func providerCard(_ provider: LegalProvider) -> some View {
+    private func providerCard(_ provider: StreamingProvider) -> some View {
         HStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -694,7 +694,7 @@ struct AnimeDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(
                 title: media.isMovie ? "Streams & Downloads" : "Episodes & Streams",
-                subtitle: "Play or download from a direct link you're allowed to use"
+                subtitle: "Play or download from a direct link"
             )
 
             GlowCard {
@@ -745,7 +745,7 @@ struct AnimeDetailView: View {
                     }
                     .buttonStyle(SecondaryButtonStyle())
 
-                    Text("Paste a link from your own media server or another source you're authorised to use. Veyra doesn't extract streams from third-party sites or bypass DRM.")
+                    Text("Paste a link from your own media server or another source you want to use. Veyra plays the link as-is.")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(Color.vTextTertiary)
                         .lineSpacing(2)
@@ -858,7 +858,7 @@ struct AnimeDetailView: View {
     }
 
     private var footerNote: some View {
-        Text("Veyra doesn't host or supply streams. Official links open in the in-app browser; playback and downloads use direct links you provide.")
+        Text("Official links open in Veyra's in-app browser; playback and downloads use the direct links you provide.")
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(Color.vTextTertiary)
             .multilineTextAlignment(.center)

@@ -18,9 +18,9 @@ enum DirectMediaKind: String {
     }
 }
 
-// MARK: - Legal services
+// MARK: - Streaming services
 
-struct LegalService: Identifiable, Hashable {
+struct StreamingService: Identifiable, Hashable {
     let id: String
     let name: String
     let domains: [String]
@@ -29,7 +29,7 @@ struct LegalService: Identifiable, Hashable {
 }
 
 enum LinkInspection: Equatable {
-    case legalService(LegalService)
+    case streamingService(StreamingService)
     case directMedia(DirectMediaKind, ext: String)
     case webPage
     case invalid
@@ -39,107 +39,107 @@ enum LinkInspection: Equatable {
 
 enum LinkInspector {
     /// Streaming services that are opened in the in-app browser.
-    /// Veyra never extracts, proxies, or downloads streams from these services.
-    static let legalServices: [LegalService] = [
-        LegalService(
+    /// These entries are only used to recognise hostnames and label pasted links.
+    static let services: [StreamingService] = [
+        StreamingService(
             id: "crunchyroll",
             name: "Crunchyroll",
             domains: ["crunchyroll.com"],
             tagline: "Official anime streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "netflix",
             name: "Netflix",
             domains: ["netflix.com"],
             tagline: "Official anime catalogue",
             systemImage: "tv.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "hidive",
             name: "HIDIVE",
             domains: ["hidive.com"],
             tagline: "Official anime streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "primevideo",
             name: "Prime Video",
             domains: ["primevideo.com", "amazon.com", "amazon.co.uk", "amazon.de", "amazon.co.jp", "amazon.ca", "amazon.com.au"],
             tagline: "Official streaming",
             systemImage: "play.circle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "disneyplus",
             name: "Disney+",
             domains: ["disneyplus.com"],
             tagline: "Official streaming",
             systemImage: "sparkles"
         ),
-        LegalService(
+        StreamingService(
             id: "hulu",
             name: "Hulu",
             domains: ["hulu.com"],
             tagline: "Official streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "max",
             name: "Max",
             domains: ["max.com", "hbomax.com"],
             tagline: "Official streaming",
             systemImage: "tv.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "tubi",
             name: "Tubi",
             domains: ["tubi.tv", "tubitv.com"],
             tagline: "Free ad-supported streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "plutotv",
             name: "Pluto TV",
             domains: ["pluto.tv"],
             tagline: "Free ad-supported streaming",
             systemImage: "tv.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "retrocrush",
             name: "RetroCrush",
             domains: ["retrocrush.tv"],
             tagline: "Classic anime streaming",
             systemImage: "film.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "youtube",
             name: "YouTube",
             domains: ["youtube.com", "youtu.be", "m.youtube.com", "music.youtube.com"],
             tagline: "Official channels & trailers",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "bilibili",
             name: "Bilibili",
             domains: ["bilibili.tv", "bilibili.com"],
             tagline: "Licensed anime streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "iqiyi",
             name: "iQIYI",
             domains: ["iq.com", "iqiyi.com"],
             tagline: "Licensed anime streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "animeonegai",
             name: "Anime Onegai",
             domains: ["animeonegai.com"],
             tagline: "Licensed anime streaming",
             systemImage: "play.rectangle.fill"
         ),
-        LegalService(
+        StreamingService(
             id: "adn",
             name: "ADN",
             domains: ["animedigitalnetwork.fr"],
@@ -178,7 +178,7 @@ enum LinkInspector {
         }
 
         if let service = service(for: url) {
-            return (url, .legalService(service))
+            return (url, .streamingService(service))
         }
 
         let ext = url.pathExtension.lowercased()
@@ -192,9 +192,9 @@ enum LinkInspector {
         return (url, .webPage)
     }
 
-    static func service(for url: URL) -> LegalService? {
+    static func service(for url: URL) -> StreamingService? {
         guard let host = url.host?.lowercased() else { return nil }
-        return legalServices.first { service in
+        return services.first { service in
             service.domains.contains { domain in
                 host == domain || host.hasSuffix("." + domain)
             }

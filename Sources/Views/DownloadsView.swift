@@ -162,7 +162,7 @@ struct DownloadsView: View {
             EmptyStateView(
                 icon: "arrow.down.circle",
                 title: "Nothing downloaded yet",
-                message: "Open an anime, movie or series, tap Watch / Stream (or Choose Link), and paste a direct MP4, MOV or M4V link you're allowed to download. Saved files show up here for offline playback.",
+                message: "Open an anime, movie or series, tap Watch / Stream (or Choose Link), and paste a direct MP4, MOV or M4V link. Saved files show up here for offline playback.",
                 actionTitle: "Browse Titles",
                 action: { appState.openAnimeSearch() }
             )
@@ -190,7 +190,7 @@ struct DownloadsView: View {
     }
 
     private var footnote: some View {
-        Text("Downloads are saved from direct video links you provide. Veyra doesn't rip streams from streaming services.")
+        Text("Downloads are saved from the direct video links you provide.")
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(Color.vTextTertiary)
             .multilineTextAlignment(.center)

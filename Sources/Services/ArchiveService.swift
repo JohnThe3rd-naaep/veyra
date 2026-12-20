@@ -93,7 +93,7 @@ extension Media {
 
 // MARK: - Service
 
-/// Legal free catalog: public-domain and Creative Commons films from the Internet Archive.
+/// Free catalog: public-domain and Creative Commons films from the Internet Archive.
 /// - Search: advancedsearch.php (no API key)
 /// - Detail: metadata/{identifier} (metadata + direct MP4 / M4V / MOV files)
 final class ArchiveService {

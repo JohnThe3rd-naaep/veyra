@@ -8,9 +8,8 @@ struct StreamSheetRequest: Identifiable {
     let initialEpisode: Int
 }
 
-/// Lets the user pick an episode (and season for TV series) and paste a direct video link
-/// they're allowed to use. Veyra plays the link as-is; it never resolves or extracts streams
-/// from other pages.
+/// Lets the user pick an episode (and season for TV series) and paste a direct video link.
+/// Veyra plays the link as-is.
 struct StreamSheet: View {
     let media: Media
     let onPlay: (PlaybackRequest) -> Void
@@ -405,7 +404,7 @@ struct StreamSheet: View {
                     }
                 }
 
-            case .legalService(let service):
+            case .streamingService(let service):
                 infoRow(
                     icon: "safari.fill",
                     tint: Color.vGold,
@@ -506,7 +505,7 @@ struct StreamSheet: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Only play or download content you have the right to access. Veyra doesn't scrape streaming sites, bypass DRM, or supply streams — it plays the direct link you paste.")
+            Text("Veyra plays the direct link you paste as-is, with no extraction from other pages.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)

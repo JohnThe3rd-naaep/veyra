@@ -31,7 +31,7 @@ struct ProviderDraft: Identifiable {
         self.isNew = isNew
     }
 
-    init(provider: LegalProvider) {
+    init(provider: StreamingProvider) {
         self.id = provider.id
         self.name = provider.name
         self.baseURL = provider.baseURL
@@ -70,7 +70,7 @@ struct ProvidersSheet: View {
                         EmptyStateView(
                             icon: "square.stack.3d.up.fill",
                             title: "No providers yet",
-                            message: "Add a legal streaming site as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Veyra's browser.",
+                            message: "Add a streaming site as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Veyra's browser.",
                             actionTitle: "Add Provider",
                             action: { draft = ProviderDraft.new() }
                         )
@@ -106,7 +106,7 @@ struct ProvidersSheet: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Legal Providers")
+                Text("Providers")
                     .font(.system(size: 24, weight: .black, design: .rounded))
                     .foregroundStyle(Color.vText)
                 Text("Search shortcuts for sites you already use")
@@ -145,7 +145,7 @@ struct ProvidersSheet: View {
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Providers are plain data: no scripts, no scraping, no stream extraction. Packs are JSON files you can import or export.")
+                Text("Providers are plain data — JSON files you can import or export. No code is loaded.")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)
@@ -230,7 +230,7 @@ struct ProvidersSheet: View {
         }
     }
 
-    private func providerRow(_ provider: LegalProvider) -> some View {
+    private func providerRow(_ provider: StreamingProvider) -> some View {
         HStack(alignment: .center, spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -672,7 +672,7 @@ struct ProviderEditorSheet: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Providers are search shortcuts only. They open the site's own search page in Veyra's browser — Veyra doesn't scrape results or play streams from provider pages.")
+            Text("Providers are search shortcuts that open the site's own search page in Veyra's browser.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)

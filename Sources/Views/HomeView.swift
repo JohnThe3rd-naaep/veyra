@@ -220,7 +220,7 @@ struct HomeView: View {
             if !viewModel.freeFilms.isEmpty {
                 rail(
                     title: "Free Public Domain Films",
-                    subtitle: "Legal free streams & downloads from the Internet Archive",
+                    subtitle: "Free streams & downloads from the Internet Archive",
                     items: viewModel.freeFilms
                 )
             }
@@ -385,12 +385,6 @@ struct HomeView: View {
             Text("Metadata & artwork by AniList & TMDB")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.vTextTertiary)
-
-            Text("Veyra doesn't host or scrape streams. Watch through official services or links you're allowed to use.")
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(Color.vTextTertiary.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
                 .font(.system(size: 9.5, weight: .medium))

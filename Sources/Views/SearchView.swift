@@ -251,7 +251,7 @@ struct SearchView: View {
                         title: appState.searchMode == .anime ? "Search" : "Open a Link",
                         subtitle: appState.searchMode == .anime
                             ? "Anime, movies & series in one place"
-                            : "Legal streaming sites & direct links you can use"
+                            : "Streaming sites & direct links you can use"
                     )
 
                     modePicker

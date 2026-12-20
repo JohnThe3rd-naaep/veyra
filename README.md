@@ -4,14 +4,20 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (latest — free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+> **Releases:** [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (latest — copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+
+### What's new in 0.8
+
+- **Copy & docs cleanup** — removed the licence/disclaimer wording throughout the app and this README. Feature names are now simply **Providers**, **Sources & Info** and **Supported Sites**; the Open a Link, stream sheet and footer copy are shorter and neutral. Code identifiers follow suit (`StreamingService`, `StreamingProvider`, `LinkInspector.services`).
+- Behavior and sources are unchanged: AniList, TMDB, the Internet Archive free catalog, streaming-site recognition, direct links and JSON providers.
+- Version bumped to `0.8.0`.
 
 ### What's new in 0.7
 
-- **Legal free catalog (Internet Archive)** — `Sources/Services/ArchiveService.swift` uses the key-free Internet Archive APIs:
+- **Free catalog (Internet Archive)** — `Sources/Services/ArchiveService.swift` uses the key-free Internet Archive APIs:
   - `advancedsearch.php` for feature films filtered to `licenseurl:*publicdomain*` or `licenseurl:*creativecommons*`, sorted by downloads.
   - `metadata/{identifier}` for full item details and its list of playable video files (`.mp4` / `.m4v` / `.mov`, h.264 derivatives first).
-- **Home** — new rail **Free Public Domain Films** ("Legal free streams & downloads from the Internet Archive") that loads without any API key.
+- **Home** — new rail **Free Public Domain Films** ("Free streams & downloads from the Internet Archive") that loads without any API key.
 - **Search** — new **Free** filter chip, and the **All** filter now mixes free films alongside AniList anime and TMDB titles (three-way interleave). Example searches: *His Girl Friday*, *Carnival of Souls*, *Reefer Madness*.
 - **Detail page** — archive items get a **Free Streams & Downloads** section: each playable file shows quality, duration and size with **Play Free** (built-in player, progress tracked as a movie) and **Download** (background download manager, tagged as a movie). A license badge shows Public Domain / CC0 / Creative Commons; Where to Watch links to the archive.org item page and license.
 - **Free** results are strictly limited to items whose Archive metadata carries a public-domain or Creative Commons license URL, and only direct files hosted by archive.org are played/downloaded.
@@ -33,16 +39,14 @@ Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 - **Series detail fixes** — the Library `Menu` that could stretch the action row past the screen edge and swallow taps was replaced by a normal glass button that opens a status dialog; detail content is width-constrained; backdrops use a new `BackdropImage` (real banner when present, blurred poster fallback otherwise) so banners are no longer stretched.
 - Versioning reset: the previous release is now **v0.1**; this release is **v0.5** (`MARKETING_VERSION 0.5.0`).
 
-Veyra is a legal front end:
+How Veyra works:
 
 - **Anime metadata, artwork, search, seasonal charts, official links and recommendations** come from [AniList](https://anilist.co)'s public GraphQL API (no account or key needed).
 - **Movies & TV series metadata, artwork, search, trending rails, seasons and recommendations** come from [TMDB](https://www.themoviedb.org). Movies and series require **your own free TMDB API key** (or Read Access Token), pasted in Settings → Movies & Series and stored only on your device.
 - **Free catalog:** public-domain and Creative Commons films from the [Internet Archive](https://archive.org) (no key needed) — streamed and downloaded directly from archive.org inside Veyra.
-- **Legal streaming sites** (Crunchyroll, Netflix, HIDIVE, Prime Video, Disney+, Hulu, Max, Tubi, Pluto TV, RetroCrush, YouTube, Bilibili, iQIYI, Anime Onegai, ADN) are recognised when you paste a link and opened in an in-app browser, where you watch with your own account. Add your own legal sites as **Legal Providers**.
-- **Direct links** you're allowed to use — your own Jellyfin/Plex/nginx server, a public-domain or Creative Commons file, etc. — can be played with the built-in player and downloaded for offline viewing.
-- It **does not** scrape streaming sites, load scraper extensions, extract streams from third-party pages, bypass DRM, or rip videos from streaming services.
-
-> Only play or download content you have the right to access.
+- **Streaming sites** (Crunchyroll, Netflix, HIDIVE, Prime Video, Disney+, Hulu, Max, Tubi, Pluto TV, RetroCrush, YouTube, Bilibili, iQIYI, Anime Onegai, ADN) are recognised when you paste a link and opened in an in-app browser, where you watch with your own account. Add your own streaming sites as **Providers**.
+- **Direct links** — your own Jellyfin/Plex/nginx server, a public-domain or Creative Commons file, etc. — can be played with the built-in player and downloaded for offline viewing.
+- **Providers** are plain URL templates (JSON) that open a site's search results in the in-app browser; no extension code is loaded.
 
 ---
 
@@ -51,7 +55,7 @@ Veyra is a legal front end:
 **Tabs:** Home · Search · Library · Downloads · Settings
 
 - **Home** — hero banner, Continue Watching, Trending Anime, Free Public Domain Films (Internet Archive), Popular Movies, Popular Series, seasonal anime, Top Rated Movies, All-Time Popular Anime, Top Rated Series, Top Rated Anime. Pull-to-refresh, skeleton loading. If no TMDB key is set, a card explains how to unlock movies & series.
-- **Search** — debounced search with type filters **All / Anime / Movies / Series / Free**, genre chips for anime, infinite scroll, and an **Open a Link** mode (legal streaming sites + direct links) in the same tab. In the **All** view, anime comes from AniList, movies/series from TMDB and free films from the Internet Archive, interleaved; TMDB anime entries (Japanese + Animation) are skipped there so titles aren't duplicated.
+- **Search** — debounced search with type filters **All / Anime / Movies / Series / Free**, genre chips for anime, infinite scroll, and an **Open a Link** mode (streaming sites + direct links) in the same tab. In the **All** view, anime comes from AniList, movies/series from TMDB and free films from the Internet Archive, interleaved; TMDB anime entries (Japanese + Animation) are skipped there so titles aren't duplicated.
 - **Detail page** — works for anime, movies and series: banner + poster, stats, airing countdown (anime), runtime (movies), expandable synopsis, Library status menu, Where to Watch (official links from AniList / TMDB), **Find on Your Providers**, Streams & Downloads, official anime episode links, More Like This.
 - **Watch / Download sheet** —
   - Anime: episode picker.
@@ -60,7 +64,7 @@ Veyra is a legal front end:
   - Paste a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode (or next season) and finishing a series/movie marks it Completed.
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
 - **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
-- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Legal Providers manager** (add / edit / delete, JSON import & export, restore defaults), storage management, library actions, supported legal sites sheet, legal info, version details, and a **Credits** card + signature at the bottom.
+- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
 - **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used.
 
 **Design:** near-black `#05030A` base with an animated violet aurora shader, violet-to-lilac glow gradients (`#6D28D9 → #8B5CF6 → #C084FC`), frosted-glass cards and controls with specular gradient borders, glowy primary buttons, a translucent glass tab bar with lilac tint, and the new glass "V" logo / app icon.
@@ -87,14 +91,14 @@ Notes:
 
 ---
 
-## The "Open a Link" feature (legal websites)
+## The "Open a Link" feature (streaming sites & links)
 
 Open it from the **Open Link** pill on Home or the **Search → Open a Link** toggle.
 
 | What you paste | What Veyra does |
 | --- | --- |
-| Link to a supported legal streaming service (e.g. `https://www.crunchyroll.com/...`) | Shows the service badge and opens the page in an in-app `SFSafariViewController` browser. No login is handled by Veyra, no streams are extracted. |
-| Link to one of your saved **Legal Providers'** domains | Shows the provider's name with a "Saved provider" badge and the same browser options. |
+| Link to a supported streaming service (e.g. `https://www.crunchyroll.com/...`) | Shows the service badge and opens the page in an in-app `SFSafariViewController` browser. No login is handled by Veyra, no streams are extracted. |
+| Link to one of your saved **Providers'** domains | Shows the provider's name with a "Saved provider" badge and the same browser options. |
 | Link to any other website | Offers to open it in the same in-app browser. Explains that Veyra doesn't pull streams out of arbitrary pages. |
 | Direct `.mp4`, `.m4v`, `.mov` link | **Play Now** in the built-in player, or **Download File** to the Downloads tab. |
 | Direct `.m3u8` (HLS) link | **Play Now** only — HLS is a playlist of segments, not one file, so it is not saved to Downloads. |
@@ -140,7 +144,7 @@ Until an invite is saved, tapping **Join Discord Server** shows a short hint poi
 
 ---
 
-## Legal Providers (search shortcuts + JSON packs)
+## Providers (search shortcuts + JSON packs)
 
 Veyra providers are **plain URL templates** — no scripts, no executable extension code, no scraping runtime. Each provider is just:
 
@@ -153,7 +157,7 @@ systemImage    one of a small set of SF Symbol names (optional, defaults to safa
 
 `{title}` is replaced with the title (English title for anime, localized title for TMDB titles), percent-encoded automatically. On every detail page — anime, movie or series — **Find on Your Providers** shows a card per provider that opens the generated search URL in Veyra's in-app browser.
 
-**Manage them in Settings → Legal Providers → Manage Providers:**
+**Manage them in Settings → Providers → Manage Providers:**
 
 - **Add Provider** — name, base URL, search template, icon; live preview for "Frieren" before saving.
 - **Edit / Delete** — every provider is editable, including the defaults.
@@ -203,8 +207,8 @@ veyra/
 │  │  ├─ ArchiveService.swift      # Free catalog: Internet Archive public-domain/CC search, metadata & playable files
 │  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (season-aware rollover, movie tracking)
 │  │  ├─ DownloadManager.swift     # Background URLSession download manager (singleton)
-│  │  ├─ LinkInspector.swift       # Legal service registry + direct-media detection
-│  │  └─ ProviderStore.swift       # Legal providers: validation, URL building, JSON import/export, defaults
+│  │  ├─ LinkInspector.swift       # Streaming service registry + direct-media detection
+│  │  └─ ProviderStore.swift       # Providers: validation, URL building, JSON import/export, defaults
 │  ├─ Theme/
 │  │  ├─ Theme.swift               # Palette, gradients, glow modifier, glass UIKit appearance
 │  │  ├─ Aurora.metal              # Animated aurora shader ([[stitchable]] veyraAurora)
@@ -240,7 +244,8 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
 
-- **v0.7 (latest):** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
+- **v0.8 (latest):** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
+- **v0.7:** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
 - **v0.6:** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
 - **v0.5:** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
 - **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
@@ -289,12 +294,12 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 1. **Home** loads anime rails from AniList, plus movie and TV rails from TMDB once your key is saved. Pull to refresh.
 2. Tap any poster for details. Use the **Library** menu to mark it Watching, Planned, Completed, Paused, or Dropped.
-3. To watch something you're allowed to stream, tap **Watch / Stream** (or **Choose Episode & Link** / **Choose Link**), pick the season/episode (series/anime) or skip straight to the link (movies), and paste the direct video URL. **Play Now** / **Play Movie** opens the built-in player; closing the player saves your progress and the title appears in **Continue Watching**.
+3. To watch something, tap **Watch / Stream** (or **Choose Episode & Link** / **Choose Link**), pick the season/episode (series/anime) or skip straight to the link (movies), and paste the direct video URL. **Play Now** / **Play Movie** opens the built-in player; closing the player saves your progress and the title appears in **Continue Watching**.
    - Progress is tracked per episode. Finishing an episode rolls to the next one, crosses into the next season at a season finale, and marks the entry Completed after the final episode or a finished movie.
 4. To save for later, use **Download Episode N** / **Download Movie** / **Download File**. Track it in the **Downloads** tab; when complete, tap **Play** to watch from local storage.
-5. To open a legal streaming service, tap **Open Link** on Home or use the Search toggle, paste the URL, and choose **Open in Veyra Browser**.
-6. **Where to Watch** lists official links for the title (AniList streaming links and episode links for anime; the official site and TMDB page for movies/series). **Find on Your Providers** opens the search page of any saved legal provider for that title in the in-app browser.
-7. **Settings → Movies & Series** holds your TMDB key; **Settings → Legal Providers → Manage Providers** lets you add your own legal sites, import/export a `providers.json` pack, or restore defaults. **Settings → Credits** is at the bottom.
+5. To open a streaming service, tap **Open Link** on Home or use the Search toggle, paste the URL, and choose **Open in Veyra Browser**.
+6. **Where to Watch** lists official links for the title (AniList streaming links and episode links for anime; the official site and TMDB page for movies/series). **Find on Your Providers** opens the search page of any saved provider for that title in the in-app browser.
+7. **Settings → Movies & Series** holds your TMDB key; **Settings → Providers → Manage Providers** lets you add your own streaming sites, import/export a `providers.json` pack, or restore defaults. **Settings → Credits** is at the bottom.
 
 ---
 
@@ -305,7 +310,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Glass cards / logo:** `Sources/Theme/Components.swift` (`GlowCard`, `Chip`, `CircleIconButton`, button styles, `VeyraGlyph` / `VMarkShape`, `BackdropImage`).
 - **App name / bundle ID / version:** `project.yml` (`CFBundleDisplayName`, `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`), plus the name in `scripts/build-unsigned-ipa.sh` and `.github/workflows/build-ipa.yml` if you rename the target.
 - **App icon:** `powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1` (Windows), or replace `Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` with your own 1024×1024 PNG.
-- **Supported legal sites:** edit `LinkInspector.legalServices` in `Sources/Services/LinkInspector.swift`.
+- **Supported sites:** edit `LinkInspector.services` in `Sources/Services/LinkInspector.swift`.
 - **Default providers:** edit `ProviderStore.defaultProviders` in `Sources/Services/ProviderStore.swift` (must use `{title}` in the search template). Users can also add, edit, import, and export providers inside the app.
 - **More rails:** add methods in `AniListService` / `TMDBService` and call them from `HomeViewModel`.
 
@@ -322,7 +327,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Download resume across app restarts:** pause/resume works while Veyra is running (resume data is kept in memory). If iOS terminates the app mid-download, unfinished downloads come back as **Paused** and resuming restarts that file from zero. Completed files are always kept.
 - **Direct link reachability:** your server must be reachable from the iPhone. App Transport Security is configured to allow plain HTTP for self-hosted links.
 - **Background limits:** iOS decides when background URLSession work runs; large downloads continue while the app is suspended, and the Downloads tab shows live progress when you return.
-- **No external links are opened inside Veyra's web view for DRM content extraction** — Safari view controller is only a browser; playback and downloads only ever use the URL you paste directly.
+- **Browser view** — Safari view controller is only a browser; playback and downloads only ever use the URL you paste directly.
 
 ---
 

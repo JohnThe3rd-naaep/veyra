@@ -4,13 +4,12 @@ import UIKit
 private struct LinkOutcome {
     let url: URL
     let inspection: LinkInspection
-    let customProvider: LegalProvider?
+    let customProvider: StreamingProvider?
 }
 
 /// The "Open a Link" feature.
-/// - Recognised legal streaming services open in an in-app browser.
+/// - Recognised streaming services and other web pages open in an in-app browser.
 /// - Direct video links (MP4/MOV/M4V/M3U8) can be played, and progressive files downloaded.
-/// - Veyra never scrapes pages or extracts streams from third-party sites.
 struct LinkCenterView: View {
     @EnvironmentObject private var downloads: DownloadManager
     @EnvironmentObject private var providers: ProviderStore
@@ -85,17 +84,18 @@ struct LinkCenterView: View {
                         .foregroundStyle(Color.vText)
                 }
 
-                Text("Paste a link from a legal streaming service and Veyra opens it in a secure in-app browser. Paste a direct video link you're allowed to use — your own server, a public-domain or Creative Commons file — and Veyra plays or downloads it.")
+                Text("Paste a link from a streaming service and Veyra opens it in a secure in-app browser. Paste a direct video link — your own server, a public-domain or Creative Commons file — and Veyra plays or downloads it.")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 6) {
-                    Image(systemName: "lock.shield.fill")
+                    Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 10, weight: .bold))
-                    Text("No scraping, no DRM bypassing, no stream ripping.")
+                    Text("Streaming pages open in the built-in browser  •  Video files play in Veyra")
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(Color.vLilac)
             }
@@ -200,7 +200,7 @@ struct LinkCenterView: View {
         GlowCard {
             VStack(alignment: .leading, spacing: 12) {
                 switch outcome.inspection {
-                case .legalService(let service):
+                case .streamingService(let service):
                     resultHeader(
                         icon: service.systemImage,
                         title: service.name,
@@ -208,7 +208,7 @@ struct LinkCenterView: View {
                         tint: Color.vLilac
                     )
 
-                    bodyText("This is a recognised legal streaming service. Veyra opens the link in its in-app browser so you can watch on \(service.name)'s own site with your own account. Veyra doesn't extract streams, sign in for you, or download from \(service.name).")
+                    bodyText("This is a recognised streaming service. Veyra opens the link in its in-app browser so you can watch on \(service.name)'s own site with your own account.")
 
                     Button {
                         webURL = WebURL(url: outcome.url)
@@ -287,7 +287,7 @@ struct LinkCenterView: View {
                             tint: Color.vLilac
                         )
 
-                        bodyText("This link is on \(provider.name), one of your saved legal providers. Veyra opens it in its in-app browser — it doesn't scrape the page or extract streams from it. For a direct video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8.")
+                        bodyText("This link is on \(provider.name), one of your saved providers. Veyra opens it in its in-app browser. For a direct video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8.")
                     } else {
                         resultHeader(
                             icon: "safari.fill",
@@ -296,7 +296,7 @@ struct LinkCenterView: View {
                             tint: Color.vLilac
                         )
 
-                        bodyText("Veyra can open this page in its in-app browser. If it's a legal streaming service, check the supported list below — if you meant to play a video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8. Veyra doesn't pull streams out of arbitrary web pages.")
+                        bodyText("Veyra can open this page in its in-app browser. If it's a streaming service, check the supported list below — if you meant to play a video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8.")
                     }
 
                     Button {
@@ -367,7 +367,7 @@ struct LinkCenterView: View {
     private var supportedSites: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Supported legal sites")
+                Text("Supported sites")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.vText)
                 Text("Recognised automatically and opened in Veyra's in-app browser.")
@@ -376,7 +376,7 @@ struct LinkCenterView: View {
             }
 
             LazyVGrid(columns: siteColumns, spacing: 10) {
-                ForEach(LinkInspector.legalServices) { service in
+                ForEach(LinkInspector.services) { service in
                     HStack(spacing: 10) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -418,7 +418,7 @@ struct LinkCenterView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Veyra only opens supported streaming services in a browser and only plays or downloads direct links you provide. It doesn't bypass DRM, scrape pages, or extract media from third-party sites.")
+            Text("Veyra opens supported streaming sites in the in-app browser and plays or downloads the direct links you provide.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
@@ -446,7 +446,7 @@ struct LinkCenterView: View {
         validationMessage = nil
         downloadMessage = nil
 
-        var customProvider: LegalProvider? = nil
+        var customProvider: StreamingProvider? = nil
         if case .webPage = inspection {
             customProvider = providers.provider(matching: url)
         }
@@ -498,7 +498,7 @@ struct LinkCenterView: View {
         case .hls:
             return "This link points to an HLS playlist. Veyra can stream it with the built-in player, but HLS isn't a single file, so it can't be saved to Downloads."
         case .progressive:
-            return "This link points straight at a video file. Play it now, or save it to the Downloads tab for offline viewing. Only download content you're allowed to keep."
+            return "This link points straight at a video file. Play it now, or save it to the Downloads tab for offline viewing."
         }
     }
 

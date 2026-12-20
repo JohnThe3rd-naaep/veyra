@@ -3,9 +3,9 @@ import Combine
 
 // MARK: - Model
 
-/// A legal streaming site saved as a *search URL template* (no executable code).
+/// A streaming site saved as a *search URL template* (no executable code).
 /// Veyra uses it only to open the site's own search results in the in-app browser.
-struct LegalProvider: Codable, Hashable, Identifiable {
+struct StreamingProvider: Codable, Hashable, Identifiable {
     var id: UUID
     var name: String
     var baseURL: String
@@ -95,9 +95,9 @@ enum ProviderValidator {
         baseURL: String,
         searchTemplate: String,
         systemImage: String,
-        existing: [LegalProvider],
+        existing: [StreamingProvider],
         editingID: UUID?
-    ) -> Result<LegalProvider, ProviderValidationError> {
+    ) -> Result<StreamingProvider, ProviderValidationError> {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return .failure(.emptyName) }
         guard trimmedName.count <= 48 else { return .failure(.nameTooLong) }
@@ -141,7 +141,7 @@ enum ProviderValidator {
 
         let icon = ProviderStore.iconChoices.contains(systemImage) ? systemImage : ProviderStore.defaultIcon
         return .success(
-            LegalProvider(
+            StreamingProvider(
                 id: id,
                 name: trimmedName,
                 baseURL: normalizedBase,
@@ -264,7 +264,7 @@ final class ProviderStore: ObservableObject {
         )
     ]
 
-    @Published private(set) var providers: [LegalProvider] = []
+    @Published private(set) var providers: [StreamingProvider] = []
     @Published private(set) var exportFileURL: URL?
 
     private let fileURL: URL
@@ -272,7 +272,7 @@ final class ProviderStore: ObservableObject {
 
     private struct ExportPack: Codable {
         var version: Int
-        var providers: [LegalProvider]
+        var providers: [StreamingProvider]
     }
 
     private struct ImportPack: Codable {
@@ -289,7 +289,7 @@ final class ProviderStore: ObservableObject {
         exportURL = fm.temporaryDirectory.appendingPathComponent("veyra-providers.json")
 
         if let data = try? Data(contentsOf: fileURL),
-           let saved = try? JSONDecoder().decode([LegalProvider].self, from: data) {
+           let saved = try? JSONDecoder().decode([StreamingProvider].self, from: data) {
             providers = saved
         } else {
             providers = ProviderStore.makeDefaultProviders()
@@ -300,7 +300,7 @@ final class ProviderStore: ObservableObject {
     // MARK: Queries
 
     /// Finds a saved provider whose base host matches the given URL's host.
-    func provider(matching url: URL) -> LegalProvider? {
+    func provider(matching url: URL) -> StreamingProvider? {
         guard let rawHost = url.host?.lowercased() else { return nil }
         let host = rawHost.hasPrefix("www.") ? String(rawHost.dropFirst(4)) : rawHost
         return providers.first { provider in
@@ -318,7 +318,7 @@ final class ProviderStore: ObservableObject {
         searchTemplate: String,
         systemImage: String,
         isNew: Bool
-    ) -> Result<LegalProvider, ProviderValidationError> {
+    ) -> Result<StreamingProvider, ProviderValidationError> {
         let alreadyExists = providers.contains { $0.id == id }
         if isNew && !alreadyExists && providers.count >= ProviderStore.maxProviders {
             return .failure(.limitReached)
@@ -451,9 +451,9 @@ final class ProviderStore: ObservableObject {
 
     // MARK: Persistence
 
-    private static func makeDefaultProviders() -> [LegalProvider] {
+    private static func makeDefaultProviders() -> [StreamingProvider] {
         defaultProviders.map { item in
-            LegalProvider(
+            StreamingProvider(
                 id: UUID(),
                 name: item.name,
                 baseURL: item.baseURL,

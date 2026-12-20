@@ -24,7 +24,7 @@ struct SettingsView: View {
     @State private var showLaunchPreview = false
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.7"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.8"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -44,7 +44,7 @@ struct SettingsView: View {
                         communityCard
                         downloadsCard
                         libraryCard
-                        legalCard
+                        sourcesCard
                         aboutCard
                         creditsCard
                         bottomSignature
@@ -341,11 +341,11 @@ struct SettingsView: View {
         tmdbMessage = "TMDB key removed. Movies & series are hidden until you add one again."
     }
 
-    // MARK: - Legal providers
+    // MARK: - Providers
 
     private var providersCard: some View {
-        settingsCard(title: "Legal Providers", icon: "square.stack.3d.up.fill") {
-            Text("Add legal streaming sites as search shortcuts. On any anime, movie or series page, Veyra shows a Find on … button that opens that site's search for the title in its in-app browser.")
+        settingsCard(title: "Providers", icon: "square.stack.3d.up.fill") {
+            Text("Add streaming sites as search shortcuts. On any anime, movie or series page, Veyra shows a Find on … button that opens that site's search for the title in its in-app browser.")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
@@ -580,11 +580,11 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Legal
+    // MARK: - Sources
 
-    private var legalCard: some View {
-        settingsCard(title: "Legal & Sources", icon: "checkmark.seal.fill") {
-            Text("Veyra is a front end for your own legal library. It doesn't host, scrape, or supply streams.")
+    private var sourcesCard: some View {
+        settingsCard(title: "Sources & Info", icon: "checkmark.seal.fill") {
+            Text("Anime, movies, series, free catalog films and your own direct links — all in one library.")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
@@ -607,13 +607,13 @@ struct SettingsView: View {
             )
             bulletRow(
                 icon: "safari.fill",
-                title: "Legal streaming sites",
+                title: "Streaming sites",
                 text: "Pasted links to supported services open in Veyra's in-app browser, where you watch with your own account."
             )
             bulletRow(
                 icon: "play.rectangle.fill",
                 title: "Direct links",
-                text: "Play or download direct MP4, MOV, M4V or HLS links you're allowed to use — your own server, public-domain or Creative Commons media."
+                text: "Play or download direct MP4, MOV, M4V or HLS links — your own server, public-domain or Creative Commons media."
             )
 
             Button {
@@ -621,7 +621,7 @@ struct SettingsView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "list.bullet")
-                    Text("Supported Legal Sites")
+                    Text("Supported Sites")
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
@@ -845,7 +845,7 @@ struct SupportedSitesSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Supported Legal Sites")
+                            Text("Supported Sites")
                                 .font(.system(size: 22, weight: .black, design: .rounded))
                                 .foregroundStyle(Color.vText)
                             Text("Pasted links are recognised and opened in Veyra's in-app browser.")
@@ -861,7 +861,7 @@ struct SupportedSitesSheet: View {
                     }
 
                     VStack(spacing: 10) {
-                        ForEach(LinkInspector.legalServices) { service in
+                        ForEach(LinkInspector.services) { service in
                             HStack(spacing: 12) {
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -896,7 +896,7 @@ struct SupportedSitesSheet: View {
                         }
                     }
 
-                    Text("Using another legal service? Paste its link and Veyra will still open the page in the in-app browser — only the sites above get a recognised badge. You can also add your own legal providers in Settings → Legal Providers.")
+                    Text("Using another service? Paste its link and Veyra will still open the page in the in-app browser — only the sites above get a recognised badge. You can also add your own providers in Settings → Providers.")
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(Color.vTextTertiary)
                         .lineSpacing(2)
