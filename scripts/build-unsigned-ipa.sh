@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Violet as an unsigned IPA on macOS.
+# Builds Veyra as an unsigned IPA on macOS.
 # Usage: bash scripts/build-unsigned-ipa.sh
 set -euo pipefail
 
@@ -16,8 +16,8 @@ xcodegen generate
 echo "Building unsigned app..."
 set -o pipefail
 xcodebuild \
-  -project Violet.xcodeproj \
-  -scheme Violet \
+  -project Veyra.xcodeproj \
+  -scheme Veyra \
   -configuration Release \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
@@ -28,19 +28,19 @@ xcodebuild \
   CODE_SIGN_ENTITLEMENTS="" \
   build | tee xcodebuild.log
 
-APP_PATH="build/Build/Products/Release-iphoneos/Violet.app"
+APP_PATH="build/Build/Products/Release-iphoneos/Veyra.app"
 if [ ! -d "$APP_PATH" ]; then
   echo "Build finished but $APP_PATH was not found." >&2
   exit 1
 fi
 
 echo "Packaging unsigned IPA..."
-rm -rf Payload Violet-unsigned.ipa
+rm -rf Payload Veyra-unsigned.ipa
 mkdir -p Payload
-cp -R "$APP_PATH" Payload/Violet.app
-zip -r -y Violet-unsigned.ipa Payload >/dev/null
+cp -R "$APP_PATH" Payload/Veyra.app
+zip -r -y Veyra-unsigned.ipa Payload >/dev/null
 rm -rf Payload
 
 echo ""
-echo "Done: $(pwd)/Violet-unsigned.ipa"
+echo "Done: $(pwd)/Veyra-unsigned.ipa"
 echo "Sign it with your own Apple developer account using Sideloadly, AltStore, ESign, or Xcode."

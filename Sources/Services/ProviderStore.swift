@@ -4,7 +4,7 @@ import Combine
 // MARK: - Model
 
 /// A legal streaming site saved as a *search URL template* (no executable code).
-/// Violet uses it only to open the site's own search results in the in-app browser.
+/// Veyra uses it only to open the site's own search results in the in-app browser.
 struct LegalProvider: Codable, Hashable, Identifiable {
     var id: UUID
     var name: String
@@ -283,10 +283,10 @@ final class ProviderStore: ObservableObject {
     init() {
         let fm = FileManager.default
         let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
-        let directory = base.appendingPathComponent("Violet", isDirectory: true)
+        let directory = base.appendingPathComponent("Veyra", isDirectory: true)
         try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
         fileURL = directory.appendingPathComponent("providers.json")
-        exportURL = fm.temporaryDirectory.appendingPathComponent("violet-providers.json")
+        exportURL = fm.temporaryDirectory.appendingPathComponent("veyra-providers.json")
 
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode([LegalProvider].self, from: data) {

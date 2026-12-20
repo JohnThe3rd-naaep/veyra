@@ -1,8 +1,15 @@
 import Foundation
 
-// MARK: - AniList media models
+// MARK: - Unified catalog model
+//
+// `Media` started as the AniList anime model. It now also carries optional
+// TMDB fields so anime, movies and TV series can share every screen:
+//   - AniList anime: only the original fields are set.
+//   - TMDB movie/series: `source == "tmdb"`, `kind == "movie" | "series"`,
+//     and the `tmdb*` / `posterURLString` / `backdropURLString` fields are set.
 
 struct Media: Codable, Hashable, Identifiable {
+    // AniList fields
     let id: Int
     let title: MediaTitle?
     let coverImage: CoverImage?
@@ -24,6 +31,48 @@ struct Media: Codable, Hashable, Identifiable {
     let externalLinks: [ExternalLink]?
     let streamingEpisodes: [StreamingEpisode]?
     let recommendations: Recommendations?
+
+    // TMDB / unified catalog fields (nil for AniList anime)
+    let source: String?
+    let kind: String?
+    let tmdbTitle: String?
+    let tmdbOriginalTitle: String?
+    let tmdbOverview: String?
+    let tmdbOriginalLanguage: String?
+    let posterURLString: String?
+    let backdropURLString: String?
+    let tmdbYear: Int?
+    let tmdbScore: Int?
+    let tmdbRuntime: Int?
+    let tmdbStatus: String?
+    let tmdbFormat: String?
+    let tmdbSeasons: [SeasonInfo]?
+    let tmdbRecommendations: [Media]?
+    let tmdbExternalLinks: [ExternalLink]?
+}
+
+enum TitleKind: String, Codable {
+    case anime
+    case movie
+    case series
+
+    var label: String {
+        switch self {
+        case .anime: return "Anime"
+        case .movie: return "Movie"
+        case .series: return "Series"
+        }
+    }
+}
+
+struct SeasonInfo: Codable, Hashable, Identifiable {
+    let seasonNumber: Int
+    let name: String
+    let episodeCount: Int
+    let airDate: String?
+    let posterURLString: String?
+
+    var id: Int { seasonNumber }
 }
 
 struct MediaTitle: Codable, Hashable {
@@ -90,7 +139,39 @@ extension String {
 }
 
 extension Media {
+    // MARK: Identity & kind
+
+    var sourceKey: String {
+        source ?? "anilist"
+    }
+
+    var kindValue: TitleKind {
+        if let raw = kind, let value = TitleKind(rawValue: raw) {
+            return value
+        }
+        return source == "tmdb" ? .movie : .anime
+    }
+
+    var isAnime: Bool { kindValue == .anime }
+    var isMovie: Bool { kindValue == .movie }
+    var isSeries: Bool { kindValue == .series }
+
+    /// Stable catalog key that can't collide between AniList and TMDB ids.
+    var uid: String {
+        "\(sourceKey):\(kindValue.rawValue):\(id)"
+    }
+
+    /// True for TMDB entries that look like anime (Japanese + Animation) and would duplicate an AniList result.
+    var looksLikeAnimeDuplicate: Bool {
+        sourceKey == "tmdb"
+            && tmdbOriginalLanguage?.lowercased() == "ja"
+            && (genres ?? []).contains("Animation")
+    }
+
+    // MARK: Titles
+
     var displayTitle: String {
+        if let tmdbTitle = tmdbTitle, !tmdbTitle.isEmpty { return tmdbTitle }
         if let english = title?.english, !english.isEmpty { return english }
         if let romaji = title?.romaji, !romaji.isEmpty { return romaji }
         if let native = title?.native, !native.isEmpty { return native }
@@ -98,28 +179,62 @@ extension Media {
     }
 
     var secondaryTitle: String? {
+        if let tmdbTitle = tmdbTitle, !tmdbTitle.isEmpty,
+           let original = tmdbOriginalTitle, !original.isEmpty,
+           original != tmdbTitle {
+            return original
+        }
         guard let english = title?.english, !english.isEmpty,
               let romaji = title?.romaji, !romaji.isEmpty,
               english != romaji else { return nil }
         return romaji
     }
 
+    // MARK: Artwork
+
     var coverURL: URL? {
-        coverImage?.extraLarge?.asURL ?? coverImage?.large?.asURL ?? coverImage?.medium?.asURL
+        posterURLString?.asURL ?? coverImage?.extraLarge?.asURL ?? coverImage?.large?.asURL ?? coverImage?.medium?.asURL
     }
 
     var bannerURL: URL? {
-        bannerImage?.asURL
+        backdropURLString?.asURL ?? bannerImage?.asURL
+    }
+
+    // MARK: Stats
+
+    var year: Int? {
+        seasonYear ?? tmdbYear
     }
 
     var scoreText: String? {
-        if let score = averageScore ?? meanScore {
+        if let score = averageScore ?? meanScore ?? tmdbScore {
             return "\(score)%"
         }
         return nil
     }
 
+    var runtimeText: String? {
+        guard let minutes = tmdbRuntime, minutes > 0 else { return nil }
+        let hours = minutes / 60
+        let mins = minutes % 60
+        if hours > 0 {
+            return mins > 0 ? "\(hours)h \(mins)m" : "\(hours)h"
+        }
+        return "\(mins)m"
+    }
+
     var episodesText: String {
+        if isMovie {
+            return runtimeText ?? "Movie"
+        }
+        if isSeries {
+            if let count = episodes, count > 0 {
+                return "\(count) ep"
+            }
+            let seasonTotal = (tmdbSeasons ?? []).reduce(0) { $0 + $1.episodeCount }
+            return seasonTotal > 0 ? "\(seasonTotal) ep" : "Series"
+        }
+        // Anime
         if let count = episodes, count > 0 {
             return "\(count) ep"
         }
@@ -130,6 +245,9 @@ extension Media {
     }
 
     var formatText: String {
+        if let tmdbFormat = tmdbFormat, !tmdbFormat.isEmpty {
+            return tmdbFormat
+        }
         guard let format = format else { return "Anime" }
         switch format {
         case "TV": return "TV"
@@ -144,6 +262,12 @@ extension Media {
     }
 
     var statusText: String {
+        if let tmdbStatus = tmdbStatus, !tmdbStatus.isEmpty {
+            return tmdbStatus
+        }
+        if sourceKey == "tmdb" {
+            return isMovie ? "Movie" : "Series"
+        }
         guard let status = status else { return "Anime" }
         switch status {
         case "FINISHED": return "Finished"
@@ -172,10 +296,15 @@ extension Media {
     }
 
     var metaLine: String {
-        [formatText, episodesText, seasonYear.map(String.init)].compactMap { $0 }.joined(separator: "  •  ")
+        [formatText, episodesText, year.map(String.init)].compactMap { $0 }.joined(separator: "  •  ")
     }
 
+    // MARK: Synopsis
+
     var cleanDescription: String {
+        if let overview = tmdbOverview?.trimmingCharacters(in: .whitespacesAndNewlines), !overview.isEmpty {
+            return overview
+        }
         guard let description = description, !description.isEmpty else {
             return "No synopsis available."
         }
@@ -204,8 +333,11 @@ extension Media {
 
         // Collapse runs of blank lines left behind by stripped tags.
         text = text.replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "No synopsis available." : trimmed
     }
+
+    // MARK: Anime-specific extras
 
     var studioNames: [String] {
         (studios?.nodes ?? []).compactMap { $0.name }.filter { !$0.isEmpty }
@@ -231,8 +363,11 @@ extension Media {
         return URL(string: "https://www.youtube.com/watch?v=\(videoID)")
     }
 
+    // MARK: Links & recommendations
+
     var sortedExternalLinks: [ExternalLink] {
-        (externalLinks ?? []).filter { $0.url != nil }.sorted { lhs, rhs in
+        let combined = (externalLinks ?? []) + (tmdbExternalLinks ?? [])
+        return combined.filter { $0.url != nil }.sorted { lhs, rhs in
             let l = lhs.type == "STREAMING" ? 0 : 1
             let r = rhs.type == "STREAMING" ? 0 : 1
             return l < r
@@ -240,9 +375,23 @@ extension Media {
     }
 
     var recommendedMedia: [Media] {
-        var seen = Set<Int>()
-        return (recommendations?.nodes ?? [])
-            .compactMap { $0.mediaRecommendation }
-            .filter { seen.insert($0.id).inserted }
+        var seen = Set<String>()
+        let combined = (recommendations?.nodes ?? []).compactMap { $0.mediaRecommendation } + (tmdbRecommendations ?? [])
+        return combined.filter { seen.insert($0.uid).inserted }
+    }
+
+    // MARK: Series helpers
+
+    var seasonsForPicker: [SeasonInfo] {
+        (tmdbSeasons ?? []).sorted { $0.seasonNumber < $1.seasonNumber }
+    }
+
+    /// TMDB list/search responses only carry partial data; detail screens fetch the rest once.
+    var needsTMDBDetail: Bool {
+        guard sourceKey == "tmdb" else { return false }
+        if tmdbStatus == nil { return true }
+        if isSeries && tmdbSeasons == nil { return true }
+        if tmdbRecommendations == nil { return true }
+        return false
     }
 }

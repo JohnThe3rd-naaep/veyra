@@ -1,5 +1,23 @@
 import SwiftUI
 
+enum CatalogFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case anime = "Anime"
+    case movies = "Movies"
+    case series = "Series"
+
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .all: return "square.grid.2x2.fill"
+        case .anime: return "sparkles.tv.fill"
+        case .movies: return "film.fill"
+        case .series: return "tv.fill"
+        }
+    }
+}
+
 // MARK: - View model
 
 final class SearchViewModel: ObservableObject {
@@ -7,31 +25,39 @@ final class SearchViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var isLoadingMore = false
     @Published var errorMessage: String?
+    @Published var needsTMDBKey = false
 
     private var currentQuery: String = ""
     private var currentGenre: String? = nil
+    private var currentFilter: CatalogFilter = .all
+    private var currentKey: String = ""
     private var page = 1
     private var hasNextPage = false
 
-    func search(query: String, genre: String?) async {
+    private struct PageOutcome {
+        let items: [Media]
+        let hasNext: Bool
+        let needsTMDBKey: Bool
+    }
+
+    func search(query: String, genre: String?, filter: CatalogFilter, tmdbKey: String) async {
         currentQuery = query
         currentGenre = genre
+        currentFilter = filter
+        currentKey = tmdbKey
         page = 1
         hasNextPage = false
         isLoading = true
         isLoadingMore = false
         errorMessage = nil
+        needsTMDBKey = false
 
         do {
-            let result = try await AniListService.shared.search(
-                query: query.isEmpty ? nil : query,
-                genre: genre,
-                page: 1,
-                perPage: 24
-            )
+            let outcome = try await fetchPage(page: 1)
             guard !Task.isCancelled else { return }
-            results = result.items
-            hasNextPage = result.hasNextPage
+            results = outcome.items
+            hasNextPage = outcome.hasNext
+            needsTMDBKey = outcome.needsTMDBKey
         } catch {
             guard !Task.isCancelled else { return }
             results = []
@@ -44,7 +70,7 @@ final class SearchViewModel: ObservableObject {
     }
 
     func loadMoreIfNeeded(currentItem: Media) async {
-        guard let last = results.last, last.id == currentItem.id else { return }
+        guard let last = results.last, last.uid == currentItem.uid else { return }
         guard hasNextPage, !isLoading, !isLoadingMore else { return }
         await loadMore()
     }
@@ -54,24 +80,114 @@ final class SearchViewModel: ObservableObject {
         isLoadingMore = true
         let nextPage = page + 1
         do {
-            let result = try await AniListService.shared.search(
-                query: currentQuery.isEmpty ? nil : currentQuery,
-                genre: currentGenre,
-                page: nextPage,
-                perPage: 24
-            )
+            let outcome = try await fetchPage(page: nextPage)
             guard !Task.isCancelled else {
                 isLoadingMore = false
                 return
             }
-            let existing = Set(results.map { $0.id })
-            results.append(contentsOf: result.items.filter { !existing.contains($0.id) })
+            let existing = Set(results.map { $0.uid })
+            results.append(contentsOf: outcome.items.filter { !existing.contains($0.uid) })
             page = nextPage
-            hasNextPage = result.hasNextPage
+            hasNextPage = outcome.hasNext
         } catch {
             // Keep the existing results; scrolling to the end again retries.
         }
         isLoadingMore = false
+    }
+
+    // MARK: Sources
+
+    private func fetchPage(page: Int) async throws -> PageOutcome {
+        let q = currentQuery.isEmpty ? nil : currentQuery
+        let genre = currentFilter == .anime ? currentGenre : nil
+        let key = currentKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let perPage = currentFilter == .all ? 20 : 24
+
+        switch currentFilter {
+        case .anime:
+            let result = try await AniListService.shared.search(query: q, genre: genre, page: page, perPage: perPage)
+            return PageOutcome(items: result.items, hasNext: result.hasNextPage, needsTMDBKey: false)
+
+        case .movies:
+            guard !key.isEmpty else {
+                return PageOutcome(items: [], hasNext: false, needsTMDBKey: true)
+            }
+            let result: TMDBPage
+            if let q = q {
+                result = try await TMDBService.shared.searchMovies(apiKey: key, query: q, page: page)
+            } else {
+                result = try await TMDBService.shared.fetchPopularMovies(apiKey: key, page: page)
+            }
+            return PageOutcome(items: result.items, hasNext: result.hasNext, needsTMDBKey: false)
+
+        case .series:
+            guard !key.isEmpty else {
+                return PageOutcome(items: [], hasNext: false, needsTMDBKey: true)
+            }
+            let result: TMDBPage
+            if let q = q {
+                result = try await TMDBService.shared.searchSeries(apiKey: key, query: q, page: page)
+            } else {
+                result = try await TMDBService.shared.fetchPopularSeries(apiKey: key, page: page)
+            }
+            return PageOutcome(items: result.items, hasNext: result.hasNext, needsTMDBKey: false)
+
+        case .all:
+            var animeItems: [Media] = []
+            var animeHasNext = false
+            var animeError: Error?
+            do {
+                let result = try await AniListService.shared.search(query: q, genre: genre, page: page, perPage: perPage)
+                animeItems = result.items
+                animeHasNext = result.hasNextPage
+            } catch {
+                animeError = error
+            }
+
+            var tmdbItems: [Media] = []
+            var tmdbHasNext = false
+            var tmdbError: Error?
+            if !key.isEmpty {
+                do {
+                    let result: TMDBPage
+                    if let q = q {
+                        result = try await TMDBService.shared.searchMulti(apiKey: key, query: q, page: page)
+                    } else {
+                        result = try await TMDBService.shared.fetchTrending(apiKey: key, page: page)
+                    }
+                    // In "All", TMDB anime titles are skipped because AniList already covers anime.
+                    tmdbItems = result.items.filter { !$0.looksLikeAnimeDuplicate }
+                    tmdbHasNext = result.hasNext
+                } catch {
+                    tmdbError = error
+                }
+            }
+
+            if animeItems.isEmpty && tmdbItems.isEmpty {
+                if let tmdbError = tmdbError { throw tmdbError }
+                if let animeError = animeError { throw animeError }
+            }
+
+            let merged = interleave(animeItems, tmdbItems)
+            return PageOutcome(items: merged, hasNext: animeHasNext || tmdbHasNext, needsTMDBKey: false)
+        }
+    }
+
+    private func interleave(_ first: [Media], _ second: [Media]) -> [Media] {
+        var output: [Media] = []
+        var seen = Set<String>()
+        let maxCount = max(first.count, second.count)
+        for index in 0..<maxCount {
+            if index < first.count {
+                let item = first[index]
+                if seen.insert(item.uid).inserted { output.append(item) }
+            }
+            if index < second.count {
+                let item = second[index]
+                if seen.insert(item.uid).inserted { output.append(item) }
+            }
+        }
+        return output
     }
 }
 
@@ -79,10 +195,12 @@ final class SearchViewModel: ObservableObject {
 
 struct SearchView: View {
     @EnvironmentObject private var appState: AppState
+    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @StateObject private var viewModel = SearchViewModel()
 
     @State private var query = ""
     @State private var debouncedQuery = ""
+    @State private var selectedFilter: CatalogFilter = .all
     @State private var selectedGenre: String? = nil
 
     private let genres = [
@@ -96,27 +214,31 @@ struct SearchView: View {
         GridItem(.flexible(), spacing: 12)
     ]
 
+    private var trimmedKey: String {
+        tmdbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var searchKey: String {
-        "\(debouncedQuery)|\(selectedGenre ?? "")"
+        "\(debouncedQuery)|\(selectedGenre ?? "")|\(selectedFilter.rawValue)|\(trimmedKey)"
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                VioletBackground()
+                VeyraBackground()
 
                 VStack(spacing: 0) {
                     ScreenHeader(
                         title: appState.searchMode == .anime ? "Search" : "Open a Link",
                         subtitle: appState.searchMode == .anime
-                            ? "Find your next watch on AniList"
+                            ? "Anime, movies & series in one place"
                             : "Legal streaming sites & direct links you can use"
                     )
 
                     modePicker
 
                     if appState.searchMode == .anime {
-                        animeSearchContent
+                        catalogContent
                     } else {
                         LinkCenterView()
                     }
@@ -133,7 +255,7 @@ struct SearchView: View {
 
     private var modePicker: some View {
         HStack(spacing: 6) {
-            modeButton(title: "Anime", icon: "sparkles.tv.fill", mode: .anime)
+            modeButton(title: "Catalog", icon: "square.grid.2x2.fill", mode: .anime)
             modeButton(title: "Open a Link", icon: "link", mode: .link)
         }
         .padding(4)
@@ -171,16 +293,21 @@ struct SearchView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: Anime search
+    // MARK: Catalog
 
-    private var animeSearchContent: some View {
+    private var catalogContent: some View {
         VStack(spacing: 0) {
             searchField
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
 
-            genreScroll
+            typeScroll
                 .padding(.top, 12)
+
+            if selectedFilter == .anime {
+                genreScroll
+                    .padding(.top, 10)
+            }
 
             resultsArea
         }
@@ -192,7 +319,12 @@ struct SearchView: View {
             debouncedQuery = trimmed
         }
         .task(id: searchKey) {
-            await viewModel.search(query: debouncedQuery, genre: selectedGenre)
+            await viewModel.search(
+                query: debouncedQuery,
+                genre: selectedGenre,
+                filter: selectedFilter,
+                tmdbKey: tmdbAPIKey
+            )
         }
     }
 
@@ -205,7 +337,7 @@ struct SearchView: View {
             TextField(
                 "",
                 text: $query,
-                prompt: Text("Search anime, e.g. Frieren").foregroundColor(Color.vTextTertiary)
+                prompt: Text(searchPrompt).foregroundColor(Color.vTextTertiary)
             )
             .font(.system(size: 15, weight: .medium, design: .rounded))
             .foregroundStyle(Color.vText)
@@ -233,13 +365,39 @@ struct SearchView: View {
         )
     }
 
+    private var searchPrompt: String {
+        switch selectedFilter {
+        case .all: return "Search anime, movies & series"
+        case .anime: return "Search anime, e.g. Frieren"
+        case .movies: return "Search movies, e.g. Inception"
+        case .series: return "Search series, e.g. Breaking Bad"
+        }
+    }
+
+    private var typeScroll: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(CatalogFilter.allCases) { filter in
+                    Button {
+                        selectedFilter = filter
+                    } label: {
+                        Chip(title: filter.rawValue, isSelected: selectedFilter == filter, icon: filter.icon)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 2)
+        }
+    }
+
     private var genreScroll: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button {
                     selectedGenre = nil
                 } label: {
-                    Chip(title: "All", isSelected: selectedGenre == nil)
+                    Chip(title: "All genres", isSelected: selectedGenre == nil)
                 }
                 .buttonStyle(.plain)
 
@@ -261,18 +419,33 @@ struct SearchView: View {
         ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if viewModel.isLoading && viewModel.results.isEmpty {
-                    LoadingIndicator(label: "Searching AniList…")
+                    LoadingIndicator(label: "Searching…")
                         .padding(.top, 50)
+                } else if viewModel.needsTMDBKey && viewModel.results.isEmpty {
+                    EmptyStateView(
+                        icon: "key.fill",
+                        title: "Add your TMDB key",
+                        message: "Movies & series come from TMDB. Add your free API key (or Read Access Token) in Settings → Movies & Series to turn this on. Anime search works without any key.",
+                        actionTitle: "Open Settings",
+                        action: { appState.openSettings() }
+                    )
                 } else if let message = viewModel.errorMessage, viewModel.results.isEmpty {
                     ErrorStateView(message: message) {
-                        Task { await viewModel.search(query: debouncedQuery, genre: selectedGenre) }
+                        Task {
+                            await viewModel.search(
+                                query: debouncedQuery,
+                                genre: selectedGenre,
+                                filter: selectedFilter,
+                                tmdbKey: tmdbAPIKey
+                            )
+                        }
                     }
                     .padding(.top, 24)
                 } else if viewModel.results.isEmpty && !viewModel.isLoading {
                     EmptyStateView(
                         icon: "magnifyingglass",
                         title: "No results",
-                        message: "Try a different title or clear the genre filter."
+                        message: emptyMessage
                     )
                 } else if !viewModel.results.isEmpty {
                     Text(resultTitle)
@@ -306,12 +479,34 @@ struct SearchView: View {
         }
     }
 
-    private var resultTitle: String {
-        if debouncedQuery.isEmpty && selectedGenre == nil {
-            return "POPULAR RIGHT NOW"
+    private var emptyMessage: String {
+        switch selectedFilter {
+        case .anime:
+            return "Try a different title or clear the genre filter."
+        case .movies:
+            return "Try a different movie title."
+        case .series:
+            return "Try a different series title."
+        case .all:
+            return "Try a different title. " + (trimmedKey.isEmpty ? "Add a TMDB key in Settings to search movies and series too." : "Check the spelling or try another search.")
         }
-        if let genre = selectedGenre, debouncedQuery.isEmpty {
-            return "POPULAR IN \(genre.uppercased())"
+    }
+
+    private var resultTitle: String {
+        if debouncedQuery.isEmpty {
+            switch selectedFilter {
+            case .all:
+                return trimmedKey.isEmpty ? "POPULAR ANIME" : "TRENDING ACROSS ANIME, MOVIES & SERIES"
+            case .anime:
+                if let genre = selectedGenre {
+                    return "POPULAR \(genre.uppercased()) ANIME"
+                }
+                return "POPULAR ANIME RIGHT NOW"
+            case .movies:
+                return "POPULAR MOVIES"
+            case .series:
+                return "POPULAR SERIES"
+            }
         }
         return "RESULTS"
     }

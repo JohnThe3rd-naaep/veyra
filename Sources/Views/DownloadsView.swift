@@ -19,7 +19,7 @@ struct DownloadsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                VioletBackground()
+                VeyraBackground()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
@@ -162,8 +162,8 @@ struct DownloadsView: View {
             EmptyStateView(
                 icon: "arrow.down.circle",
                 title: "Nothing downloaded yet",
-                message: "Open an anime, tap Watch / Stream, and paste a direct MP4, MOV or M4V link you're allowed to download. Saved files show up here for offline playback.",
-                actionTitle: "Find Anime",
+                message: "Open an anime, movie or series, tap Watch / Stream (or Choose Link), and paste a direct MP4, MOV or M4V link you're allowed to download. Saved files show up here for offline playback.",
+                actionTitle: "Browse Titles",
                 action: { appState.openAnimeSearch() }
             )
         } else if filteredItems.isEmpty {
@@ -190,7 +190,7 @@ struct DownloadsView: View {
     }
 
     private var footnote: some View {
-        Text("Downloads are saved from direct video links you provide. Violet doesn't rip streams from streaming services.")
+        Text("Downloads are saved from direct video links you provide. Veyra doesn't rip streams from streaming services.")
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(Color.vTextTertiary)
             .multilineTextAlignment(.center)
@@ -203,13 +203,27 @@ struct DownloadsView: View {
     private func play(_ item: DownloadItem) {
         guard downloads.fileExists(for: item) else { return }
         let url = downloads.localURL(for: item)
+        let subtitle: String
+        if item.episodeNumber > 0 {
+            if let season = item.seasonNumber, season > 0 {
+                subtitle = "S\(season) E\(item.episodeNumber)  •  Downloaded"
+            } else {
+                subtitle = "Episode \(item.episodeNumber)  •  Downloaded"
+            }
+        } else if item.isMovie == true {
+            subtitle = "Movie  •  Downloaded"
+        } else {
+            subtitle = "Downloaded video"
+        }
+
         playback = PlaybackRequest(
             title: item.animeTitle,
-            subtitle: item.episodeNumber > 0 ? "Episode \(item.episodeNumber)  •  Downloaded" : "Downloaded video",
+            subtitle: subtitle,
             url: url,
             isLocal: true,
             media: nil,
-            episode: item.episodeNumber
+            episode: item.episodeNumber,
+            season: item.seasonNumber
         )
     }
 }
@@ -231,7 +245,13 @@ private struct DownloadRow: View {
 
     private var subtitleText: String {
         if item.episodeNumber > 0 {
+            if let season = item.seasonNumber, season > 0 {
+                return "S\(season) E\(item.episodeNumber)  •  \(hostText)"
+            }
             return "Episode \(item.episodeNumber)  •  \(hostText)"
+        }
+        if item.isMovie == true {
+            return "Movie  •  \(hostText)"
         }
         return "Linked video  •  \(hostText)"
     }

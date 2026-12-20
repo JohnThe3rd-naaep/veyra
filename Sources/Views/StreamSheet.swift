@@ -4,18 +4,21 @@ import UIKit
 struct StreamSheetRequest: Identifiable {
     let id = UUID()
     let media: Media
+    let initialSeason: Int?
     let initialEpisode: Int
 }
 
-/// Lets the user pick an episode and paste a direct video link they're allowed to use.
-/// Violet plays the link as-is; it never resolves or extracts streams from other pages.
+/// Lets the user pick an episode (and season for TV series) and paste a direct video link
+/// they're allowed to use. Veyra plays the link as-is; it never resolves or extracts streams
+/// from other pages.
 struct StreamSheet: View {
     let media: Media
     let onPlay: (PlaybackRequest) -> Void
-    let onDownload: (URL, Int) -> Void
+    let onDownload: (URL, Int, Int?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var episode: Int
+    @State private var season: Int?
     @State private var urlText = ""
     @State private var note: String?
     @State private var isError = false
@@ -23,22 +26,68 @@ struct StreamSheet: View {
 
     init(
         media: Media,
+        initialSeason: Int?,
         initialEpisode: Int,
         onPlay: @escaping (PlaybackRequest) -> Void,
-        onDownload: @escaping (URL, Int) -> Void
+        onDownload: @escaping (URL, Int, Int?) -> Void
     ) {
         self.media = media
         self.onPlay = onPlay
         self.onDownload = onDownload
-        _episode = State(initialValue: max(initialEpisode, 1))
+
+        let seasons = media.seasonsForPicker
+        let resolvedSeason: Int?
+        if media.isSeries {
+            resolvedSeason = initialSeason ?? seasons.first?.seasonNumber
+        } else {
+            resolvedSeason = nil
+        }
+
+        let resolvedEpisode: Int
+        if media.isMovie {
+            resolvedEpisode = 0
+        } else if media.isSeries && initialSeason == nil {
+            resolvedEpisode = 1
+        } else {
+            resolvedEpisode = max(initialEpisode, 1)
+        }
+
+        _season = State(initialValue: resolvedSeason)
+        _episode = State(initialValue: resolvedEpisode)
     }
 
     // MARK: Derived
 
+    private var isMovie: Bool {
+        media.isMovie
+    }
+
+    private var seasons: [SeasonInfo] {
+        media.isSeries ? media.seasonsForPicker : []
+    }
+
+    private var currentSeasonInfo: SeasonInfo? {
+        guard let season = season else { return nil }
+        return seasons.first { $0.seasonNumber == season }
+    }
+
     private var totalEpisodes: Int? {
+        if media.isMovie { return nil }
+        if media.isSeries {
+            if let info = currentSeasonInfo, info.episodeCount > 0 {
+                return info.episodeCount
+            }
+            if let count = media.episodes, count > 0 { return count }
+            return nil
+        }
+        // Anime
         if let count = media.episodes, count > 0 { return count }
         if let next = media.nextAiringEpisode?.episode, next > 1 { return next - 1 }
         return nil
+    }
+
+    private var itemLabel: String {
+        isMovie ? "Movie" : "Episode \(episode)"
     }
 
     private var inspection: (url: URL?, inspection: LinkInspection) {
@@ -60,6 +109,7 @@ struct StreamSheet: View {
     }
 
     private var canIncreaseEpisode: Bool {
+        if isMovie { return false }
         if let total = totalEpisodes {
             return episode < total
         }
@@ -70,12 +120,18 @@ struct StreamSheet: View {
 
     var body: some View {
         ZStack {
-            VioletBackground()
+            VeyraBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
                     sheetHeader
-                    episodeCard
+
+                    if isMovie {
+                        movieCard
+                    } else {
+                        episodeCard
+                    }
+
                     linkCard
 
                     if let note = note {
@@ -116,6 +172,10 @@ struct StreamSheet: View {
                     .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineLimit(2)
+                Text(headerMeta)
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.vTextTertiary)
+                    .lineLimit(1)
             }
 
             Spacer(minLength: 0)
@@ -127,11 +187,54 @@ struct StreamSheet: View {
         }
     }
 
-    // MARK: Episode
+    private var headerMeta: String {
+        if isMovie {
+            return [media.formatText, media.year.map(String.init), media.runtimeText].compactMap { $0 }.joined(separator: "  •  ")
+        }
+        if let season = season, let info = currentSeasonInfo {
+            return "\(media.formatText)  •  \(info.name)"
+        }
+        return media.metaLine
+    }
+
+    // MARK: Movie / Episode picker
+
+    private var movieCard: some View {
+        GlowCard(padding: 14) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.vPurple.opacity(0.22))
+                        .frame(width: 42, height: 42)
+                    Image(systemName: "film.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(Color.vLilac)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("MOVIE")
+                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .kerning(1.1)
+                        .foregroundStyle(Color.vTextTertiary)
+                    Text(media.runtimeText.map { "Feature film  •  \($0)" } ?? "Feature film")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
 
     private var episodeCard: some View {
         GlowCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
+                if !seasons.isEmpty {
+                    Text("SEASON")
+                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .kerning(1.1)
+                        .foregroundStyle(Color.vTextTertiary)
+                    seasonPicker
+                }
+
                 Text("EPISODE")
                     .font(.system(size: 11, weight: .heavy, design: .rounded))
                     .kerning(1.1)
@@ -177,6 +280,22 @@ struct StreamSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    private var seasonPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(seasons) { info in
+                    Button {
+                        selectSeason(info.seasonNumber)
+                    } label: {
+                        Chip(title: info.name, isSelected: season == info.seasonNumber)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 2)
         }
     }
 
@@ -226,7 +345,7 @@ struct StreamSheet: View {
                 TextField(
                     "",
                     text: $urlText,
-                    prompt: Text("https://your-server.example/episode.mp4").foregroundColor(Color.vTextTertiary),
+                    prompt: Text("https://your-server.example/video.mp4").foregroundColor(Color.vTextTertiary),
                     axis: .vertical
                 )
                 .lineLimit(2...4)
@@ -291,7 +410,7 @@ struct StreamSheet: View {
                     icon: "safari.fill",
                     tint: Color.vGold,
                     title: "\(service.name) page, not a video file",
-                    message: "Use the Where to Watch links on the anime page to open \(service.name) in the browser. Streams from subscription services can't be played or downloaded here."
+                    message: "Use the Where to Watch links or Find on Your Providers to open \(service.name) in the browser. Streams from subscription services can't be played or downloaded here."
                 )
 
             case .webPage:
@@ -360,7 +479,7 @@ struct StreamSheet: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "play.fill")
-                    Text("Play Now")
+                    Text(isMovie ? "Play Movie" : "Play Now")
                 }
             }
             .buttonStyle(PrimaryGlowButtonStyle())
@@ -372,7 +491,7 @@ struct StreamSheet: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.down.circle.fill")
-                    Text("Download Episode \(episode)")
+                    Text("Download \(itemLabel)")
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
@@ -387,7 +506,7 @@ struct StreamSheet: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Only play or download content you have the right to access. Violet doesn't scrape streaming sites, bypass DRM, or supply streams — it plays the direct link you paste.")
+            Text("Only play or download content you have the right to access. Veyra doesn't scrape streaming sites, bypass DRM, or supply streams — it plays the direct link you paste.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
@@ -399,6 +518,7 @@ struct StreamSheet: View {
     // MARK: Logic
 
     private func clampEpisode(_ value: Int) -> Int {
+        if isMovie { return 0 }
         let lower = max(value, 1)
         if let total = totalEpisodes {
             return min(lower, max(total, 1))
@@ -408,6 +528,15 @@ struct StreamSheet: View {
 
     private func changeEpisode(_ delta: Int) {
         episode = clampEpisode(episode + delta)
+        note = nil
+        isError = false
+        lastDownloadKey = nil
+    }
+
+    private func selectSeason(_ newSeason: Int) {
+        guard season != newSeason else { return }
+        season = newSeason
+        episode = clampEpisode(1)
         note = nil
         isError = false
         lastDownloadKey = nil
@@ -433,7 +562,10 @@ struct StreamSheet: View {
         }
 
         note = nil
-        var subtitle = "Episode \(episode)"
+        var subtitle = itemLabel
+        if let season = season, !isMovie, season > 0 {
+            subtitle = "S\(season)  •  Episode \(episode)"
+        }
         if let ext = detectedExtension {
             subtitle += "  •  .\(ext)"
         }
@@ -444,7 +576,8 @@ struct StreamSheet: View {
             url: url,
             isLocal: false,
             media: media,
-            episode: episode
+            episode: episode,
+            season: season
         )
         onPlay(request)
         dismiss()
@@ -461,15 +594,15 @@ struct StreamSheet: View {
             return
         }
 
-        let key = "\(url.absoluteString)|\(episode)"
+        let key = "\(url.absoluteString)|\(season ?? 0)|\(episode)"
         if lastDownloadKey == key {
-            setNote("Episode \(episode) from this link is already in your Downloads queue.", error: false)
+            setNote("\(itemLabel) from this link is already in your Downloads queue.", error: false)
             return
         }
 
         lastDownloadKey = key
-        onDownload(url, episode)
-        setNote("Episode \(episode) was added to Downloads. You can close this sheet and track it in the Downloads tab.", error: false)
+        onDownload(url, episode, season)
+        setNote("\(itemLabel) was added to Downloads. You can close this sheet and track it in the Downloads tab.", error: false)
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 }

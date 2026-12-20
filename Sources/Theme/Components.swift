@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Background
 
-struct VioletBackground: View {
+struct VeyraBackground: View {
     var body: some View {
         ZStack {
             Color.vBackground
@@ -259,7 +259,7 @@ struct BrandMark: View {
                     .foregroundStyle(.white)
                     .offset(x: 1)
             }
-            Text("VIOLET")
+            Text("VEYRA")
                 .font(.system(size: 21, weight: .black, design: .rounded))
                 .kerning(3)
                 .foregroundStyle(

@@ -26,6 +26,10 @@ final class AppState: ObservableObject {
         searchMode = .anime
         selectedTab = .search
     }
+
+    func openSettings() {
+        selectedTab = .settings
+    }
 }
 
 struct RootTabView: View {

@@ -24,7 +24,7 @@ enum AniListError: LocalizedError {
         case .server(let message):
             return message
         case .decoding:
-            return "AniList sent a response Violet couldn't read. Try again in a moment."
+            return "AniList sent a response Veyra couldn't read. Try again in a moment."
         case .empty:
             return "AniList returned no data. Try again in a moment."
         }

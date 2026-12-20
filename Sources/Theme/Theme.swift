@@ -23,7 +23,7 @@ extension Color {
 
     // Purple accent ramp
     static let vPurple = Color(hex: 0x8B5CF6)
-    static let vViolet = Color(hex: 0xA855F7)
+    static let vVeyra = Color(hex: 0xA855F7)
     static let vLilac = Color(hex: 0xC084FC)
     static let vLavender = Color(hex: 0xE9D5FF)
 
@@ -71,7 +71,7 @@ extension View {
 
 // MARK: - UIKit appearance
 
-enum VioletAppearance {
+enum VeyraAppearance {
     @MainActor
     static func configure() {
         let tab = UITabBarAppearance()

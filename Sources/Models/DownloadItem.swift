@@ -34,4 +34,8 @@ struct DownloadItem: Codable, Hashable, Identifiable {
     var createdAt: Date
     var completedAt: Date?
     var errorMessage: String?
+    /// Season number for TV series downloads.
+    var seasonNumber: Int?
+    /// True when the download is a movie rather than an episode.
+    var isMovie: Bool?
 }

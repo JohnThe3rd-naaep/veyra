@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @main
-struct VioletApp: App {
+struct VeyraApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var appState = AppState()
     @StateObject private var library = LibraryStore()
@@ -31,7 +31,7 @@ struct VioletApp: App {
     @StateObject private var downloads = DownloadManager.shared
 
     init() {
-        VioletAppearance.configure()
+        VeyraAppearance.configure()
     }
 
     var body: some Scene {

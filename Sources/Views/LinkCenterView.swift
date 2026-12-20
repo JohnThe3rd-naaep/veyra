@@ -10,7 +10,7 @@ private struct LinkOutcome {
 /// The "Open a Link" feature.
 /// - Recognised legal streaming services open in an in-app browser.
 /// - Direct video links (MP4/MOV/M4V/M3U8) can be played, and progressive files downloaded.
-/// - Violet never scrapes pages or extracts streams from third-party sites.
+/// - Veyra never scrapes pages or extracts streams from third-party sites.
 struct LinkCenterView: View {
     @EnvironmentObject private var downloads: DownloadManager
     @EnvironmentObject private var providers: ProviderStore
@@ -85,7 +85,7 @@ struct LinkCenterView: View {
                         .foregroundStyle(Color.vText)
                 }
 
-                Text("Paste a link from a legal streaming service and Violet opens it in a secure in-app browser. Paste a direct video link you're allowed to use — your own server, a public-domain or Creative Commons file — and Violet plays or downloads it.")
+                Text("Paste a link from a legal streaming service and Veyra opens it in a secure in-app browser. Paste a direct video link you're allowed to use — your own server, a public-domain or Creative Commons file — and Veyra plays or downloads it.")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)
@@ -208,14 +208,14 @@ struct LinkCenterView: View {
                         tint: Color.vLilac
                     )
 
-                    bodyText("This is a recognised legal streaming service. Violet opens the link in its in-app browser so you can watch on \(service.name)'s own site with your own account. Violet doesn't extract streams, sign in for you, or download from \(service.name).")
+                    bodyText("This is a recognised legal streaming service. Veyra opens the link in its in-app browser so you can watch on \(service.name)'s own site with your own account. Veyra doesn't extract streams, sign in for you, or download from \(service.name).")
 
                     Button {
                         webURL = WebURL(url: outcome.url)
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "safari.fill")
-                            Text("Open in Violet Browser")
+                            Text("Open in Veyra Browser")
                         }
                     }
                     .buttonStyle(PrimaryGlowButtonStyle())
@@ -287,7 +287,7 @@ struct LinkCenterView: View {
                             tint: Color.vLilac
                         )
 
-                        bodyText("This link is on \(provider.name), one of your saved legal providers. Violet opens it in its in-app browser — it doesn't scrape the page or extract streams from it. For a direct video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8.")
+                        bodyText("This link is on \(provider.name), one of your saved legal providers. Veyra opens it in its in-app browser — it doesn't scrape the page or extract streams from it. For a direct video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8.")
                     } else {
                         resultHeader(
                             icon: "safari.fill",
@@ -296,7 +296,7 @@ struct LinkCenterView: View {
                             tint: Color.vLilac
                         )
 
-                        bodyText("Violet can open this page in its in-app browser. If it's a legal streaming service, check the supported list below — if you meant to play a video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8. Violet doesn't pull streams out of arbitrary web pages.")
+                        bodyText("Veyra can open this page in its in-app browser. If it's a legal streaming service, check the supported list below — if you meant to play a video file, paste a link that ends in .mp4, .m4v, .mov or .m3u8. Veyra doesn't pull streams out of arbitrary web pages.")
                     }
 
                     Button {
@@ -304,7 +304,7 @@ struct LinkCenterView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "safari.fill")
-                            Text("Open in Violet Browser")
+                            Text("Open in Veyra Browser")
                         }
                     }
                     .buttonStyle(PrimaryGlowButtonStyle())
@@ -370,7 +370,7 @@ struct LinkCenterView: View {
                 Text("Supported legal sites")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.vText)
-                Text("Recognised automatically and opened in Violet's in-app browser.")
+                Text("Recognised automatically and opened in Veyra's in-app browser.")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Color.vTextTertiary)
             }
@@ -418,7 +418,7 @@ struct LinkCenterView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Violet only opens supported streaming services in a browser and only plays or downloads direct links you provide. It doesn't bypass DRM, scrape pages, or extract media from third-party sites.")
+            Text("Veyra only opens supported streaming services in a browser and only plays or downloads direct links you provide. It doesn't bypass DRM, scrape pages, or extract media from third-party sites.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
@@ -473,7 +473,8 @@ struct LinkCenterView: View {
             url: url,
             isLocal: false,
             media: nil,
-            episode: 0
+            episode: 0,
+            season: nil
         )
     }
 
@@ -495,7 +496,7 @@ struct LinkCenterView: View {
     private func directMediaMessage(_ kind: DirectMediaKind) -> String {
         switch kind {
         case .hls:
-            return "This link points to an HLS playlist. Violet can stream it with the built-in player, but HLS isn't a single file, so it can't be saved to Downloads."
+            return "This link points to an HLS playlist. Veyra can stream it with the built-in player, but HLS isn't a single file, so it can't be saved to Downloads."
         case .progressive:
             return "This link points straight at a video file. Play it now, or save it to the Downloads tab for offline viewing. Only download content you're allowed to keep."
         }

@@ -39,7 +39,7 @@ enum LinkInspection: Equatable {
 
 enum LinkInspector {
     /// Streaming services that are opened in the in-app browser.
-    /// Violet never extracts, proxies, or downloads streams from these services.
+    /// Veyra never extracts, proxies, or downloads streams from these services.
     static let legalServices: [LegalService] = [
         LegalService(
             id: "crunchyroll",

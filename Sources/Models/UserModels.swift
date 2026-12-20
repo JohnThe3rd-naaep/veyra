@@ -38,12 +38,15 @@ struct LibraryEntry: Codable, Hashable, Identifiable {
     var addedAt: Date
     var updatedAt: Date
 
-    var id: Int { media.id }
+    var id: String { media.uid }
 }
 
 struct WatchProgress: Codable, Hashable {
-    var mediaId: Int
+    var titleID: String
+    /// Episode number; 0 for movies.
     var episode: Int
+    /// Season number for TV series; nil for anime and movies.
+    var season: Int?
     var seconds: Double
     var duration: Double
     var updatedAt: Date
@@ -56,11 +59,29 @@ struct WatchProgress: Codable, Hashable {
     var isFinished: Bool {
         duration > 0 && fraction >= 0.95
     }
+
+    /// Short label such as "S1 E3", "Episode 3" or "Movie".
+    func shortLabel(for media: Media) -> String {
+        if media.isMovie { return "Movie" }
+        if let season = season, season > 0 {
+            return "S\(season) E\(episode)"
+        }
+        return "Episode \(episode)"
+    }
+
+    /// Uppercase badge label for cards such as Continue Watching.
+    func badgeText(for media: Media) -> String {
+        if media.isMovie { return "MOVIE" }
+        if let season = season, season > 0 {
+            return "S\(season)  •  EPISODE \(episode)"
+        }
+        return "EPISODE \(episode)"
+    }
 }
 
 struct ContinueItem: Identifiable {
     let entry: LibraryEntry
     let progress: WatchProgress
 
-    var id: Int { entry.id }
+    var id: String { entry.id }
 }

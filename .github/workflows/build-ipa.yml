@@ -26,8 +26,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Violet.xcodeproj \
-            -scheme Violet \
+            -project Veyra.xcodeproj \
+            -scheme Veyra \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -41,14 +41,14 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP_PATH="build/Build/Products/Release-iphoneos/Violet.app"
+          APP_PATH="build/Build/Products/Release-iphoneos/Veyra.app"
           test -d "$APP_PATH"
-          rm -rf Payload Violet-unsigned.ipa
+          rm -rf Payload Veyra-unsigned.ipa
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/Violet.app
-          zip -r -y Violet-unsigned.ipa Payload
+          cp -R "$APP_PATH" Payload/Veyra.app
+          zip -r -y Veyra-unsigned.ipa Payload
           rm -rf Payload
-          ls -lh Violet-unsigned.ipa
+          ls -lh Veyra-unsigned.ipa
 
       - name: Upload build log
         if: always()
@@ -61,6 +61,6 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Violet-unsigned-ipa
-          path: Violet-unsigned.ipa
+          name: Veyra-unsigned-ipa
+          path: Veyra-unsigned.ipa
           if-no-files-found: error

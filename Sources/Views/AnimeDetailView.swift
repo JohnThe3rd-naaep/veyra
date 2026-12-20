@@ -5,6 +5,7 @@ struct AnimeDetailView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var providers: ProviderStore
     @EnvironmentObject private var downloads: DownloadManager
+    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
 
     @State private var media: Media
     @State private var didAttemptDetail = false
@@ -22,7 +23,7 @@ struct AnimeDetailView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            VioletBackground()
+            VeyraBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 22) {
@@ -30,8 +31,8 @@ struct AnimeDetailView: View {
                     overviewSection
                     actionButtons
 
-                    if detailError != nil {
-                        detailErrorRow()
+                    if let message = detailError {
+                        detailErrorRow(message)
                     }
 
                     descriptionSection
@@ -58,16 +59,27 @@ struct AnimeDetailView: View {
         .sheet(item: $streamSheet, onDismiss: presentPendingPlayback) { request in
             StreamSheet(
                 media: media,
+                initialSeason: request.initialSeason,
                 initialEpisode: request.initialEpisode,
                 onPlay: { playbackRequest in
                     pendingPlayback = playbackRequest
                 },
-                onDownload: { url, episode in
+                onDownload: { url, episode, season in
+                    let episodeTitle: String
+                    if media.isMovie {
+                        episodeTitle = "Movie"
+                    } else if let season = season, season > 0 {
+                        episodeTitle = "S\(season) E\(episode)"
+                    } else {
+                        episodeTitle = "Episode \(episode)"
+                    }
                     downloads.enqueue(
                         media: media,
                         remoteURL: url,
                         episodeNumber: episode,
-                        episodeTitle: "Episode \(episode)"
+                        episodeTitle: episodeTitle,
+                        seasonNumber: season,
+                        isMovie: media.isMovie
                     )
                 }
             )
@@ -243,7 +255,7 @@ struct AnimeDetailView: View {
                         Label(status.title, systemImage: status.systemImage)
                     }
                 }
-                if library.status(for: media.id) != nil {
+                if library.status(for: media.uid) != nil {
                     Divider()
                     Button(role: .destructive) {
                         library.setStatus(nil, for: media)
@@ -253,8 +265,8 @@ struct AnimeDetailView: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: library.status(for: media.id)?.systemImage ?? "plus")
-                    Text(library.status(for: media.id)?.title ?? "Library")
+                    Image(systemName: library.status(for: media.uid)?.systemImage ?? "plus")
+                    Text(library.status(for: media.uid)?.title ?? "Library")
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -273,15 +285,21 @@ struct AnimeDetailView: View {
         .padding(.horizontal, 18)
     }
 
-    private func detailErrorRow() -> some View {
+    private func detailErrorRow(_ message: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.vGold)
-            Text("Couldn't load official links & recommendations.")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.vTextSecondary)
-                .lineLimit(2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Couldn't load extra details.")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.vTextSecondary)
+                Text(message)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.vTextTertiary)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
             Button {
                 Task { await loadDetailIfNeeded(force: true) }
@@ -366,7 +384,7 @@ struct AnimeDetailView: View {
         return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(
                 title: "Where to Watch",
-                subtitle: "Official links from AniList — open in Violet's browser"
+                subtitle: "Official links from AniList & TMDB — open in Veyra's browser"
             )
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
@@ -434,7 +452,7 @@ struct AnimeDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(
                     title: "Find on Your Providers",
-                    subtitle: "Opens each site's search for this title in Violet's browser"
+                    subtitle: "Opens each site's search for this title in Veyra's browser"
                 )
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
@@ -507,7 +525,7 @@ struct AnimeDetailView: View {
     private var episodesSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(
-                title: "Episodes & Streams",
+                title: media.isMovie ? "Streams & Downloads" : "Episodes & Streams",
                 subtitle: "Play or download from a direct link you're allowed to use"
             )
 
@@ -535,7 +553,7 @@ struct AnimeDetailView: View {
                         }
                     }
 
-                    if let progress = library.progress(for: media.id) {
+                    if let progress = library.progress(for: media.uid) {
                         HStack(spacing: 6) {
                             Image(systemName: "clock.fill")
                                 .font(.system(size: 10, weight: .bold))
@@ -554,12 +572,12 @@ struct AnimeDetailView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "play.fill")
-                            Text("Choose Episode & Link")
+                            Text(media.isMovie ? "Choose Link" : "Choose Episode & Link")
                         }
                     }
                     .buttonStyle(SecondaryButtonStyle())
 
-                    Text("Paste a link from your own media server or another source you're authorised to use. Violet doesn't extract streams from third-party sites or bypass DRM.")
+                    Text("Paste a link from your own media server or another source you're authorised to use. Veyra doesn't extract streams from third-party sites or bypass DRM.")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(Color.vTextTertiary)
                         .lineSpacing(2)
@@ -672,7 +690,7 @@ struct AnimeDetailView: View {
     }
 
     private var footerNote: some View {
-        Text("Violet doesn't host or supply streams. Official links open in the in-app browser; playback and downloads use direct links you provide.")
+        Text("Veyra doesn't host or supply streams. Official links open in the in-app browser; playback and downloads use direct links you provide.")
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(Color.vTextTertiary)
             .multilineTextAlignment(.center)
@@ -689,26 +707,68 @@ struct AnimeDetailView: View {
     }
 
     private func progressLine(_ progress: WatchProgress) -> String {
+        let label = progress.shortLabel(for: media)
         if progress.isFinished {
-            return "Episode \(progress.episode) finished"
+            return media.isMovie ? "Movie finished" : "\(label) finished"
         }
         if progress.seconds < 1 {
-            return "Episode \(progress.episode)  •  Not started"
+            return "\(label)  •  Not started"
         }
         if progress.duration > 0 {
-            return "Episode \(progress.episode)  •  \(formatClock(progress.seconds)) / \(formatClock(progress.duration))"
+            return "\(label)  •  \(formatClock(progress.seconds)) / \(formatClock(progress.duration))"
         }
-        return "Episode \(progress.episode)"
+        return label
     }
 
     private func openStreamSheet() {
-        let nextEpisode: Int
-        if let existing = library.progress(for: media.id) {
-            if existing.isFinished {
-                nextEpisode = existing.episode + 1
-            } else {
-                nextEpisode = existing.episode
+        let existing = library.progress(for: media.uid)
+
+        // Movies: no episode picker.
+        if media.isMovie {
+            streamSheet = StreamSheetRequest(media: media, initialSeason: nil, initialEpisode: 0)
+            return
+        }
+
+        // TV series: season + episode, clamped to the season's episode count.
+        if media.isSeries, let firstSeason = media.seasonsForPicker.first {
+            let seasons = media.seasonsForPicker
+            var targetSeason = existing?.season ?? firstSeason.seasonNumber
+            if !seasons.contains(where: { $0.seasonNumber == targetSeason }) {
+                targetSeason = firstSeason.seasonNumber
             }
+            let seasonInfo = seasons.first { $0.seasonNumber == targetSeason }
+            let seasonTotal = seasonInfo?.episodeCount ?? 0
+
+            var targetEpisode: Int
+            if let existing = existing, existing.isFinished {
+                // Progress rollover normally handles this, but stay safe if the stored state is stale.
+                if existing.season == targetSeason, seasonTotal == 0 || existing.episode < seasonTotal {
+                    targetEpisode = existing.episode + 1
+                } else if let currentIndex = seasons.firstIndex(where: { $0.seasonNumber == targetSeason }),
+                          currentIndex + 1 < seasons.count {
+                    targetSeason = seasons[currentIndex + 1].seasonNumber
+                    targetEpisode = 1
+                } else {
+                    targetEpisode = max(existing.episode, 1)
+                }
+            } else if let existing = existing, existing.season == nil || existing.season == targetSeason {
+                targetEpisode = existing.episode
+            } else {
+                targetEpisode = 1
+            }
+
+            targetEpisode = max(targetEpisode, 1)
+            if seasonTotal > 0 {
+                targetEpisode = min(targetEpisode, seasonTotal)
+            }
+            streamSheet = StreamSheetRequest(media: media, initialSeason: targetSeason, initialEpisode: targetEpisode)
+            return
+        }
+
+        // Anime: single episode sequence.
+        let nextEpisode: Int
+        if let existing = existing {
+            nextEpisode = existing.isFinished ? existing.episode + 1 : max(existing.episode, 1)
         } else {
             nextEpisode = 1
         }
@@ -718,7 +778,7 @@ struct AnimeDetailView: View {
             episode = min(episode, total)
         }
 
-        streamSheet = StreamSheetRequest(media: media, initialEpisode: episode)
+        streamSheet = StreamSheetRequest(media: media, initialSeason: nil, initialEpisode: episode)
     }
 
     private func presentPendingPlayback() {
@@ -733,18 +793,46 @@ struct AnimeDetailView: View {
     }
 
     private func handlePlaybackEnded(request: PlaybackRequest, seconds: Double, duration: Double) {
-        guard let media = request.media, request.episode > 0, seconds > 1 else { return }
-        library.updateProgress(media: media, episode: request.episode, seconds: seconds, duration: duration)
+        guard let media = request.media, seconds > 1 else { return }
+        if !media.isMovie && request.episode <= 0 { return }
+        library.updateProgress(
+            media: media,
+            episode: request.episode,
+            season: request.season,
+            seconds: seconds,
+            duration: duration
+        )
     }
 
     private func loadDetailIfNeeded(force: Bool = false) async {
+        let usesTMDB = media.sourceKey == "tmdb"
         if !force && didAttemptDetail { return }
+
+        if usesTMDB {
+            if tmdbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                detailError = TMDBError.missingKey.errorDescription
+                isLoadingDetail = false
+                return
+            }
+            // Already have full TMDB detail (e.g. came back to this screen): nothing to fetch.
+            if !force && !media.needsTMDBDetail {
+                didAttemptDetail = true
+                isLoadingDetail = false
+                return
+            }
+        }
+
         didAttemptDetail = true
         isLoadingDetail = true
         detailError = nil
 
         do {
-            let full = try await AniListService.shared.fetchDetail(id: media.id)
+            let full: Media
+            if usesTMDB {
+                full = try await TMDBService.shared.fetchDetail(id: media.id, kind: media.kindValue, apiKey: tmdbAPIKey)
+            } else {
+                full = try await AniListService.shared.fetchDetail(id: media.id)
+            }
             media = full
             isLoadingDetail = false
         } catch {

@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var downloads: DownloadManager
     @EnvironmentObject private var providers: ProviderStore
+    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
 
     @State private var showSupportedSites = false
     @State private var showProviders = false
@@ -11,6 +12,9 @@ struct SettingsView: View {
     @State private var confirmResetProgress = false
     @State private var confirmClearLibrary = false
     @State private var webURL: WebURL?
+    @State private var tmdbDraft = ""
+    @State private var tmdbMessage: String?
+    @State private var tmdbMessageIsError = false
 
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -21,18 +25,20 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                VioletBackground()
+                VeyraBackground()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
-                        ScreenHeader(title: "Settings", subtitle: "Violet \(appVersion)")
+                        ScreenHeader(title: "Settings", subtitle: "Veyra \(appVersion)")
 
                         VStack(alignment: .leading, spacing: 16) {
                             downloadsCard
                             libraryCard
+                            tmdbCard
                             providersCard
                             legalCard
                             aboutCard
+                            creditsCard
                         }
                         .padding(.horizontal, 18)
                     }
@@ -40,6 +46,9 @@ struct SettingsView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+        .onAppear {
+            tmdbDraft = tmdbAPIKey
         }
         .sheet(isPresented: $showSupportedSites) {
             SupportedSitesSheet()
@@ -147,11 +156,130 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Movies & Series (TMDB)
+
+    private var tmdbCard: some View {
+        settingsCard(title: "Movies & Series", icon: "film.fill") {
+            Text("Anime works out of the box via AniList. Movies and TV series use TMDB — paste a free TMDB API key (v3) or API Read Access Token (v4) below. It's stored only on this device and sent only to api.themoviedb.org.")
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(Color.vTextSecondary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 6) {
+                Image(systemName: tmdbAPIKey.isEmpty ? "circle" : "checkmark.circle.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vSuccess)
+                Text(tmdbAPIKey.isEmpty ? "Not connected — anime works without a key" : "Key saved on this device — movies & series enabled")
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vTextSecondary)
+            }
+
+            TextField(
+                "",
+                text: $tmdbDraft,
+                prompt: Text(tmdbAPIKey.isEmpty ? "Paste TMDB API key or Read Access Token" : "TMDB key saved — paste a new one to replace it")
+                    .foregroundColor(Color.vTextTertiary)
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled(true)
+            .keyboardType(.URL)
+            .font(.system(size: 12.5, weight: .medium, design: .monospaced))
+            .foregroundStyle(Color.vText)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.vBackgroundLift.opacity(0.8))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.vStrokeStrong, lineWidth: 1)
+            }
+            .onChange(of: tmdbDraft) { _, _ in
+                tmdbMessage = nil
+            }
+
+            if let tmdbMessage = tmdbMessage {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: tmdbMessageIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vSuccess)
+                        .padding(.top, 1)
+                    Text(tmdbMessage)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vText)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Button {
+                saveTMDBKey()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark")
+                    Text("Save Key")
+                }
+            }
+            .buttonStyle(PrimaryGlowButtonStyle())
+
+            if !tmdbAPIKey.isEmpty {
+                Button(role: .destructive) {
+                    removeTMDBKey()
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "trash")
+                        Text("Remove Key")
+                    }
+                }
+                .buttonStyle(DangerButtonStyle())
+            }
+
+            Button {
+                if let url = URL(string: "https://www.themoviedb.org/settings/api") {
+                    webURL = WebURL(url: url)
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.up.right.square")
+                    Text("Get a Free TMDB Key")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+
+            Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(Color.vTextTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func saveTMDBKey() {
+        let trimmed = tmdbDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            tmdbMessageIsError = true
+            tmdbMessage = "Paste your TMDB API key or Read Access Token first."
+            return
+        }
+        tmdbAPIKey = trimmed
+        tmdbDraft = trimmed
+        tmdbMessageIsError = false
+        tmdbMessage = "Saved. Home and Search will now load movies & series."
+    }
+
+    private func removeTMDBKey() {
+        tmdbAPIKey = ""
+        tmdbDraft = ""
+        tmdbMessageIsError = false
+        tmdbMessage = "TMDB key removed. Movies & series are hidden until you add one again."
+    }
+
     // MARK: - Legal providers
 
     private var providersCard: some View {
         settingsCard(title: "Legal Providers", icon: "square.stack.3d.up.fill") {
-            Text("Add legal streaming sites as search shortcuts. On any anime page, Violet shows a Find on … button that opens that site's search for the title in its in-app browser.")
+            Text("Add legal streaming sites as search shortcuts. On any anime, movie or series page, Veyra shows a Find on … button that opens that site's search for the title in its in-app browser.")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
@@ -177,7 +305,7 @@ struct SettingsView: View {
 
     private var legalCard: some View {
         settingsCard(title: "Legal & Sources", icon: "checkmark.seal.fill") {
-            Text("Violet is a front end for your own legal library. It doesn't host, scrape, or supply anime streams.")
+            Text("Veyra is a front end for your own legal library. It doesn't host, scrape, or supply streams.")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
@@ -185,13 +313,18 @@ struct SettingsView: View {
 
             bulletRow(
                 icon: "sparkles",
-                title: "Metadata & artwork",
+                title: "Anime metadata & artwork",
                 text: "AniList's public GraphQL API. No account needed."
+            )
+            bulletRow(
+                icon: "film.fill",
+                title: "Movie & series metadata & artwork",
+                text: "TMDB, with your own free API key stored on this device."
             )
             bulletRow(
                 icon: "safari.fill",
                 title: "Legal streaming sites",
-                text: "Pasted links to supported services open in Violet's in-app browser, where you watch with your own account."
+                text: "Pasted links to supported services open in Veyra's in-app browser, where you watch with your own account."
             )
             bulletRow(
                 icon: "play.rectangle.fill",
@@ -208,18 +341,6 @@ struct SettingsView: View {
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
-
-            Button {
-                if let url = URL(string: "https://anilist.co") {
-                    webURL = WebURL(url: url)
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.up.right.square")
-                    Text("anilist.co")
-                }
-            }
-            .buttonStyle(SecondaryButtonStyle())
         }
     }
 
@@ -228,14 +349,69 @@ struct SettingsView: View {
     private var aboutCard: some View {
         settingsCard(title: "About", icon: "info.circle.fill") {
             infoRow("Version", appVersion)
-            infoRow("Bundle ID", Bundle.main.bundleIdentifier ?? "com.example.violet")
+            infoRow("Bundle ID", Bundle.main.bundleIdentifier ?? "com.example.veyra")
             infoRow("Minimum iOS", "17.0")
 
-            Text("Violet is built for sideloading. An unsigned IPA contains no Apple credentials — you sign it with your own developer account before installing.")
+            Text("Veyra is built for sideloading. An unsigned IPA contains no Apple credentials — you sign it with your own developer account before installing.")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: - Credits
+
+    private var creditsCard: some View {
+        settingsCard(title: "Credits", icon: "heart.fill") {
+            creditRow(icon: "person.fill", title: "Created by", value: "@JohnThe3rd-naaep")
+            creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
+            creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
+            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · AVKit · SafariServices")
+
+            Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(Color.vTextTertiary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                if let url = URL(string: "https://github.com/JohnThe3rd-naaep") {
+                    webURL = WebURL(url: url)
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "link")
+                    Text("github.com/JohnThe3rd-naaep")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+
+            HStack(spacing: 10) {
+                Button {
+                    if let url = URL(string: "https://anilist.co") {
+                        webURL = WebURL(url: url)
+                    }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "arrow.up.right.square")
+                        Text("anilist.co")
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+
+                Button {
+                    if let url = URL(string: "https://www.themoviedb.org") {
+                        webURL = WebURL(url: url)
+                    }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "arrow.up.right.square")
+                        Text("themoviedb.org")
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+            }
         }
     }
 
@@ -279,6 +455,27 @@ struct SettingsView: View {
         }
     }
 
+    private func creditRow(icon: String, title: String, value: String) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.vLilac)
+                .frame(width: 26, height: 26)
+                .background(Color.vPurple.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.vTextTertiary)
+                Text(value)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color.vText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
     private func infoRow(_ label: String, _ value: String) -> some View {
         HStack(spacing: 10) {
             Text(label)
@@ -301,7 +498,7 @@ struct SupportedSitesSheet: View {
 
     var body: some View {
         ZStack {
-            VioletBackground()
+            VeyraBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -310,7 +507,7 @@ struct SupportedSitesSheet: View {
                             Text("Supported Legal Sites")
                                 .font(.system(size: 22, weight: .black, design: .rounded))
                                 .foregroundStyle(Color.vText)
-                            Text("Pasted links are recognised and opened in Violet's in-app browser.")
+                            Text("Pasted links are recognised and opened in Veyra's in-app browser.")
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(Color.vTextTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -358,7 +555,7 @@ struct SupportedSitesSheet: View {
                         }
                     }
 
-                    Text("Using another legal service? Paste its link and Violet will still open the page in the in-app browser — only the sites above get a recognised badge.")
+                    Text("Using another legal service? Paste its link and Veyra will still open the page in the in-app browser — only the sites above get a recognised badge. You can also add your own legal providers in Settings → Legal Providers.")
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(Color.vTextTertiary)
                         .lineSpacing(2)

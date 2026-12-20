@@ -54,7 +54,7 @@ struct ProvidersSheet: View {
 
     var body: some View {
         ZStack {
-            VioletBackground()
+            VeyraBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
@@ -70,7 +70,7 @@ struct ProvidersSheet: View {
                         EmptyStateView(
                             icon: "square.stack.3d.up.fill",
                             title: "No providers yet",
-                            message: "Add a legal streaming site as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Violet's browser.",
+                            message: "Add a legal streaming site as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Veyra's browser.",
                             actionTitle: "Add Provider",
                             action: { draft = ProviderDraft.new() }
                         )
@@ -139,7 +139,7 @@ struct ProvidersSheet: View {
                         .foregroundStyle(Color.vText)
                 }
 
-                Text("A provider is just a search URL template, for example https://www.crunchyroll.com/search?q={title}. On any anime page, Violet shows a Find on … shortcut that opens the provider's search for that title in the in-app browser.")
+                Text("A provider is just a search URL template, for example https://www.crunchyroll.com/search?q={title}. On any anime page, Veyra shows a Find on … shortcut that opens the provider's search for that title in the in-app browser.")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)
@@ -324,7 +324,7 @@ struct ProvidersSheet: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Provider packs are plain JSON — URL templates only. Violet never loads scripts, binaries, or extension code, and providers only open pages in the in-app browser.")
+            Text("Provider packs are plain JSON — URL templates only. Veyra never loads scripts, binaries, or extension code, and providers only open pages in the in-app browser.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
@@ -415,7 +415,7 @@ struct ProviderEditorSheet: View {
 
     var body: some View {
         ZStack {
-            VioletBackground()
+            VeyraBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
@@ -519,7 +519,7 @@ struct ProviderEditorSheet: View {
                 .background { inputBackground }
                 .overlay { inputStroke }
 
-                Text("Use {title} where the anime's name should go — Violet percent-encodes the title for you. Only http:// and https:// addresses are accepted.")
+                Text("Use {title} where the anime's name should go — Veyra percent-encodes the title for you. Only http:// and https:// addresses are accepted.")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Color.vTextTertiary)
                     .lineSpacing(2)
@@ -607,7 +607,7 @@ struct ProviderEditorSheet: View {
                                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                                 .foregroundStyle(Color.vLilac)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("in Violet's in-app browser.")
+                            Text("in Veyra's in-app browser.")
                                 .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(Color.vTextTertiary)
                         }
@@ -672,7 +672,7 @@ struct ProviderEditorSheet: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 1)
-            Text("Providers are search shortcuts only. They open the site's own search page in Violet's browser — Violet doesn't scrape results or play streams from provider pages.")
+            Text("Providers are search shortcuts only. They open the site's own search page in Veyra's browser — Veyra doesn't scrape results or play streams from provider pages.")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)

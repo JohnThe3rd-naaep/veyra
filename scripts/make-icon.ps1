@@ -1,4 +1,4 @@
-# Generates the Violet app icon (1024x1024 PNG) using System.Drawing.
+# Generates the Veyra app icon (1024x1024 PNG) using System.Drawing.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1
 Add-Type -AssemblyName System.Drawing
 

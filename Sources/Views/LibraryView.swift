@@ -8,7 +8,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                VioletBackground()
+                VeyraBackground()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
@@ -75,8 +75,8 @@ struct LibraryView: View {
             EmptyStateView(
                 icon: "rectangle.stack.fill",
                 title: "Your library is empty",
-                message: "Add anime to your library from any details page to track what you're watching, plan to watch, and have finished.",
-                actionTitle: "Explore Anime",
+                message: "Add anime, movies or series to your library from any details page to track what you're watching, plan to watch, and have finished.",
+                actionTitle: "Explore Titles",
                 action: { appState.openAnimeSearch() }
             )
         } else if entries.isEmpty {
@@ -188,15 +188,16 @@ private struct LibraryRow: View {
     }
 
     private func progressText(_ progress: WatchProgress) -> String {
+        let label = progress.shortLabel(for: entry.media)
         if progress.isFinished {
-            return "Episode \(progress.episode) finished"
+            return entry.media.isMovie ? "Movie finished" : "\(label) finished"
         }
         if progress.seconds < 1 {
-            return "Episode \(progress.episode)  •  Not started"
+            return "\(label)  •  Not started"
         }
         if progress.duration > 0 {
-            return "Episode \(progress.episode)  •  \(formatClock(progress.seconds)) / \(formatClock(progress.duration))"
+            return "\(label)  •  \(formatClock(progress.seconds)) / \(formatClock(progress.duration))"
         }
-        return "Episode \(progress.episode)"
+        return label
     }
 }

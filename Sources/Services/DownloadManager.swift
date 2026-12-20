@@ -26,7 +26,7 @@ final class DownloadManager: NSObject, ObservableObject {
     private override init() {
         let fm = FileManager.default
         let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
-        let baseDir = base.appendingPathComponent("Violet", isDirectory: true)
+        let baseDir = base.appendingPathComponent("Veyra", isDirectory: true)
         baseDirectory = baseDir
         downloadsDirectory = baseDir.appendingPathComponent("Downloads", isDirectory: true)
         storeURL = baseDir.appendingPathComponent("downloads.json")
@@ -40,7 +40,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         loadItems()
 
-        let identifier = (Bundle.main.bundleIdentifier ?? "com.example.violet") + ".downloads"
+        let identifier = (Bundle.main.bundleIdentifier ?? "com.example.veyra") + ".downloads"
         let config = URLSessionConfiguration.background(withIdentifier: identifier)
         config.sessionSendsLaunchEvents = true
         config.isDiscretionary = false
@@ -78,12 +78,28 @@ final class DownloadManager: NSObject, ObservableObject {
     // MARK: - Enqueue
 
     @discardableResult
-    func enqueue(media: Media?, linkTitle: String? = nil, remoteURL: URL, episodeNumber: Int, episodeTitle: String) -> UUID {
+    func enqueue(
+        media: Media?,
+        linkTitle: String? = nil,
+        remoteURL: URL,
+        episodeNumber: Int,
+        episodeTitle: String,
+        seasonNumber: Int? = nil,
+        isMovie: Bool = false
+    ) -> UUID {
         let id = UUID()
         let ext = DownloadManager.fileExtension(for: remoteURL)
         let title = media?.displayTitle ?? linkTitle ?? remoteURL.deletingPathExtension().lastPathComponent
         let baseName = DownloadManager.sanitize(title)
-        let episodePart = episodeNumber > 0 ? "-E\(String(format: "%02d", episodeNumber))" : ""
+
+        var episodePart = ""
+        if episodeNumber > 0 {
+            if let seasonNumber = seasonNumber, seasonNumber > 0 {
+                episodePart = "-S\(String(format: "%02d", seasonNumber))E\(String(format: "%02d", episodeNumber))"
+            } else {
+                episodePart = "-E\(String(format: "%02d", episodeNumber))"
+            }
+        }
         let shortID = String(id.uuidString.prefix(6))
         let fileName = "\(baseName)\(episodePart)-\(shortID).\(ext)"
 
@@ -91,7 +107,7 @@ final class DownloadManager: NSObject, ObservableObject {
             id: id,
             mediaId: media?.id ?? 0,
             animeTitle: media?.displayTitle ?? linkTitle ?? "Linked video",
-            coverURL: media?.coverImage?.large ?? media?.coverImage?.medium,
+            coverURL: media?.coverURL?.absoluteString,
             episodeNumber: episodeNumber,
             episodeTitle: episodeTitle,
             remoteURL: remoteURL,
@@ -102,7 +118,9 @@ final class DownloadManager: NSObject, ObservableObject {
             totalBytes: 0,
             createdAt: Date(),
             completedAt: nil,
-            errorMessage: nil
+            errorMessage: nil,
+            seasonNumber: seasonNumber,
+            isMovie: isMovie
         )
 
         metaLock.lock()
@@ -223,7 +241,7 @@ final class DownloadManager: NSObject, ObservableObject {
             items[index].bytesReceived = 0
             items[index].progress = 0
             var request = URLRequest(url: url)
-            request.setValue("Violet/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+            request.setValue("Veyra/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
             task = session.downloadTask(with: request)
         }
 
