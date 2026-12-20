@@ -34,13 +34,18 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
-echo "Packaging unsigned IPA..."
-rm -rf Payload Veyra-unsigned.ipa
+# Version comes from project.yml: MARKETING_VERSION 0.9.0 -> Veyra-0.9.ipa
+FULL_VERSION="$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')"
+VERSION="${FULL_VERSION%.0}"
+IPA_NAME="Veyra-${VERSION}.ipa"
+
+echo "Packaging unsigned IPA as ${IPA_NAME}..."
+rm -rf Payload "$IPA_NAME"
 mkdir -p Payload
 cp -R "$APP_PATH" Payload/Veyra.app
-zip -r -y Veyra-unsigned.ipa Payload >/dev/null
+zip -r -y "$IPA_NAME" Payload >/dev/null
 rm -rf Payload
 
 echo ""
-echo "Done: $(pwd)/Veyra-unsigned.ipa"
-echo "Sign it with your own Apple developer account using Sideloadly, AltStore, ESign, or Xcode."
+echo "Done: $(pwd)/${IPA_NAME}"
+echo "It is unsigned — sign it with your own Apple developer account using Sideloadly, AltStore, ESign, or Xcode."

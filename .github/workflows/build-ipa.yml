@@ -38,17 +38,22 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             build | tee xcodebuild.log
 
-      - name: Package unsigned IPA
+      - name: Package IPA as Veyra-<version>.ipa
         run: |
           set -euo pipefail
           APP_PATH="build/Build/Products/Release-iphoneos/Veyra.app"
           test -d "$APP_PATH"
-          rm -rf Payload Veyra-unsigned.ipa
-          mkdir -p Payload
+          # Version comes from project.yml: MARKETING_VERSION 0.9.0 -> Veyra-0.9.ipa
+          FULL_VERSION="$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')"
+          VERSION="${FULL_VERSION%.0}"
+          IPA_NAME="Veyra-${VERSION}.ipa"
+          rm -rf Payload dist
+          mkdir -p Payload dist
           cp -R "$APP_PATH" Payload/Veyra.app
-          zip -r -y Veyra-unsigned.ipa Payload
+          zip -r -y "$IPA_NAME" Payload
           rm -rf Payload
-          ls -lh Veyra-unsigned.ipa
+          mv "$IPA_NAME" dist/
+          ls -lh "dist/$IPA_NAME"
 
       - name: Upload build log
         if: always()
@@ -58,9 +63,9 @@ jobs:
           path: xcodebuild.log
           if-no-files-found: ignore
 
-      - name: Upload unsigned IPA
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Veyra-unsigned-ipa
-          path: Veyra-unsigned.ipa
+          name: Veyra-ipa
+          path: dist/*.ipa
           if-no-files-found: error

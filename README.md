@@ -4,7 +4,7 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.9.ipa`).
 
 ### What's new in 0.9
 
@@ -323,7 +323,7 @@ veyra/
 ├─ scripts/
 │  ├─ build-unsigned-ipa.sh        # One-command macOS build
 │  └─ make-icon.ps1                # Regenerates the icon (Windows PowerShell + System.Drawing)
-└─ .github/workflows/build-ipa.yml # GitHub Actions: builds + uploads Veyra-unsigned.ipa
+└─ .github/workflows/build-ipa.yml # GitHub Actions: builds + uploads Veyra-<version>.ipa
 ```
 
 ---
@@ -334,7 +334,7 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
+Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number (`Veyra-0.9.ipa`, `Veyra-0.8.ipa`, `Veyra-0.7.ipa`, `Veyra-0.6.ipa`, `Veyra-0.5.ipa`, `Veyra-0.1.ipa`). Every IPA is unsigned and needs to be signed with your own Apple developer account:
 
 - **v0.9 (latest):** extension repository manager (declarative JSON manifests) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
 - **v0.8:** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
@@ -348,10 +348,10 @@ Download the IPA straight from there and sign it (see below).
 ### Option A — GitHub Actions (no Mac needed)
 
 1. Push to `main`/`master`, or open **Actions → Build unsigned IPA → Run workflow**.
-2. When the run finishes, download the **`Veyra-unsigned-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-unsigned.ipa`.
+2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.9.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
 3. Or use the release asset, which is the same IPA without the extra zip.
 
-The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-unsigned.ipa`, uploads it, and uploads `xcodebuild.log` so build errors are easy to inspect.
+The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.9.0` → `Veyra-0.9.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
 
 ### Option B — Build on a Mac
 
@@ -362,7 +362,7 @@ cd veyra
 bash scripts/build-unsigned-ipa.sh
 ```
 
-The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-unsigned.ipa` in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
+The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.9.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
 
 If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To install straight from Xcode instead of producing an IPA, pick your team under **Signing & Capabilities** and run on your device.
 
@@ -372,7 +372,7 @@ If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To in
 
 The IPA is intentionally unsigned — it contains no certificates or provisioning profiles. Use whichever tool you normally use:
 
-- **Sideloadly** (Windows/Mac): connect your iPhone, drag `Veyra-unsigned.ipa` in, sign in with your Apple ID, start. Free Apple IDs work but the app expires after 7 days; a paid developer account gives a 1-year profile.
+- **Sideloadly** (Windows/Mac): connect your iPhone, drag `Veyra-<version>.ipa` in, sign in with your Apple ID, start. Free Apple IDs work but the app expires after 7 days; a paid developer account gives a 1-year profile.
 - **AltStore / SideStore**: add the IPA to AltStore and sign with your Apple ID.
 - **ESign / Feather / Scarlet**: import the IPA and sign with your certificate + provisioning profile, then install over the air.
 - **Xcode / Apple Configurator**: re-sign with your team, or just run the project from Xcode.
@@ -426,7 +426,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 ## Troubleshooting
 
-- **Workflow fails at `xcodegen generate`:** make sure the repository root is the folder containing `project.yml` (not its parent). The uploaded artifact is a zip — unzip it to find `Veyra-unsigned.ipa`.
+- **Workflow fails at `xcodegen generate`:** make sure the repository root is the folder containing `project.yml` (not its parent). The uploaded artifact is a zip - unzip it to find `Veyra-<version>.ipa`.
 - **Build fails in Xcode with signing errors:** the project is meant to build unsigned with `CODE_SIGNING_ALLOWED=NO`; if you build from Xcode, select your own team or keep signing disabled for the IPA build.
 - **"Untrusted Developer" on iPhone:** after installing, trust the developer certificate in Settings → General → VPN & Device Management.
 - **Movies & series show "TMDB rejected the API key":** re-copy the key from themoviedb.org/settings/api and paste it in Settings → Movies & Series. Both the v3 API Key and the v4 Read Access Token work.
