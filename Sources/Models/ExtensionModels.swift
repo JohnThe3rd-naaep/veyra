@@ -90,7 +90,7 @@ struct ExtensionRepository: Codable, Hashable, Identifiable {
     var formatVersion: Int?
     var extensions: [ExtensionManifest]
     /// True when the URL is a recognised external catalogue whose executable source format Veyra cannot run.
-    var catalogueOnly: Bool = false
+    var catalogueOnly: Bool?
 }
 
 // MARK: - Installed extension
