@@ -191,7 +191,7 @@ struct StreamSheet: View {
         if isMovie {
             return [media.formatText, media.year.map(String.init), media.runtimeText].compactMap { $0 }.joined(separator: "  •  ")
         }
-        if let season = season, let info = currentSeasonInfo {
+        if season != nil, let info = currentSeasonInfo {
             return "\(media.formatText)  •  \(info.name)"
         }
         return media.metaLine
