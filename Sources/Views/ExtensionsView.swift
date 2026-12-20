@@ -466,6 +466,23 @@ struct ExtensionsSheet: View {
                 }
                 .buttonStyle(.plain)
             }
+
+            if !repoManager.repositories.contains(where: { $0.urlString == ExtensionRepositoryManager.mangayomiAnimeCatalogueURL }) {
+                Button {
+                    addMangayomiAnimeCatalogue()
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "film.stack")
+                        Text("Add Mangayomi Anime Catalogue")
+                    }
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.vLilac)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .disabled(isRefreshing)
+            }
         }
     }
 
@@ -498,6 +515,23 @@ struct ExtensionsSheet: View {
             showBanner("Updated \(item.manifest.name) to v\(item.manifest.version).", error: false)
         } else {
             showBanner("Installed \(item.manifest.name) v\(item.manifest.version).", error: false)
+        }
+    }
+
+    private func addMangayomiAnimeCatalogue() {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        bannerText = nil
+        Task {
+            do {
+                let repository = try await repoManager.addRepository(urlString: ExtensionRepositoryManager.mangayomiAnimeCatalogueURL)
+                isRefreshing = false
+                tab = .repositories
+                showBanner("Added \(repository.name) as a catalogue-only repository. Its scripts are not installable in Veyra.", error: false)
+            } catch {
+                isRefreshing = false
+                showBanner(error.localizedDescription, error: true)
+            }
         }
     }
 
@@ -746,7 +780,9 @@ private struct RepositoryRow: View {
 
     private var metaText: String {
         let count = repository.extensions.count
-        let suffix = count == 1 ? "1 extension" : "\(count) extensions"
+        let suffix = repository.catalogueOnly == true
+            ? "Catalogue only · not installable"
+            : (count == 1 ? "1 extension" : "\(count) extensions")
         if let date = repository.lastRefreshedAt {
             return "\(suffix)  •  Updated \(date.formatted(date: .abbreviated, time: .shortened))"
         }
