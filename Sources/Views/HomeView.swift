@@ -1,5 +1,4 @@
 import SwiftUI
-import Combine
 
 // MARK: - View model
 
@@ -241,7 +240,6 @@ struct HeroCarousel: View {
     let items: [Media]
 
     @State private var selection = 0
-    private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     var body: some View {
         if !items.isEmpty {
@@ -279,8 +277,12 @@ struct HeroCarousel: View {
                 }
             }
             .padding(.horizontal, 18)
-            .onReceive(timer) { _ in
+            .task(id: selection) {
+                // Restarts on every selection change, so a manual swipe or dot tap gets a
+                // fresh 3-second window before the next auto-advance.
                 guard items.count > 1 else { return }
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: 0.45)) {
                     selection = (selection + 1) % items.count
                 }
