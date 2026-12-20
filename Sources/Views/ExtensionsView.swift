@@ -435,6 +435,20 @@ struct ExtensionsSheet: View {
                 actionTitle: "Add Sample Repository",
                 action: { addSampleRepository() }
             )
+            Button {
+                addMangayomiAnimeCatalogue()
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "film.stack")
+                    Text("Add Mangayomi Anime Catalogue")
+                }
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Color.vLilac)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
+            .disabled(isRefreshing)
         } else {
             LazyVStack(spacing: 10) {
                 ForEach(repoManager.repositories) { repository in
