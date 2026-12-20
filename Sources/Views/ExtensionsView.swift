@@ -986,6 +986,7 @@ private struct ExtensionDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var webURL: WebURL?
+    @State private var selectedEndpoint: ExtensionEndpoint?
     @State private var message: String?
     @State private var messageIsError = false
 
@@ -1076,6 +1077,9 @@ private struct ExtensionDetailSheet: View {
         .sheet(item: $webURL) { item in
             SafariView(url: item.url)
                 .ignoresSafeArea()
+        }
+        .sheet(item: $selectedEndpoint) { endpoint in
+            ExtensionEndpointTestSheet(endpoint: endpoint)
         }
     }
 
@@ -1200,6 +1204,15 @@ private struct ExtensionDetailSheet: View {
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Button {
+                selectedEndpoint = endpoint
+            } label: {
+                Label("Test endpoint", systemImage: "play.circle")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Color.vLilac)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 3)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1315,6 +1328,146 @@ private struct ExtensionDetailSheet: View {
                 .foregroundStyle(Color.vText)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+
+// MARK: - Declarative endpoint test harness
+
+private struct ExtensionEndpointTestSheet: View {
+    let endpoint: ExtensionEndpoint
+
+    @Environment(\\.dismiss) private var dismiss
+    @State private var parameters: [String: String] = [:]
+    @State private var isRunning = false
+    @State private var output: String?
+    @State private var failed = false
+
+    private var parameterNames: [String] {
+        let pattern = #"\\{([A-Za-z0-9_]+)\\}"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(endpoint.urlTemplate.startIndex..<endpoint.urlTemplate.endIndex, in: endpoint.urlTemplate)
+        var seen = Set<String>()
+        return regex.matches(in: endpoint.urlTemplate, range: range).compactMap { match in
+            guard let range = Range(match.range(at: 1), in: endpoint.urlTemplate) else { return nil }
+            let name = String(endpoint.urlTemplate[range])
+            return seen.insert(name).inserted ? name : nil
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            VeyraBackground()
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Endpoint test")
+                                .font(.system(size: 22, weight: .black))
+                                .foregroundStyle(Color.vText)
+                            Text(endpoint.name)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.vLilac)
+                        }
+                        Spacer()
+                        CircleIconButton(systemName: "xmark", size: 34) { dismiss() }
+                    }
+
+                    GlowCard(padding: 14) {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text(endpoint.method)
+                                .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                                .foregroundStyle(Color.vSuccess)
+                            Text(endpoint.urlTemplate)
+                                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                .foregroundStyle(Color.vTextSecondary)
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+
+                    if parameterNames.isEmpty {
+                        Text("This endpoint has no URL parameters.")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Color.vTextSecondary)
+                    } else {
+                        GlowCard(padding: 14) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("REQUEST PARAMETERS")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .foregroundStyle(Color.vTextTertiary)
+                                ForEach(parameterNames, id: \\.self) { name in
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(name)
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundStyle(Color.vTextSecondary)
+                                        TextField("Enter \\(name)", text: Binding(
+                                            get: { parameters[name, default: ""] },
+                                            set: { parameters[name] = $0 }
+                                        ))
+                                        .font(.system(size: 13, weight: .medium))
+                                        .padding(11)
+                                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Button {
+                        Task { await runEndpoint() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isRunning { ProgressView().tint(.white) }
+                            Text(isRunning ? "Running…" : "Run endpoint")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PrimaryGlowButtonStyle())
+                    .disabled(isRunning || parameterNames.contains(where: { (parameters[$0] ?? "").isEmpty }))
+
+                    if let output {
+                        GlowCard(padding: 14) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(failed ? "REQUEST FAILED" : "RESPONSE")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .foregroundStyle(failed ? Color.vDanger : Color.vSuccess)
+                                Text(output)
+                                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(Color.vTextSecondary)
+                                    .textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
+
+                    Text("Tests call the declared HTTP endpoint directly. Downloaded scripts are not executed.")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(Color.vTextTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(18)
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.vBackground)
+        .preferredColorScheme(.dark)
+    }
+
+    @MainActor
+    private func runEndpoint() async {
+        isRunning = true
+        output = nil
+        defer { isRunning = false }
+        do {
+            let result = try await ExtensionRuntimeService.shared.execute(endpoint, parameters: parameters)
+            output = String(result.prefix(16000))
+            failed = false
+        } catch {
+            output = error.localizedDescription
+            failed = true
         }
     }
 }
