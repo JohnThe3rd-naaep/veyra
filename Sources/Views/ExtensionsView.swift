@@ -449,6 +449,20 @@ struct ExtensionsSheet: View {
             }
             .buttonStyle(.plain)
             .disabled(isRefreshing)
+            Button {
+                addMangayomiMangaCatalogue()
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "book.closed.fill")
+                    Text("Add Mangayomi Manga & Anime Catalogue")
+                }
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Color.vLilac)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+            .buttonStyle(.plain)
+            .disabled(isRefreshing)
         } else {
             LazyVStack(spacing: 10) {
                 ForEach(repoManager.repositories) { repository in
@@ -488,6 +502,23 @@ struct ExtensionsSheet: View {
                     HStack(spacing: 7) {
                         Image(systemName: "film.stack")
                         Text("Add Mangayomi Anime Catalogue")
+                    }
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color.vLilac)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .disabled(isRefreshing)
+            }
+
+            if !repoManager.repositories.contains(where: { $0.urlString == ExtensionRepositoryManager.mangayomiMangaCatalogueURL }) {
+                Button {
+                    addMangayomiMangaCatalogue()
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "book.closed.fill")
+                        Text("Add Mangayomi Manga & Anime Catalogue")
                     }
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(Color.vLilac)
@@ -539,6 +570,23 @@ struct ExtensionsSheet: View {
         Task {
             do {
                 let repository = try await repoManager.addRepository(urlString: ExtensionRepositoryManager.mangayomiAnimeCatalogueURL)
+                isRefreshing = false
+                tab = .repositories
+                showBanner("Added \(repository.name) as a catalogue-only repository. Its scripts are not installable in Veyra.", error: false)
+            } catch {
+                isRefreshing = false
+                showBanner(error.localizedDescription, error: true)
+            }
+        }
+    }
+
+    private func addMangayomiMangaCatalogue() {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        bannerText = nil
+        Task {
+            do {
+                let repository = try await repoManager.addRepository(urlString: ExtensionRepositoryManager.mangayomiMangaCatalogueURL)
                 isRefreshing = false
                 tab = .repositories
                 showBanner("Added \(repository.name) as a catalogue-only repository. Its scripts are not installable in Veyra.", error: false)
