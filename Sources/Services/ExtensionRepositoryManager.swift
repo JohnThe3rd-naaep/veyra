@@ -183,6 +183,7 @@ private struct FetchedRepository {
 final class ExtensionRepositoryManager: ObservableObject {
     static let sampleRepositoryURL = "https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json"
     static let mangayomiAnimeCatalogueURL = "https://m2k3a.github.io/mangayomi-extensions/anime_index.json"
+    static let mangayomiMangaCatalogueURL = "https://m2k3a.github.io/mangayomi-extensions/index.json"
     static let maxRepositoryBytes = 1024 * 1024
     static let maxManifestBytes = 512 * 1024
     static let maxExtensionsPerRepository = 100
@@ -320,14 +321,24 @@ final class ExtensionRepositoryManager: ObservableObject {
     private func fetchRepository(from url: URL) async throws -> FetchedRepository {
         let data = try await fetchData(from: url, maxBytes: Self.maxRepositoryBytes)
 
-        // Mangayomi's anime_index.json is a catalogue of app-specific executable
-        // extensions, not Veyra's declarative repository format. Recognise and
-        // retain the repository without importing or executing those sources.
-        if url.lastPathComponent.lowercased() == "anime_index.json",
+        // Mangayomi catalogue JSON is metadata for another app's extension runtime.
+        // Recognise the known m2k3a catalogues without importing or executing source code.
+        let cataloguePath = url.path.lowercased()
+        let isMangayomiHost = url.host?.lowercased() == "m2k3a.github.io"
+        let isAnimeCatalogue = url.lastPathComponent.lowercased() == "anime_index.json"
+        let isMangaAndAnimeCatalogue = isMangayomiHost
+            && cataloguePath == "/mangayomi-extensions/index.json"
+        if (isAnimeCatalogue || isMangaAndAnimeCatalogue),
            (try? JSONSerialization.jsonObject(with: data)) is [Any] {
+            let catalogueName = isAnimeCatalogue
+                ? "Mangayomi Anime Catalogue"
+                : "Mangayomi Manga & Anime Catalogue"
+            let catalogueDescription = isAnimeCatalogue
+                ? "Recognised external anime catalogue. Its extension scripts use a different runtime and are not installable in Veyra."
+                : "Recognised external manga and anime catalogue. Its extension scripts use a different runtime and are not installable in Veyra."
             return FetchedRepository(
-                name: "Mangayomi Anime Catalogue",
-                description: "Recognised external anime catalogue. Its extension scripts use a different runtime and are not installable in Veyra.",
+                name: catalogueName,
+                description: catalogueDescription,
                 author: "m2k3a",
                 version: nil,
                 extensions: [],
