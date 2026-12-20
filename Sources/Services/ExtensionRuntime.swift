@@ -66,10 +66,23 @@ final class ExtensionRuntimeService {
         guard data.count <= maximumResponseBytes else {
             throw ExtensionRuntimeError.responseTooLarge
         }
+        guard !data.isEmpty else { return "(empty response)" }
         guard let text = String(data: data, encoding: .utf8) else {
             throw ExtensionRuntimeError.nonTextResponse
         }
-        return text.isEmpty ? "(empty response)" : text
+
+        // JSON APIs are the primary supported response format. Validate and
+        // pretty-print JSON for the endpoint tester while preserving plain text
+        // responses for simple public APIs and diagnostics.
+        if let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
+           let formatted = try? JSONSerialization.data(
+                withJSONObject: json,
+                options: [.prettyPrinted, .sortedKeys, .fragmentsAllowed]
+           ),
+           let prettyText = String(data: formatted, encoding: .utf8) {
+            return prettyText
+        }
+        return text
     }
 }
 
