@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           APP_PATH="build/Build/Products/Release-iphoneos/Veyra.app"
           test -d "$APP_PATH"
-          # Version comes from project.yml: MARKETING_VERSION 0.9.0 -> Veyra-0.9.ipa
+          # Version comes from project.yml: MARKETING_VERSION 0.7.0 -> Veyra-0.7.ipa
           FULL_VERSION="$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')"
           VERSION="${FULL_VERSION%.0}"
           IPA_NAME="Veyra-${VERSION}.ipa"

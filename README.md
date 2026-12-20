@@ -330,10 +330,10 @@ Download the IPA straight from there and sign it (see below).
 ### Option A — GitHub Actions (no Mac needed)
 
 1. Push to `main`/`master`, or open **Actions → Build unsigned IPA → Run workflow**.
-2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.9.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
+2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.7.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
 3. Or use the release asset, which is the same IPA without the extra zip.
 
-The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.9.0` → `Veyra-0.9.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
+The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.7.0` → `Veyra-0.7.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
 
 ### Option B — Build on a Mac
 
@@ -344,7 +344,7 @@ cd veyra
 bash scripts/build-unsigned-ipa.sh
 ```
 
-The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.9.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
+The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.7.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
 
 If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To install straight from Xcode instead of producing an IPA, pick your team under **Signing & Capabilities** and run on your device.
 
