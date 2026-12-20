@@ -1,0 +1,36 @@
+{
+  "name": "Veyra Sample Extensions",
+  "description": "Example extension repository for the Veyra Extensions manager. Every manifest is declarative JSON — metadata and API endpoint definitions only.",
+  "author": "Veyra Samples",
+  "version": 1,
+  "extensions": [
+    {
+      "id": "com.veyra.sample.public-domain-films",
+      "name": "Public Domain Films",
+      "version": "1.0.0",
+      "description": "Declarative provider package describing the Internet Archive free film catalog used by Veyra: search and metadata endpoints for feature films with a public-domain or Creative Commons licence.",
+      "author": "Veyra Samples",
+      "homepage": "https://archive.org/details/feature_films",
+      "category": "catalog",
+      "iconSystemName": "archivebox.fill",
+      "endpoints": [
+        {
+          "name": "Search public-domain films",
+          "method": "GET",
+          "urlTemplate": "https://archive.org/advancedsearch.php?q={query}&output=json",
+          "description": "Advanced search restricted to public-domain feature films."
+        },
+        {
+          "name": "Item metadata",
+          "method": "GET",
+          "urlTemplate": "https://archive.org/metadata/{identifier}",
+          "description": "Metadata and playable files for an Internet Archive item."
+        }
+      ]
+    }
+  ],
+  "manifestURLs": [
+    "extensions/tmdb-metadata.json",
+    "extensions/anilist-anime.json"
+  ]
+}

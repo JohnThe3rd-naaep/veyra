@@ -4,7 +4,19 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (latest — copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+
+### What's new in 0.9
+
+- **Extension repository manager** — new **Settings → Extensions → Manage Extensions** screen with three tabs:
+  - **Available** — extensions offered by all enabled repositories, de-duplicated across repositories (highest version wins, other repositories listed as duplicates), with Install / Update / Installed state and a Details sheet.
+  - **Installed** — enable/disable toggle, Uninstall, update badges and one-tap update when a newer version exists; install info persists across launches.
+  - **Repositories** — add a repository URL, enable/disable, refresh one repository or all of them, and remove repositories (with confirmation).
+- **Add Repository sheet** — validates https URLs (`http://` only for localhost), downloads the JSON manifest with `URLSession`, validates every extension manifest (ids, numeric versions, safe endpoints), shows loading and error states, and has a one-tap **Use the Veyra sample repository** shortcut.
+- **Extension details** — icon, name, version, id, category, author, repository, installed/update status, description, homepage button, and the manifest's **Declared API Endpoints** (method, URL template, description).
+- **Declarative only** — extensions are JSON manifests stored as data: no Swift code, scripts or binaries are downloaded or executed, and endpoint definitions are displayed as metadata (Veyra does not call them automatically).
+- **Hosted sample repository** — `examples/extension-repo/` contains `repository.json` plus separate manifests (`extensions/tmdb-metadata.json`, `extensions/anilist-anime.json`); the hosted copy lives at `https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json` and lists three sample extensions. The repo is added with the **Add Sample Repository** button on the empty Extensions screen.
+- New models/managers in `Sources/Models/ExtensionModels.swift`, `Sources/Services/ExtensionRepositoryManager.swift`, `Sources/Services/ExtensionManager.swift`, UI in `Sources/Views/ExtensionsView.swift`. Version bumped to `0.9.0`.
 
 ### What's new in 0.8
 
@@ -64,7 +76,7 @@ How Veyra works:
   - Paste a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode (or next season) and finishing a series/movie marks it Completed.
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
 - **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
-- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
+- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), **Extensions manager** (repositories, available, installed), **Community** (Discord invite + launch screen), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
 - **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used.
 
 **Design:** near-black `#05030A` base with an animated violet aurora shader, violet-to-lilac glow gradients (`#6D28D9 → #8B5CF6 → #C084FC`), frosted-glass cards and controls with specular gradient borders, glowy primary buttons, a translucent glass tab bar with lilac tint, and the new glass "V" logo / app icon.
@@ -104,6 +116,80 @@ Open it from the **Open Link** pill on Home or the **Search → Open a Link** to
 | Direct `.m3u8` (HLS) link | **Play Now** only — HLS is a playlist of segments, not one file, so it is not saved to Downloads. |
 
 The same direct-link rules apply in the detail page's **Watch / Download** sheet (anime episodes, series seasons/episodes, or movies), where playback updates your progress and Continue Watching row.
+
+---
+
+## Extensions (repository manager)
+
+Open **Settings → Extensions → Manage Extensions**. The sheet has three tabs:
+
+- **Available** — every extension offered by an enabled repository. Install adds the manifest to Installed; if a newer version is offered the button becomes **Update to vX**; installed items show an Installed badge. Extensions with the same `id` in several repositories are de-duplicated (highest version wins) and the other repositories are listed under *Also offered by*.
+- **Installed** — persisted list of installed extensions with an enable/disable toggle, **Uninstall**, an update button when a newer version exists, and the source repository name.
+- **Repositories** — add, enable/disable, refresh (per repository and **Refresh** all), and remove repositories. The empty state offers **Add Sample Repository**.
+
+Tapping any extension opens **Details**: icon, version, id, category, author, repository, installed/update status, description, homepage link and the declared API endpoints (method, URL template, description).
+
+### How it works
+
+- `ExtensionRepositoryManager` validates repository URLs (`https://` only; `http://` allowed for `localhost` / `127.0.0.1`), downloads the repository JSON and any separate manifests with `URLSession`, decodes them with `Codable`, validates every manifest, caches the result and stores repositories in `Application Support/Veyra/extensions-repositories.json`.
+- `ExtensionManager` stores installed extensions (manifest copy + repository info + enabled flag) in `extensions-installed.json`, handles install / uninstall / enable / disable / update, detects duplicate ids across repositories and compares numeric versions (`1.10` > `1.9`).
+- **Declarative only:** nothing is executed. Manifests are plain JSON with metadata and endpoint definitions; Veyra stores and displays them but does not run downloaded code or call the endpoint templates.
+
+### Repository manifest (`repository.json`)
+
+```json
+{
+  "name": "Veyra Sample Extensions",
+  "description": "Example extension repository.",
+  "author": "Veyra Samples",
+  "version": 1,
+  "extensions": [ /* inline ExtensionManifest objects (optional) */ ],
+  "manifestURLs": [ "extensions/tmdb-metadata.json" ]
+}
+```
+
+`manifestURLs` are resolved relative to the repository URL and fetched individually.
+
+### Extension manifest
+
+```json
+{
+  "id": "com.veyra.sample.tmdb-metadata",
+  "name": "TMDB Metadata",
+  "version": "1.2.0",
+  "description": "Declarative provider package describing TMDB v3 endpoints.",
+  "author": "Veyra Samples",
+  "homepage": "https://developer.themoviedb.org/docs",
+  "category": "metadata",
+  "iconSystemName": "film.fill",
+  "endpoints": [
+    {
+      "name": "Search movies",
+      "method": "GET",
+      "urlTemplate": "https://api.themoviedb.org/3/search/movie?query={query}&api_key={apiKey}",
+      "description": "Search movies by title."
+    }
+  ]
+}
+```
+
+Validation rules: `id` is 3–80 characters, contains a dot and only letters/digits/dots/dashes; `name` 1–60 characters; `version` numeric (`1`, `1.2`, `1.2.3`, up to four components); `description` ≤ 800 characters; `author` ≤ 80 characters; `homepage` must be `http(s)`; `category` is one of `catalog`, `streaming`, `metadata`, `tools`, `other` (unknown values fall back to `other`); up to 20 endpoints, each `GET`/`POST`, with an `http(s)` URL template (placeholders like `{query}` are allowed, no spaces) and a description ≤ 200 characters. Repositories and manifests are size-limited and must contain at least one valid extension.
+
+### Sample repository (hosted)
+
+The sample repository lives in this repo under `examples/extension-repo/` and is served from GitHub:
+
+```
+https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json
+```
+
+It offers three sample extensions: **Public Domain Films** (inline, catalog), **TMDB Metadata** (`extensions/tmdb-metadata.json`, metadata), and **AniList Anime** (`extensions/anilist-anime.json`, metadata). Add it with **Add Sample Repository** or paste the URL into **Add Repository**.
+
+### Hosting your own
+
+1. Create a `repository.json` (and optional manifest JSON files) using the formats above.
+2. Push them to a public GitHub repo / GitHub Pages / Gist or any HTTPS static host.
+3. Use the raw/HTTPS URL of `repository.json` in **Add Repository**. For local testing, serve the folder with `python3 -m http.server 8000` and add `http://localhost:8000/repository.json` (plain HTTP is allowed for localhost only).
 
 ---
 
@@ -198,13 +284,16 @@ veyra/
 │  │  ├─ VeyraApp.swift            # @main, AppDelegate (background URLSession events), environment objects
 │  │  └─ RootTabView.swift         # Tab bar, AppState, SearchMode
 │  ├─ Models/
-│  │  ├─ Anime.swift               # Unified Media model (AniList + TMDB fields) and display helpers
+│  │  ├─ Anime.swift               # Unified Media model (AniList + TMDB + Internet Archive fields) and display helpers
 │  │  ├─ UserModels.swift          # LibraryStatus, LibraryEntry, WatchProgress (season/episode/movie), ContinueItem
+│  │  ├─ ExtensionModels.swift     # ExtensionManifest, ExtensionEndpoint, ExtensionRepository, InstalledExtension, ExtensionCategory, ExtensionInstallationStatus, version comparison
 │  │  └─ DownloadItem.swift        # Codable download record (season + movie flags)
 │  ├─ Services/
 │  │  ├─ AniListService.swift      # Anime GraphQL queries (trending, seasonal, popular, top rated, search, detail)
 │  │  ├─ TMDBService.swift         # Movies & series (v3 key or v4 token): trending, popular, top rated, search, detail
 │  │  ├─ ArchiveService.swift      # Free catalog: Internet Archive public-domain/CC search, metadata & playable files
+│  │  ├─ ExtensionRepositoryManager.swift # Repository URLs, manifest fetching/validation, refresh, persistence
+│  │  ├─ ExtensionManager.swift    # Installed extensions: install/uninstall/enable/update, duplicates, persistence
 │  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (season-aware rollover, movie tracking)
 │  │  ├─ DownloadManager.swift     # Background URLSession download manager (singleton)
 │  │  ├─ LinkInspector.swift       # Streaming service registry + direct-media detection
@@ -224,10 +313,13 @@ veyra/
 │  │  ├─ LibraryView.swift         # Library tab + LibraryRow
 │  │  ├─ SettingsView.swift        # Settings (appearance, TMDB key, providers, community, credits, …) + SupportedSitesSheet
 │  │  ├─ LaunchOverlayView.swift   # Launch/loading overlay: Discord card, credits, dismiss button
+│  │  ├─ ExtensionsView.swift      # ExtensionsSheet (Available / Installed / Repositories), AddRepositorySheet, ExtensionDetailSheet
 │  │  ├─ ProvidersView.swift       # ProvidersSheet (manage/import/export) + ProviderEditorSheet
 │  │  └─ SafariView.swift          # SFSafariViewController wrapper
 │  └─ Assets.xcassets/AppIcon.appiconset/  # 1024px app icon
-├─ examples/providers.example.json # Sample provider pack for Import JSON
+├─ examples/
+│  ├─ providers.example.json       # Sample provider pack for Import JSON
+│  └─ extension-repo/              # Hosted sample extension repository (repository.json + extensions/*.json)
 ├─ scripts/
 │  ├─ build-unsigned-ipa.sh        # One-command macOS build
 │  └─ make-icon.ps1                # Regenerates the icon (Windows PowerShell + System.Drawing)
@@ -244,7 +336,8 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
 
-- **v0.8 (latest):** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
+- **v0.9 (latest):** extension repository manager (declarative JSON manifests) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
+- **v0.8:** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
 - **v0.7:** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
 - **v0.6:** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
 - **v0.5:** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)

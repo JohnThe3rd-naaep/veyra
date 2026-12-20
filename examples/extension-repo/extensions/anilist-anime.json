@@ -1,0 +1,18 @@
+{
+  "id": "com.veyra.sample.anilist-anime",
+  "name": "AniList Anime",
+  "version": "1.0.0",
+  "description": "Declarative provider package describing the AniList GraphQL endpoint Veyra uses for anime metadata, search and seasonal charts. No key required.",
+  "author": "Veyra Samples",
+  "homepage": "https://anilist.gitbook.io/anilist-apiv2-docs/",
+  "category": "metadata",
+  "iconSystemName": "sparkles",
+  "endpoints": [
+    {
+      "name": "GraphQL",
+      "method": "POST",
+      "urlTemplate": "https://graphql.anilist.co",
+      "description": "Single GraphQL endpoint for anime search, details, trending and seasonal charts."
+    }
+  ]
+}

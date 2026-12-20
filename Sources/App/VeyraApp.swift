@@ -28,6 +28,8 @@ struct VeyraApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var library = LibraryStore()
     @StateObject private var providers = ProviderStore()
+    @StateObject private var extensionRepositories = ExtensionRepositoryManager()
+    @StateObject private var extensionManager = ExtensionManager()
     @StateObject private var downloads = DownloadManager.shared
 
     init() {
@@ -40,6 +42,8 @@ struct VeyraApp: App {
                 .environmentObject(appState)
                 .environmentObject(library)
                 .environmentObject(providers)
+                .environmentObject(extensionRepositories)
+                .environmentObject(extensionManager)
                 .environmentObject(downloads)
                 .preferredColorScheme(.dark)
                 .tint(Color.vLilac)

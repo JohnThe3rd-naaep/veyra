@@ -4,6 +4,8 @@ struct SettingsView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var downloads: DownloadManager
     @EnvironmentObject private var providers: ProviderStore
+    @EnvironmentObject private var extensionRepositories: ExtensionRepositoryManager
+    @EnvironmentObject private var extensionManager: ExtensionManager
     @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @AppStorage("auroraEnabled") private var auroraEnabled = true
     @AppStorage("discordInviteURL") private var discordInviteURL = ""
@@ -11,6 +13,7 @@ struct SettingsView: View {
 
     @State private var showSupportedSites = false
     @State private var showProviders = false
+    @State private var showExtensions = false
     @State private var confirmClearDownloads = false
     @State private var confirmResetProgress = false
     @State private var confirmClearLibrary = false
@@ -24,7 +27,7 @@ struct SettingsView: View {
     @State private var showLaunchPreview = false
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.8"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.9"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -41,6 +44,7 @@ struct SettingsView: View {
                         appearanceCard
                         tmdbCard
                         providersCard
+                        extensionsCard
                         communityCard
                         downloadsCard
                         libraryCard
@@ -71,6 +75,9 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showProviders) {
             ProvidersSheet()
+        }
+        .sheet(isPresented: $showExtensions) {
+            ExtensionsSheet()
         }
         .sheet(item: $webURL) { item in
             SafariView(url: item.url)
@@ -361,6 +368,32 @@ struct SettingsView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "slider.horizontal.3")
                     Text("Manage Providers")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+        }
+    }
+
+    // MARK: - Extensions
+
+    private var extensionsCard: some View {
+        settingsCard(title: "Extensions", icon: "puzzlepiece.extension.fill") {
+            Text("Add GitHub-hosted repositories of declarative provider packages. Browse what a repository offers, install or update extensions, enable or disable them, and remove repositories you no longer need.")
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(Color.vTextSecondary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("\(extensionRepositories.repositories.count) repositor\(extensionRepositories.repositories.count == 1 ? "y" : "ies")  •  \(extensionManager.installed.count) installed  •  no downloaded code")
+                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.vLilac)
+
+            Button {
+                showExtensions = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "puzzlepiece.extension.fill")
+                    Text("Manage Extensions")
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
