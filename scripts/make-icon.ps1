@@ -1,5 +1,5 @@
-# Generates the Veyra app icon (1024x1024 PNG, opaque RGB) using System.Drawing.
-# Design: a glassy violet tile with a glowing, gradient "V" mark on a deep-black aurora background.
+# Generates the Veyra app icon (1024x1024 PNG, opaque 24-bit RGB) using System.Drawing.
+# Design: minimal luminous "V" monogram on a deep near-black canvas with soft violet light.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1
 Add-Type -AssemblyName System.Drawing
 
@@ -13,11 +13,7 @@ $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
 $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
 
-# ---------- Background ----------
-$rect = New-Object System.Drawing.Rectangle(0, 0, $S, $S)
-$bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::FromArgb(255, 4, 2, 10), [System.Drawing.Color]::FromArgb(255, 14, 6, 32), 60.0)
-$g.FillRectangle($bg, $rect)
-
+# ---------- Helpers ----------
 function Add-RadialGlow([single]$cx, [single]$cy, [single]$radius, [System.Drawing.Color]$center, [System.Drawing.Color]$edge) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $path.AddEllipse($cx - $radius, $cy - $radius, $radius * 2, $radius * 2)
@@ -31,23 +27,6 @@ function Add-RadialGlow([single]$cx, [single]$cy, [single]$radius, [System.Drawi
     $path.Dispose()
 }
 
-# Aurora glows: violet top-right, indigo bottom-left, magenta accent middle-left
-Add-RadialGlow 760 200 560 ([System.Drawing.Color]::FromArgb(160, 139, 92, 246)) ([System.Drawing.Color]::FromArgb(0, 139, 92, 246))
-Add-RadialGlow 200 800 520 ([System.Drawing.Color]::FromArgb(130, 76, 29, 149)) ([System.Drawing.Color]::FromArgb(0, 76, 29, 149))
-Add-RadialGlow 250 250 360 ([System.Drawing.Color]::FromArgb(70, 192, 132, 252)) ([System.Drawing.Color]::FromArgb(0, 192, 132, 252))
-
-# ---------- Helpers ----------
-function New-RoundedRect([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
-    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $d = $r * 2
-    $p.AddArc($x, $y, $d, $d, 180, 90)
-    $p.AddArc($x + $w - $d, $y, $d, $d, 270, 90)
-    $p.AddArc($x + $w - $d, $y + $h - $d, $d, $d, 0, 90)
-    $p.AddArc($x, $y + $h - $d, $d, $d, 90, 90)
-    $p.CloseFigure()
-    return $p
-}
-
 function Set-GradientStops([System.Drawing.Drawing2D.LinearGradientBrush]$brush, [System.Drawing.Color[]]$colors, [single[]]$positions) {
     $cb = New-Object System.Drawing.Drawing2D.ColorBlend
     $cb.Colors = $colors
@@ -55,127 +34,142 @@ function Set-GradientStops([System.Drawing.Drawing2D.LinearGradientBrush]$brush,
     $brush.InterpolationColors = $cb
 }
 
-function New-Pen([System.Drawing.Brush]$brush, [single]$width) {
-    $pen = New-Object System.Drawing.Pen($brush, $width)
+function New-RoundPen([single]$width, [System.Drawing.Color]$color) {
+    $pen = New-Object System.Drawing.Pen($color, $width)
     $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
     $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
     $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
     return $pen
 }
 
-# ---------- Glass tile ----------
-$tile = New-RoundedRect 196 196 632 632 190
-
-# Outer glow around the tile
-for ($i = 0; $i -lt 12; $i++) {
-    $w = 26 + $i * 10
-    $alpha = [int](16 - $i)
-    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alpha, 139, 92, 246), $w)
-    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $g.DrawPath($pen, $tile)
-    $pen.Dispose()
-}
-
-# Translucent glass fill: lighter at the top-left, darker at the bottom-right
-$tileBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
-    (New-Object System.Drawing.PointF(240, 196)),
-    (New-Object System.Drawing.PointF(760, 828)),
-    [System.Drawing.Color]::FromArgb(120, 255, 255, 255),
-    [System.Drawing.Color]::FromArgb(60, 0, 0, 0)
+# ---------- Background ----------
+$rect = New-Object System.Drawing.Rectangle(0, 0, $S, $S)
+$bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+    $rect,
+    [System.Drawing.Color]::FromArgb(255, 4, 3, 8),
+    [System.Drawing.Color]::FromArgb(255, 10, 8, 20),
+    60.0
 )
-Set-GradientStops $tileBrush ([System.Drawing.Color[]]@(
-    [System.Drawing.Color]::FromArgb(70, 192, 132, 252),
-    [System.Drawing.Color]::FromArgb(34, 76, 29, 149),
-    [System.Drawing.Color]::FromArgb(40, 24, 10, 52),
-    [System.Drawing.Color]::FromArgb(90, 10, 4, 24)
-)) ([single[]]@(0.0, 0.35, 0.7, 1.0))
-$g.FillPath($tileBrush, $tile)
+$g.FillRectangle($bg, $rect)
+$bg.Dispose()
 
-# Glass sheen: a smooth radial highlight blooming from the top-left corner, clipped to the tile
-$oldClip = $g.Clip
-$g.SetClip($tile)
-$sheenPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-$sheenPath.AddEllipse(196 - 560, 196 - 560, 1120, 1120)
-$sheen = New-Object System.Drawing.Drawing2D.PathGradientBrush($sheenPath)
-$sheen.CenterPoint = New-Object System.Drawing.PointF(196, 196)
-$sheen.CenterColor = [System.Drawing.Color]::FromArgb(92, 255, 255, 255)
-$sheenSurround = [System.Drawing.Color[]]@([System.Drawing.Color]::FromArgb(0, 255, 255, 255))
-$sheen.SurroundColors = $sheenSurround
-$g.FillPath($sheen, $sheenPath)
-$sheen.Dispose()
-$sheenPath.Dispose()
-$g.Clip = $oldClip
+# Deep violet light: a focused glow behind the V with a faint spill toward the corners
+Add-RadialGlow 512 560 640 ([System.Drawing.Color]::FromArgb(46, 74, 46, 196)) ([System.Drawing.Color]::FromArgb(0, 74, 46, 196))
+Add-RadialGlow 512 545 470 ([System.Drawing.Color]::FromArgb(86, 98, 62, 235)) ([System.Drawing.Color]::FromArgb(0, 98, 62, 235))
+Add-RadialGlow 800 130 420 ([System.Drawing.Color]::FromArgb(44, 124, 92, 255)) ([System.Drawing.Color]::FromArgb(0, 124, 92, 255))
+Add-RadialGlow 170 910 380 ([System.Drawing.Color]::FromArgb(34, 58, 36, 140)) ([System.Drawing.Color]::FromArgb(0, 58, 36, 140))
 
-# Specular rim: bright top-left fading toward violet bottom-right
-$rim = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
-    (New-Object System.Drawing.PointF(260, 200)),
-    (New-Object System.Drawing.PointF(780, 820)),
-    [System.Drawing.Color]::FromArgb(235, 255, 255, 255),
-    [System.Drawing.Color]::FromArgb(120, 168, 85, 247)
-)
-$rimPen = New-Object System.Drawing.Pen($rim, 10)
-$g.DrawPath($rimPen, $tile)
-$rimPen.Dispose()
-$rim.Dispose()
-$tileBrush.Dispose()
+# Subtle orbiting halo behind the mark
+$haloPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(34, 183, 162, 255), 6)
+$g.DrawEllipse($haloPen, 138, 138, 748, 748)
+$haloPen.Dispose()
+$haloPen2 = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(16, 183, 162, 255), 2)
+$g.DrawEllipse($haloPen2, 104, 104, 816, 816)
+$haloPen2.Dispose()
 
-# ---------- Glowing V mark ----------
+# ---------- V monogram ----------
 $v = New-Object System.Drawing.Drawing2D.GraphicsPath
 $v.AddLines([System.Drawing.PointF[]]@(
-    (New-Object System.Drawing.PointF(368, 352)),
-    (New-Object System.Drawing.PointF(512, 676)),
-    (New-Object System.Drawing.PointF(656, 352))
+    (New-Object System.Drawing.PointF(348, 330)),
+    (New-Object System.Drawing.PointF(512, 684)),
+    (New-Object System.Drawing.PointF(676, 330))
 ))
 
-# Wide soft glow layers
-$glowWidths = @(150, 126, 104)
-$glowAlphas = @(14, 22, 30)
-for ($i = 0; $i -lt $glowWidths.Count; $i++) {
-    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($glowAlphas[$i], 139, 92, 246), $glowWidths[$i])
-    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+# Soft shadow / depth behind the stroke
+$shadowPen = New-RoundPen 128 ([System.Drawing.Color]::FromArgb(38, 18, 8, 46))
+$shadowMatrix = New-Object System.Drawing.Drawing2D.Matrix
+$shadowMatrix.Translate(0, 12)
+$vShadow = $v.Clone()
+$vShadow.Transform($shadowMatrix)
+$g.DrawPath($shadowPen, $vShadow)
+$shadowPen.Dispose(); $shadowMatrix.Dispose(); $vShadow.Dispose()
+
+# Wide outer glow: many thin low-alpha layers so the falloff is smooth (no banding)
+$glowLayers = 22
+for ($i = 0; $i -lt $glowLayers; $i++) {
+    $w = 300 - ($i * 8)
+    $alpha = 2 + [int](2.0 * $i / ($glowLayers - 1))
+    $pen = New-RoundPen $w ([System.Drawing.Color]::FromArgb($alpha, 139, 110, 255))
     $g.DrawPath($pen, $v)
     $pen.Dispose()
 }
 
-# Main V stroke with a white -> lilac -> violet gradient.
-# The gradient rectangle covers the full stroke including its round caps (y 306...722),
-# otherwise GDI+ wraps the gradient around and tints the caps the wrong colour.
-$vRect = New-Object System.Drawing.RectangleF(322, 306, 400, 416)
+# Main stroke: white -> soft lilac -> electric violet (gradient rect covers the round caps)
+$vRect = New-Object System.Drawing.RectangleF(280, 250, 464, 520)
 $vBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
     $vRect,
-    [System.Drawing.Color]::FromArgb(255, 252, 250, 255),
-    [System.Drawing.Color]::FromArgb(255, 124, 58, 237),
+    [System.Drawing.Color]::FromArgb(255, 255, 255, 255),
+    [System.Drawing.Color]::FromArgb(255, 124, 92, 255),
     90.0
 )
 Set-GradientStops $vBrush ([System.Drawing.Color[]]@(
     [System.Drawing.Color]::FromArgb(255, 255, 255, 255),
-    [System.Drawing.Color]::FromArgb(255, 216, 180, 254),
-    [System.Drawing.Color]::FromArgb(255, 147, 51, 234)
-)) ([single[]]@(0.0, 0.5, 1.0))
-$vPen = New-Pen $vBrush 92
+    [System.Drawing.Color]::FromArgb(255, 236, 228, 255),
+    [System.Drawing.Color]::FromArgb(255, 190, 168, 255),
+    [System.Drawing.Color]::FromArgb(255, 132, 100, 255),
+    [System.Drawing.Color]::FromArgb(255, 104, 70, 245)
+)) ([single[]]@(0.0, 0.28, 0.55, 0.82, 1.0))
+$vPen = New-Object System.Drawing.Pen($vBrush, 112)
+$vPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+$vPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$vPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
 $g.DrawPath($vPen, $v)
 $vPen.Dispose()
-$vBrush.Dispose()
 
-# Thin gloss highlight down the middle of the stroke
-$gloss = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(110, 255, 255, 255))
-$glossPen = New-Pen $gloss 18
-$g.DrawPath($glossPen, $v)
-$glossPen.Dispose()
-$gloss.Dispose()
+# Inner highlight ribbon (soft white light along the upper middle of the stroke)
+$vHighlight = New-Object System.Drawing.Drawing2D.GraphicsPath
+$vHighlight.AddLines([System.Drawing.PointF[]]@(
+    (New-Object System.Drawing.PointF(360, 336)),
+    (New-Object System.Drawing.PointF(512, 664)),
+    (New-Object System.Drawing.PointF(664, 336))
+))
+$hRect = New-Object System.Drawing.RectangleF(300, 290, 424, 440)
+$hBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+    $hRect,
+    [System.Drawing.Color]::FromArgb(150, 255, 255, 255),
+    [System.Drawing.Color]::FromArgb(0, 255, 255, 255),
+    90.0
+)
+$hPen = New-Object System.Drawing.Pen($hBrush, 22)
+$hPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+$hPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$hPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawPath($hPen, $vHighlight)
+$hPen.Dispose(); $hBrush.Dispose(); $vHighlight.Dispose()
+
+# Crisp inner edge line for definition
+$edgePen = New-RoundPen 98 ([System.Drawing.Color]::FromArgb(26, 255, 255, 255))
+$g.DrawPath($edgePen, $v)
+$edgePen.Dispose()
 
 $v.Dispose()
-$tile.Dispose()
-$bg.Dispose()
+$vBrush.Dispose()
+
+# Small four-point sparkle above the right tip
+$sparkle = New-Object System.Drawing.Drawing2D.GraphicsPath
+$sparkle.AddPolygon([System.Drawing.PointF[]]@(
+    (New-Object System.Drawing.PointF(716, 246)),
+    (New-Object System.Drawing.PointF(726, 276)),
+    (New-Object System.Drawing.PointF(756, 286)),
+    (New-Object System.Drawing.PointF(726, 296)),
+    (New-Object System.Drawing.PointF(716, 326)),
+    (New-Object System.Drawing.PointF(706, 296)),
+    (New-Object System.Drawing.PointF(676, 286)),
+    (New-Object System.Drawing.PointF(706, 276))
+))
+Add-RadialGlow 716 286 70 ([System.Drawing.Color]::FromArgb(120, 200, 180, 255)) ([System.Drawing.Color]::FromArgb(0, 200, 180, 255))
+$sparkleBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 244, 240, 255))
+$g.FillPath($sparkleBrush, $sparkle)
+$sparkleBrush.Dispose()
+$sparkle.Dispose()
 
 $g.Dispose()
 
 # Flatten onto an opaque background in a 24-bit RGB bitmap (app icons must not have an alpha channel).
 $flat = New-Object System.Drawing.Bitmap($S, $S, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $fg = [System.Drawing.Graphics]::FromImage($flat)
-$fg.Clear([System.Drawing.Color]::FromArgb(255, 5, 3, 10))
+$fg.Clear([System.Drawing.Color]::FromArgb(255, 7, 6, 11))
+$fg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $fg.DrawImage($bmp, 0, 0, $S, $S)
 $fg.Dispose()
 $bmp.Dispose()
