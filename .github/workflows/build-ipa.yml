@@ -41,15 +41,14 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             build | tee xcodebuild.log
 
-      - name: Package IPA as Veyra-<version>.ipa
+      - name: Package IPA as veyra-v<version>.ipa
         run: |
           set -euo pipefail
           APP_PATH="build/Build/Products/Release-iphoneos/Veyra.app"
           test -d "$APP_PATH"
-          # Version comes from project.yml: MARKETING_VERSION 0.1.0 -> Veyra-0.1.ipa
           FULL_VERSION="$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')"
           VERSION="${FULL_VERSION%.0}"
-          IPA_NAME="Veyra-${VERSION}.ipa"
+          IPA_NAME="veyra-v${VERSION}.ipa"
           rm -rf Payload dist
           mkdir -p Payload dist
           cp -R "$APP_PATH" Payload/Veyra.app
@@ -69,7 +68,7 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Veyra-ipa
+          name: veyra-ipa
           path: dist/*.ipa
           if-no-files-found: error
 
