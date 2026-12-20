@@ -4,7 +4,14 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.10](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10) (latest — video colour shaders + design refresh) · [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.10.ipa`).
+> **Releases:** [v0.11](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.11) (latest — detail page layout fix) · [v0.10](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10) (video colour shaders + design refresh) · [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.11.ipa`).
+
+### What's new in 0.11
+
+- **Detail page layout fix** — opening a title could lay the detail screen out on a wider-than-screen canvas: the title and section headers were clipped off the left edge, the synopsis ran past both edges, and the **Watch / Stream** + **Library** buttons were pushed half off-screen with their labels landing out of view.
+  - `AnimeDetailView` now wraps its scroll content in a `GeometryReader` and pins the content column to the exact viewport width (`.frame(width: contentWidth, alignment: .leading)`), so no child can stretch the page wider than the screen.
+  - The **Watch / Stream** and **Library** buttons and the Internet Archive **Play Free** / **Download** row now get explicit half-width frames computed from the available width, instead of relying on flexible intrinsic sizing — both buttons always fit on one row and stay tappable.
+- Version bumped to `0.11.0`.
 
 ### What's new in 0.10
 
@@ -347,9 +354,10 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number (`Veyra-0.10.ipa`, `Veyra-0.9.ipa`, `Veyra-0.8.ipa`, `Veyra-0.7.ipa`, `Veyra-0.6.ipa`, `Veyra-0.5.ipa`, `Veyra-0.1.ipa`). Every IPA is unsigned and needs to be signed with your own Apple developer account:
+Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number (`Veyra-0.11.ipa`, `Veyra-0.10.ipa`, `Veyra-0.9.ipa`, `Veyra-0.8.ipa`, `Veyra-0.7.ipa`, `Veyra-0.6.ipa`, `Veyra-0.5.ipa`, `Veyra-0.1.ipa`). Every IPA is unsigned and needs to be signed with your own Apple developer account:
 
-- **v0.10 (latest):** video colour shaders (in-player panel + Settings preview) and a calmer design refresh — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10)
+- **v0.11 (latest):** detail page layout fix — content pinned to screen width, explicit half-width action buttons — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.11)
+- **v0.10:** video colour shaders (in-player panel + Settings preview) and a calmer design refresh — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10)
 - **v0.9:** extension repository manager (declarative JSON manifests) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
 - **v0.8:** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
 - **v0.7:** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)

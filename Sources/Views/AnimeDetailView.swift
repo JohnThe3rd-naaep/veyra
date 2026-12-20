@@ -25,33 +25,43 @@ struct AnimeDetailView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            VeyraBackground()
+        // The content width is pinned to the viewport width with GeometryReader. Without this,
+        // a single over-wide child makes the whole vertical ScrollView lay out on a wider canvas
+        // that gets centered, clipping the title/description on both sides and pushing buttons
+        // off-screen.
+        GeometryReader { proxy in
+            let contentWidth = max(proxy.size.width, 1)
 
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 22) {
-                    bannerHeader
-                    overviewSection
-                    actionButtons
+            ZStack(alignment: .top) {
+                VeyraBackground()
 
-                    if let message = detailError {
-                        detailErrorRow(message)
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 22) {
+                        bannerHeader
+                        overviewSection
+                        actionButtons
+
+                        if let message = detailError {
+                            detailErrorRow(message)
+                        }
+
+                        descriptionSection
+                        watchSection
+                        providersSection
+                        archiveSection
+                        episodesSection
+                        moreLikeThis
+                        footerNote
                     }
-
-                    descriptionSection
-                    watchSection
-                    providersSection
-                    archiveSection
-                    episodesSection
-                    moreLikeThis
-                    footerNote
+                    .frame(width: contentWidth, alignment: .leading)
+                    .padding(.bottom, 36)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 36)
-            }
-            .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: .top)
 
-            topBar
+                topBar
+                    .frame(width: contentWidth)
+            }
+            .frame(width: contentWidth, height: proxy.size.height, alignment: .top)
         }
         .toolbar(.hidden, for: .navigationBar)
         .task {
@@ -257,37 +267,45 @@ struct AnimeDetailView: View {
     // MARK: - Actions
 
     private var actionButtons: some View {
-        HStack(spacing: 10) {
-            Button {
-                openStreamSheet()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "play.fill")
-                    Text("Watch / Stream")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-            }
-            .buttonStyle(PrimaryGlowButtonStyle())
+        // Explicit half-width buttons: both buttons are guaranteed to fit on one row, each
+        // exactly the same width, regardless of label length or Dynamic Type.
+        GeometryReader { geo in
+            let buttonWidth = max((geo.size.width - 36 - 10) / 2, 70)
 
-            // A plain Button + confirmation dialog is used instead of a Menu here:
-            // Menus with flexible labels inside an HStack could stretch the row past the
-            // screen edge and make both buttons unreliable to tap on detail pages.
-            Button {
-                showLibraryOptions = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: library.status(for: media.uid)?.systemImage ?? "plus")
-                    Text(library.status(for: media.uid)?.title ?? "Library")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+            HStack(spacing: 10) {
+                Button {
+                    openStreamSheet()
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "play.fill")
+                        Text("Watch / Stream")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
                 }
+                .buttonStyle(PrimaryGlowButtonStyle())
+                .frame(width: buttonWidth)
+
+                // A plain Button + confirmation dialog is used instead of a Menu here:
+                // Menus with flexible labels inside an HStack could stretch the row past the
+                // screen edge and make both buttons unreliable to tap on detail pages.
+                Button {
+                    showLibraryOptions = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: library.status(for: media.uid)?.systemImage ?? "plus")
+                        Text(library.status(for: media.uid)?.title ?? "Library")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .frame(width: buttonWidth)
+                .accessibilityLabel("Library options")
             }
-            .buttonStyle(SecondaryButtonStyle())
-            .accessibilityLabel("Library options")
+            .padding(.horizontal, 18)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 18)
+        .frame(height: 46)
     }
 
     private func detailErrorRow(_ message: String) -> some View {
@@ -460,39 +478,46 @@ struct AnimeDetailView: View {
                 Spacer(minLength: 0)
             }
 
-            HStack(spacing: 8) {
-                Button {
-                    if let url = url {
-                        playArchiveFile(file, url: url)
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
-                        Text("Play Free")
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                .buttonStyle(PrimaryGlowButtonStyle())
-                .disabled(url == nil)
-                .opacity(url == nil ? 0.45 : 1)
+            GeometryReader { geo in
+                let buttonWidth = max((geo.size.width - 8) / 2, 60)
 
-                Button {
-                    if let url = url {
-                        downloadArchiveFile(file, url: url)
+                HStack(spacing: 8) {
+                    Button {
+                        if let url = url {
+                            playArchiveFile(file, url: url)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.fill")
+                            Text("Play Free")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        }
                     }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: isQueued ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                        Text(isQueued ? "In Downloads" : "Download")
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                    .buttonStyle(PrimaryGlowButtonStyle())
+                    .frame(width: buttonWidth)
+                    .disabled(url == nil)
+                    .opacity(url == nil ? 0.45 : 1)
+
+                    Button {
+                        if let url = url {
+                            downloadArchiveFile(file, url: url)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: isQueued ? "checkmark.circle.fill" : "arrow.down.circle.fill")
+                            Text(isQueued ? "In Downloads" : "Download")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        }
                     }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .frame(width: buttonWidth)
+                    .disabled(url == nil || isQueued)
+                    .opacity((url == nil || isQueued) ? 0.55 : 1)
                 }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(url == nil || isQueued)
-                .opacity((url == nil || isQueued) ? 0.55 : 1)
             }
+            .frame(height: 46)
         }
         .padding(12)
         .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
