@@ -7,6 +7,7 @@ struct SettingsView: View {
     @EnvironmentObject private var providers: ProviderStore
     @EnvironmentObject private var extensionRepositories: ExtensionRepositoryManager
     @EnvironmentObject private var extensionManager: ExtensionManager
+    @EnvironmentObject private var updateChecker: UpdateChecker
     @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @AppStorage("videoShaderID") private var videoShaderID = VideoColorShader.defaultID
     @AppStorage("videoShaderStrength") private var videoShaderStrength = 0.7
@@ -34,7 +35,7 @@ struct SettingsView: View {
     }
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.7"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.9"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -45,7 +46,8 @@ struct SettingsView: View {
                 VeyraBackground()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
+                    // LazyVStack keeps Settings light: cards are built only as they scroll into view.
+                    LazyVStack(alignment: .leading, spacing: 14) {
                         topHeader
                         heroCard
                         videoShaderCard
@@ -71,6 +73,7 @@ struct SettingsView: View {
         .onAppear {
             tmdbDraft = tmdbAPIKey
             discordDraft = discordInviteURL
+            updateChecker.clearInfoMessage()
         }
         .fullScreenCover(isPresented: $showLaunchPreview) {
             LaunchOverlayView {
@@ -296,14 +299,16 @@ struct SettingsView: View {
                 .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
         )
         .task(id: "\(videoShaderID)|\(videoShaderStrength)") {
-            try? await Task.sleep(nanoseconds: 80_000_000)
+            // Debounce so dragging the slider doesn't render a preview on every tick;
+            // results are cached per preset + strength inside VideoShaderProcessor.
+            try? await Task.sleep(nanoseconds: 140_000_000)
             if Task.isCancelled { return }
             let shader = VideoColorShader.shader(withID: videoShaderID)
             let strength = videoShaderStrength
             shaderPreview = VideoShaderProcessor.previewImage(
                 shader: shader,
                 strength: strength,
-                size: CGSize(width: 640, height: 300)
+                size: CGSize(width: 480, height: 225)
             )
         }
     }
@@ -747,6 +752,32 @@ struct SettingsView: View {
             infoRow("Version", appVersion)
             infoRow("Bundle ID", Bundle.main.bundleIdentifier ?? "com.example.veyra")
             infoRow("Minimum iOS", "17.0")
+
+            Button {
+                Task { await updateChecker.checkForUpdates(manual: true) }
+            } label: {
+                HStack(spacing: 8) {
+                    if updateChecker.isChecking {
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .tint(Color.vLavender)
+                            .scaleEffect(0.7)
+                    } else {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                    Text(updateChecker.isChecking ? "Checking for Updates…" : "Check for Updates")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(updateChecker.isChecking)
+            .opacity(updateChecker.isChecking ? 0.6 : 1)
+
+            if let message = updateChecker.infoMessage {
+                Text(message)
+                    .font(.system(size: 11.5, weight: .regular))
+                    .foregroundStyle(updateChecker.infoMessageIsError ? Color.vDanger : Color.vTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Text("Veyra is built for sideloading. An unsigned IPA contains no Apple credentials — you sign it with your own developer account before installing.")
                 .font(.system(size: 10.5, weight: .medium))

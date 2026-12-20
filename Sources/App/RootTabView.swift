@@ -35,6 +35,8 @@ final class AppState: ObservableObject {
 struct RootTabView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var downloads: DownloadManager
+    @EnvironmentObject private var updateChecker: UpdateChecker
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("showLaunchScreen") private var showLaunchScreen = true
     @State private var showLaunchOverlay = false
 
@@ -83,10 +85,37 @@ struct RootTabView: View {
                 .transition(.opacity)
                 .zIndex(5)
             }
+
+            // Update prompt: appears after the launch screen is dismissed whenever GitHub has a newer release.
+            if !showLaunchOverlay, let update = updateChecker.availableUpdate {
+                UpdatePopupView(
+                    update: update,
+                    onDismiss: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            updateChecker.dismissForNow()
+                        }
+                    },
+                    onSkip: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            updateChecker.skip(update)
+                        }
+                    }
+                )
+                .transition(.opacity)
+                .zIndex(8)
+            }
         }
         .onAppear {
             if showLaunchScreen && !showLaunchOverlay {
                 showLaunchOverlay = true
+            }
+        }
+        .task {
+            await updateChecker.checkForUpdates()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await updateChecker.checkForUpdates() }
             }
         }
     }

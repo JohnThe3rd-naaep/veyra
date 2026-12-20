@@ -4,9 +4,19 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (latest — consolidated update since 0.5) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (new logo, Settings redesign, detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.7.ipa`).
+> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — in-app update prompt + Settings scrolling fix) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (consolidated update since 0.5) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (new logo, Settings redesign, detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.9.ipa`).
 >
 > **Versioning:** release numbers go up by **0.2** from 0.1 — 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 → 1.3 … — and a release is only cut for **significant app updates**. Small fixes are batched into the next release instead of shipping a new version for every detail.
+
+### What's new in 0.9
+
+- **In-app update prompt** — `Sources/Services/UpdateChecker.swift` + `Sources/Views/UpdatePopupView.swift`:
+  - At launch (and when returning to the app, throttled to once every 30 minutes) Veyra asks GitHub for the latest release (`api.github.com/repos/JohnThe3rd-naaep/veyra/releases/latest`) and compares it numerically with the installed version.
+  - If GitHub has a newer release, a modal popup appears after the launch screen: **"Veyra <version> is out"**, Installed → Latest version chips, and **Get the Update on GitHub**, which opens Safari on the latest `Veyra-<version>.ipa` download from GitHub (falls back to the release page if there is no IPA asset). **Later** hides it for this session; **Skip This Version** stops prompting for that exact version (newer versions still prompt).
+  - **Settings → About → Check for Updates** runs the check on demand and reports "You're on the latest version" or a connection error inline.
+  - Note: the checker ships in 0.9 onward, so 0.9+ installs will prompt automatically as soon as a newer release (for example 1.1) is published. Older builds (0.7 and earlier) don't contain the checker yet.
+- **Settings scrolling performance** — removed the per-card shadow from `GlowCard` (solid surface + hairline border is much cheaper to composite), switched the Settings scroll content to a `LazyVStack` so cards are built only as they scroll into view, and the colour-shader preview now debounces slider changes (140 ms), renders at 480×225 and is cached per preset + strength with `NSCache`.
+- Version `0.9.0`.
 
 ### What's new in 0.7
 
@@ -321,7 +331,8 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number. Releases follow the 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 scheme and are only cut for significant updates. Every IPA is unsigned and needs to be signed with your own Apple developer account:
 
-- **v0.7 (latest):** consolidated update since 0.5 — video colour shaders, design refresh, extension repository manager, Internet Archive free catalog, launch screen, detail layout fix — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
+- **v0.9 (latest):** in-app update prompt (opens the latest GitHub download) + Settings scrolling performance fix — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
+- **v0.7:** consolidated update since 0.5 — video colour shaders, design refresh, extension repository manager, Internet Archive free catalog, launch screen, detail layout fix — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
 - **v0.5:** new logo, Settings redesign, detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
 - **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
 

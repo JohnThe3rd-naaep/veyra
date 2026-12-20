@@ -403,7 +403,6 @@ struct GlowCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(Color.vStroke, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(0.32), radius: 16, x: 0, y: 8)
     }
 }
 

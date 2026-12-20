@@ -192,8 +192,23 @@ enum VideoShaderProcessor {
         }
     }
 
-    /// Renders a small sample scene with the colour shader applied, used for the Settings preview.
-    static func previewImage(shader: VideoColorShader, strength: Double, size: CGSize = CGSize(width: 640, height: 320)) -> UIImage? {
+    private static let previewCache = NSCache<NSString, UIImage>()
+
+    /// Renders (or returns a cached) sample scene with the colour shader applied, used for the Settings preview.
+    static func previewImage(shader: VideoColorShader, strength: Double, size: CGSize = CGSize(width: 480, height: 225)) -> UIImage? {
+        let clamped = max(0, min(strength, 1))
+        let key = "\(shader.id)-\(Int((clamped * 100).rounded()))-\(Int(size.width))x\(Int(size.height))" as NSString
+        if let cached = previewCache.object(forKey: key) {
+            return cached
+        }
+        guard let image = renderPreviewImage(shader: shader, strength: clamped, size: size) else {
+            return nil
+        }
+        previewCache.setObject(image, forKey: key)
+        return image
+    }
+
+    private static func renderPreviewImage(shader: VideoColorShader, strength: Double, size: CGSize) -> UIImage? {
         let renderer = UIGraphicsImageRenderer(size: size)
         let base = renderer.image { context in
             let cg = context.cgContext
