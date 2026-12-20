@@ -377,7 +377,7 @@ final class ExtensionRepositoryManager: ObservableObject {
             return FetchedRepository(
                 name: String(addonName.prefix(60)),
                 description: String(details.prefix(800)),
-                author: (object["id"] as? String).map { String($0.prefix(80)) },
+                author: (object["behaviorHints"] as? [String: Any]).flatMap { $0["adult"] as? String }.map { String($0.prefix(80)) },
                 version: nil,
                 extensions: [],
                 catalogueOnly: true
