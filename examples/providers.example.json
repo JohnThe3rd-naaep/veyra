@@ -2,58 +2,10 @@
   "version": 1,
   "providers": [
     {
-      "name": "Crunchyroll",
-      "baseURL": "https://www.crunchyroll.com",
-      "searchTemplate": "https://www.crunchyroll.com/search?q={title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "Netflix",
-      "baseURL": "https://www.netflix.com",
-      "searchTemplate": "https://www.netflix.com/search?q={title}",
-      "systemImage": "tv.fill"
-    },
-    {
-      "name": "HIDIVE",
-      "baseURL": "https://www.hidive.com",
-      "searchTemplate": "https://www.hidive.com/search?q={title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "Prime Video",
-      "baseURL": "https://www.primevideo.com",
-      "searchTemplate": "https://www.primevideo.com/search?phrase={title}",
-      "systemImage": "play.circle.fill"
-    },
-    {
-      "name": "Tubi",
-      "baseURL": "https://tubitv.com",
-      "searchTemplate": "https://tubitv.com/search/{title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "YouTube",
-      "baseURL": "https://www.youtube.com",
-      "searchTemplate": "https://www.youtube.com/results?search_query={title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "Bilibili",
-      "baseURL": "https://www.bilibili.tv",
-      "searchTemplate": "https://www.bilibili.tv/en/search-result?q={title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "iQIYI",
-      "baseURL": "https://www.iq.com",
-      "searchTemplate": "https://www.iq.com/search?query={title}",
-      "systemImage": "play.rectangle.fill"
-    },
-    {
-      "name": "RetroCrush",
-      "baseURL": "https://www.retrocrush.tv",
-      "searchTemplate": "https://www.retrocrush.tv/find?q={title}",
-      "systemImage": "film.fill"
+      "name": "Example",
+      "baseURL": "https://example.com",
+      "searchTemplate": "https://example.com/search?q={title}",
+      "systemImage": "safari.fill"
     }
   ]
 }

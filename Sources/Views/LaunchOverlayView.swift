@@ -75,7 +75,7 @@ struct LaunchOverlayView: View {
                 .kerning(7)
                 .foregroundStyle(Color.vText)
 
-            Text("ANIME  ·  MOVIES  ·  SERIES")
+            Text("ANIME LIBRARY")
                 .font(.system(size: 10, weight: .semibold))
                 .kerning(2.4)
                 .foregroundStyle(Color.vTextSecondary)

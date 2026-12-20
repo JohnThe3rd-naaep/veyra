@@ -2,7 +2,7 @@ import Foundation
 import Combine
 
 final class LibraryStore: ObservableObject {
-    /// Keyed by `Media.uid` ("anilist:anime:154587", "tmdb:movie:123", "tmdb:series:1396", …).
+    /// Keyed by `Media.uid` ("anilist:anime:154587").
     @Published private(set) var entries: [String: LibraryEntry] = [:]
     @Published private(set) var progress: [String: WatchProgress] = [:]
 
@@ -80,87 +80,43 @@ final class LibraryStore: ObservableObject {
         save()
     }
 
-    /// Records playback position. Call with `episode: 0` for movies.
-    func updateProgress(media: Media, episode: Int, season: Int? = nil, seconds: Double, duration: Double) {
-        if !media.isMovie && episode <= 0 { return }
+    /// Records anime playback position and rolls over to the next episode when one is finished.
+    func updateProgress(media: Media, episode: Int, seconds: Double, duration: Double) {
+        guard episode > 0 else { return }
         let now = Date()
         let key = media.uid
         let incoming = WatchProgress(
             titleID: key,
             episode: episode,
-            season: season,
             seconds: max(seconds, 0),
             duration: duration,
             updatedAt: now
         )
 
-        // MARK: Movies
-
-        if media.isMovie {
-            progress[key] = incoming
-            var entry = entries[key] ?? LibraryEntry(
-                media: media,
-                status: incoming.isFinished ? .completed : .watching,
-                addedAt: now,
-                updatedAt: now
-            )
-            entry.updatedAt = now
-            if incoming.isFinished {
-                entry.status = .completed
-            } else if entry.status == .planning || entry.status == .paused || entry.status == .completed {
-                entry.status = .watching
-            }
-            entries[key] = entry
-            save()
-            return
-        }
-
-        // MARK: Next episode (anime: single sequence; series: season-aware)
-
-        let next: (episode: Int, season: Int?)?
-        if media.isSeries {
-            let seasons = media.seasonsForPicker
-            if let currentSeasonNumber = season ?? seasons.first?.seasonNumber,
-               let index = seasons.firstIndex(where: { $0.seasonNumber == currentSeasonNumber }) {
-                let current = seasons[index]
-                if episode < current.episodeCount {
-                    next = (episode: episode + 1, season: current.seasonNumber)
-                } else if index + 1 < seasons.count {
-                    next = (episode: 1, season: seasons[index + 1].seasonNumber)
-                } else {
-                    next = nil
-                }
-            } else {
-                next = nil
-            }
+        let totalEpisodes: Int? = {
+            if let count = media.episodes, count > 0 { return count }
+            if let airing = media.nextAiringEpisode?.episode, airing > 1 { return airing - 1 }
+            return nil
+        }()
+        let hasAnotherEpisode: Bool
+        if let total = totalEpisodes {
+            hasAnotherEpisode = episode < total
         } else {
-            let totalEpisodes: Int? = {
-                if let count = media.episodes, count > 0 { return count }
-                if let airing = media.nextAiringEpisode?.episode, airing > 1 { return airing - 1 }
-                return nil
-            }()
-            let hasAnotherEpisode: Bool
-            if let total = totalEpisodes {
-                hasAnotherEpisode = episode < total
-            } else {
-                hasAnotherEpisode = media.status != "FINISHED"
-            }
-            next = hasAnotherEpisode ? (episode: episode + 1, season: season) : nil
+            hasAnotherEpisode = media.status != "FINISHED"
         }
 
-        if incoming.isFinished && next == nil {
+        if incoming.isFinished && !hasAnotherEpisode {
             // Final episode finished: keep the 100% position and mark the entry completed.
             progress[key] = incoming
             var entry = entries[key] ?? LibraryEntry(media: media, status: .completed, addedAt: now, updatedAt: now)
             entry.status = .completed
             entry.updatedAt = now
             entries[key] = entry
-        } else if incoming.isFinished, let next = next {
-            // Roll over to the start of the next episode (or next season's first episode).
+        } else if incoming.isFinished {
+            // Roll over to the start of the next episode.
             progress[key] = WatchProgress(
                 titleID: key,
-                episode: next.episode,
-                season: next.season,
+                episode: episode + 1,
                 seconds: 0,
                 duration: duration,
                 updatedAt: now

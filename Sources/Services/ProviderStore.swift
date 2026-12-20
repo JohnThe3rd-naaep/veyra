@@ -3,7 +3,7 @@ import Combine
 
 // MARK: - Model
 
-/// A streaming site saved as a *search URL template* (no executable code).
+/// A website saved as a *search URL template* (no executable code).
 /// Veyra uses it only to open the site's own search results in the in-app browser.
 struct StreamingProvider: Codable, Hashable, Identifiable {
     var id: UUID
@@ -55,7 +55,7 @@ enum ProviderValidationError: LocalizedError, Equatable {
         case .duplicateName:
             return "You already have a provider with that name."
         case .invalidBaseURL:
-            return "Base URL must be a valid http:// or https:// address, like https://www.crunchyroll.com."
+            return "Base URL must be a valid http:// or https:// address, like https://example.com."
         case .missingTitlePlaceholder:
             return "The search URL template must contain {title} — that's where the anime's name goes."
         case .invalidSearchTemplate:
@@ -198,72 +198,6 @@ final class ProviderStore: ObservableObject {
     /// RFC 3986 unreserved characters — safe in both URL paths and query values.
     static let queryAllowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
-    struct DefaultProvider {
-        let name: String
-        let baseURL: String
-        let searchTemplate: String
-        let systemImage: String
-    }
-
-    /// Search URL formats verified to resolve to real search pages.
-    /// They are ordinary editable entries, not special-cased built-ins.
-    static let defaultProviders: [DefaultProvider] = [
-        DefaultProvider(
-            name: "Crunchyroll",
-            baseURL: "https://www.crunchyroll.com",
-            searchTemplate: "https://www.crunchyroll.com/search?q={title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "Netflix",
-            baseURL: "https://www.netflix.com",
-            searchTemplate: "https://www.netflix.com/search?q={title}",
-            systemImage: "tv.fill"
-        ),
-        DefaultProvider(
-            name: "HIDIVE",
-            baseURL: "https://www.hidive.com",
-            searchTemplate: "https://www.hidive.com/search?q={title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "Prime Video",
-            baseURL: "https://www.primevideo.com",
-            searchTemplate: "https://www.primevideo.com/search?phrase={title}",
-            systemImage: "play.circle.fill"
-        ),
-        DefaultProvider(
-            name: "Tubi",
-            baseURL: "https://tubitv.com",
-            searchTemplate: "https://tubitv.com/search/{title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "YouTube",
-            baseURL: "https://www.youtube.com",
-            searchTemplate: "https://www.youtube.com/results?search_query={title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "Bilibili",
-            baseURL: "https://www.bilibili.tv",
-            searchTemplate: "https://www.bilibili.tv/en/search-result?q={title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "iQIYI",
-            baseURL: "https://www.iq.com",
-            searchTemplate: "https://www.iq.com/search?query={title}",
-            systemImage: "play.rectangle.fill"
-        ),
-        DefaultProvider(
-            name: "RetroCrush",
-            baseURL: "https://www.retrocrush.tv",
-            searchTemplate: "https://www.retrocrush.tv/find?q={title}",
-            systemImage: "film.fill"
-        )
-    ]
-
     @Published private(set) var providers: [StreamingProvider] = []
     @Published private(set) var exportFileURL: URL?
 
@@ -292,7 +226,7 @@ final class ProviderStore: ObservableObject {
            let saved = try? JSONDecoder().decode([StreamingProvider].self, from: data) {
             providers = saved
         } else {
-            providers = ProviderStore.makeDefaultProviders()
+            providers = []
         }
         save()
     }
@@ -352,32 +286,6 @@ final class ProviderStore: ObservableObject {
     func delete(_ id: UUID) {
         providers.removeAll { $0.id == id }
         save()
-    }
-
-    /// Adds any of the default providers that aren't already present (matched by name).
-    @discardableResult
-    func restoreDefaults() -> Int {
-        var added = 0
-        for item in ProviderStore.defaultProviders {
-            guard providers.count < ProviderStore.maxProviders else { break }
-            let result = ProviderValidator.validatedProvider(
-                id: UUID(),
-                name: item.name,
-                baseURL: item.baseURL,
-                searchTemplate: item.searchTemplate,
-                systemImage: item.systemImage,
-                existing: providers,
-                editingID: nil
-            )
-            if case .success(let provider) = result {
-                providers.append(provider)
-                added += 1
-            }
-        }
-        if added > 0 {
-            save()
-        }
-        return added
     }
 
     // MARK: Import
@@ -450,18 +358,6 @@ final class ProviderStore: ObservableObject {
     }
 
     // MARK: Persistence
-
-    private static func makeDefaultProviders() -> [StreamingProvider] {
-        defaultProviders.map { item in
-            StreamingProvider(
-                id: UUID(),
-                name: item.name,
-                baseURL: item.baseURL,
-                searchTemplate: item.searchTemplate,
-                systemImage: item.systemImage
-            )
-        }
-    }
 
     private func save() {
         if let data = try? JSONEncoder().encode(providers) {

@@ -70,13 +70,12 @@ struct ProvidersSheet: View {
                         EmptyStateView(
                             icon: "square.stack.3d.up.fill",
                             title: "No providers yet",
-                            message: "Add a streaming site as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Veyra's browser.",
+                            message: "Add a website as a search shortcut, or import a providers.json pack. Tapping a provider on an anime page opens that site's search results in Veyra's browser.",
                             actionTitle: "Add Provider",
                             action: { draft = ProviderDraft.new() }
                         )
                     } else {
                         providerList
-                        restoreButton
                     }
 
                     footnote
@@ -139,7 +138,7 @@ struct ProvidersSheet: View {
                         .foregroundStyle(Color.vText)
                 }
 
-                Text("A provider is just a search URL template, for example https://www.crunchyroll.com/search?q={title}. On any anime page, Veyra shows a Find on … shortcut that opens the provider's search for that title in the in-app browser.")
+                Text("A provider is just a search URL template, for example https://example.com/search?q={title}. On any anime page, Veyra shows a Find on … shortcut that opens the provider's search for that title in the in-app browser.")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)
@@ -294,28 +293,6 @@ struct ProvidersSheet: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.vStroke, lineWidth: 1)
         )
-    }
-
-    private var restoreButton: some View {
-        Button {
-            let added = providers.restoreDefaults()
-            bannerIsError = false
-            if added > 0 {
-                bannerText = "Restored \(added) default provider\(added == 1 ? "" : "s")."
-            } else {
-                bannerText = "All default providers are already in your list."
-            }
-        } label: {
-            HStack(spacing: 7) {
-                Image(systemName: "arrow.counterclockwise")
-                Text("Restore Default Providers")
-            }
-            .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Color.vLilac)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-        }
-        .buttonStyle(.plain)
     }
 
     private var footnote: some View {
@@ -479,7 +456,7 @@ struct ProviderEditorSheet: View {
         GlowCard(padding: 16) {
             VStack(alignment: .leading, spacing: 14) {
                 fieldLabel("NAME")
-                TextField("", text: $name, prompt: Text("Crunchyroll").foregroundColor(Color.vTextTertiary))
+                TextField("", text: $name, prompt: Text("My Site").foregroundColor(Color.vTextTertiary))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled(true)
                     .font(.system(size: 14, weight: .medium))
@@ -490,7 +467,7 @@ struct ProviderEditorSheet: View {
                     .overlay { inputStroke }
 
                 fieldLabel("BASE URL")
-                TextField("", text: $baseURL, prompt: Text("https://www.crunchyroll.com").foregroundColor(Color.vTextTertiary))
+                TextField("", text: $baseURL, prompt: Text("https://example.com").foregroundColor(Color.vTextTertiary))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled(true)
                     .keyboardType(.URL)
@@ -505,7 +482,7 @@ struct ProviderEditorSheet: View {
                 TextField(
                     "",
                     text: $searchTemplate,
-                    prompt: Text("https://www.crunchyroll.com/search?q={title}").foregroundColor(Color.vTextTertiary),
+                    prompt: Text("https://example.com/search?q={title}").foregroundColor(Color.vTextTertiary),
                     axis: .vertical
                 )
                 .lineLimit(2...4)

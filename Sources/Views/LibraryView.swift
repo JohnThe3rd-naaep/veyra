@@ -75,7 +75,7 @@ struct LibraryView: View {
             EmptyStateView(
                 icon: "rectangle.stack.fill",
                 title: "Your library is empty",
-                message: "Add anime, movies or series to your library from any details page to track what you're watching, plan to watch, and have finished.",
+                message: "Add anime to your library from any details page to track what you're watching, plan to watch, and have finished.",
                 actionTitle: "Explore Titles",
                 action: { appState.openAnimeSearch() }
             )
@@ -190,7 +190,7 @@ private struct LibraryRow: View {
     private func progressText(_ progress: WatchProgress) -> String {
         let label = progress.shortLabel(for: entry.media)
         if progress.isFinished {
-            return entry.media.isMovie ? "Movie finished" : "\(label) finished"
+            return "\(label) finished"
         }
         if progress.seconds < 1 {
             return "\(label)  •  Not started"

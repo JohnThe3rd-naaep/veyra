@@ -83,9 +83,7 @@ final class DownloadManager: NSObject, ObservableObject {
         linkTitle: String? = nil,
         remoteURL: URL,
         episodeNumber: Int,
-        episodeTitle: String,
-        seasonNumber: Int? = nil,
-        isMovie: Bool = false
+        episodeTitle: String
     ) -> UUID {
         let id = UUID()
         let ext = DownloadManager.fileExtension(for: remoteURL)
@@ -94,11 +92,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
         var episodePart = ""
         if episodeNumber > 0 {
-            if let seasonNumber = seasonNumber, seasonNumber > 0 {
-                episodePart = "-S\(String(format: "%02d", seasonNumber))E\(String(format: "%02d", episodeNumber))"
-            } else {
-                episodePart = "-E\(String(format: "%02d", episodeNumber))"
-            }
+            episodePart = "-E\(String(format: "%02d", episodeNumber))"
         }
         let shortID = String(id.uuidString.prefix(6))
         let fileName = "\(baseName)\(episodePart)-\(shortID).\(ext)"
@@ -118,9 +112,7 @@ final class DownloadManager: NSObject, ObservableObject {
             totalBytes: 0,
             createdAt: Date(),
             completedAt: nil,
-            errorMessage: nil,
-            seasonNumber: seasonNumber,
-            isMovie: isMovie
+            errorMessage: nil
         )
 
         metaLock.lock()

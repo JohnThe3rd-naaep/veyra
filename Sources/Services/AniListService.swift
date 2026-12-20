@@ -166,8 +166,6 @@ final class AniListService {
     query ($id: Int!) {
       Media(id: $id, type: ANIME) {
         ...MediaCore
-        externalLinks { id url site type }
-        streamingEpisodes { title thumbnail url site }
         recommendations(perPage: 12, sort: RATING_DESC) {
           nodes {
             mediaRecommendation { ...MediaCore }

@@ -8,22 +8,17 @@ struct SettingsView: View {
     @EnvironmentObject private var extensionRepositories: ExtensionRepositoryManager
     @EnvironmentObject private var extensionManager: ExtensionManager
     @EnvironmentObject private var updateChecker: UpdateChecker
-    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @AppStorage("videoShaderID") private var videoShaderID = VideoColorShader.defaultID
     @AppStorage("videoShaderStrength") private var videoShaderStrength = 0.7
     @AppStorage("discordInviteURL") private var discordInviteURL = ""
     @AppStorage("showLaunchScreen") private var showLaunchScreen = true
 
-    @State private var showSupportedSites = false
     @State private var showProviders = false
     @State private var showExtensions = false
     @State private var confirmClearDownloads = false
     @State private var confirmResetProgress = false
     @State private var confirmClearLibrary = false
     @State private var webURL: WebURL?
-    @State private var tmdbDraft = ""
-    @State private var tmdbMessage: String?
-    @State private var tmdbMessageIsError = false
     @State private var discordDraft = ""
     @State private var discordMessage: String?
     @State private var discordMessageIsError = false
@@ -51,7 +46,6 @@ struct SettingsView: View {
                         topHeader
                         heroCard
                         videoShaderCard
-                        tmdbCard
                         providersCard
                         extensionsCard
                         communityCard
@@ -71,7 +65,6 @@ struct SettingsView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .onAppear {
-            tmdbDraft = tmdbAPIKey
             discordDraft = discordInviteURL
             updateChecker.clearInfoMessage()
         }
@@ -79,9 +72,6 @@ struct SettingsView: View {
             LaunchOverlayView {
                 showLaunchPreview = false
             }
-        }
-        .sheet(isPresented: $showSupportedSites) {
-            SupportedSitesSheet()
         }
         .sheet(isPresented: $showProviders) {
             ProvidersSheet()
@@ -160,7 +150,7 @@ struct SettingsView: View {
                         Text("Veyra")
                             .font(.system(size: 24, weight: .bold))
                             .foregroundStyle(Color.vText)
-                        Text("Anime, movies & series in one library.")
+                        Text("Anime library, providers and downloads.")
                             .font(.system(size: 12, weight: .regular))
                             .foregroundStyle(Color.vTextSecondary)
                             .lineSpacing(2)
@@ -178,7 +168,7 @@ struct SettingsView: View {
                     statDivider
                     statTile(value: "\(providers.providers.count)", label: "Providers")
                     statDivider
-                    statTile(value: tmdbAPIKey.isEmpty ? "Off" : "On", label: "TMDB")
+                    statTile(value: "\(extensionManager.installed.count)", label: "Extensions")
                 }
             }
         }
@@ -210,7 +200,7 @@ struct SettingsView: View {
 
     private var videoShaderCard: some View {
         settingsCard(title: "Video Colour Shader", icon: "camera.filters") {
-            Text("A colour shader applied on top of playback to make anime and movies look more vibrant. Pick a look and set its strength — colour grading runs on the GPU for every video you watch in Veyra.")
+            Text("A colour shader applied on top of playback to make anime look more vibrant. Pick a look and set its strength — colour grading runs on the GPU for every video you watch in Veyra.")
                 .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
@@ -313,131 +303,12 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Movies & Series (TMDB)
-
-    private var tmdbCard: some View {
-        settingsCard(title: "Movies & Series", icon: "film.fill") {
-            Text("Anime works out of the box via AniList. Movies and TV series use TMDB — paste a free TMDB API key (v3) or API Read Access Token (v4) below. It's stored only on this device and sent only to api.themoviedb.org.")
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(Color.vTextSecondary)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 6) {
-                Image(systemName: tmdbAPIKey.isEmpty ? "circle" : "checkmark.circle.fill")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vSuccess)
-                Text(tmdbAPIKey.isEmpty ? "Not connected — anime works without a key" : "Key saved on this device — movies & series enabled")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vTextSecondary)
-            }
-
-            TextField(
-                "",
-                text: $tmdbDraft,
-                prompt: Text(tmdbAPIKey.isEmpty ? "Paste TMDB API key or Read Access Token" : "TMDB key saved — paste a new one to replace it")
-                    .foregroundColor(Color.vTextTertiary)
-            )
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled(true)
-            .keyboardType(.URL)
-            .font(.system(size: 12.5, weight: .medium, design: .monospaced))
-            .foregroundStyle(Color.vText)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
-            }
-            .onChange(of: tmdbDraft) { _, _ in
-                tmdbMessage = nil
-            }
-
-            if let tmdbMessage = tmdbMessage {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: tmdbMessageIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vSuccess)
-                        .padding(.top, 1)
-                    Text(tmdbMessage)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vText)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            Button {
-                saveTMDBKey()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark")
-                    Text("Save Key")
-                }
-            }
-            .buttonStyle(PrimaryGlowButtonStyle())
-
-            if !tmdbAPIKey.isEmpty {
-                Button(role: .destructive) {
-                    removeTMDBKey()
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "trash")
-                        Text("Remove Key")
-                    }
-                }
-                .buttonStyle(DangerButtonStyle())
-            }
-
-            Button {
-                if let url = URL(string: "https://www.themoviedb.org/settings/api") {
-                    webURL = WebURL(url: url)
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "arrow.up.right.square")
-                    Text("Get a Free TMDB Key")
-                }
-            }
-            .buttonStyle(SecondaryButtonStyle())
-
-            Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(Color.vTextTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func saveTMDBKey() {
-        let trimmed = tmdbDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            tmdbMessageIsError = true
-            tmdbMessage = "Paste your TMDB API key or Read Access Token first."
-            return
-        }
-        tmdbAPIKey = trimmed
-        tmdbDraft = trimmed
-        tmdbMessageIsError = false
-        tmdbMessage = "Saved. Home and Search will now load movies & series."
-    }
-
-    private func removeTMDBKey() {
-        tmdbAPIKey = ""
-        tmdbDraft = ""
-        tmdbMessageIsError = false
-        tmdbMessage = "TMDB key removed. Movies & series are hidden until you add one again."
-    }
-
     // MARK: - Providers
 
     private var providersCard: some View {
         settingsCard(title: "Providers", icon: "square.stack.3d.up.fill") {
-            Text("Add streaming sites as search shortcuts. On any anime, movie or series page, Veyra shows a Find on … button that opens that site's search for the title in its in-app browser.")
-                .font(.system(size: 12.5, weight: .medium))
+            Text("Add website search shortcuts. On any anime page, Veyra shows a Find on … button that opens that site's search for the title in its in-app browser.")
+                .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -463,7 +334,7 @@ struct SettingsView: View {
     private var extensionsCard: some View {
         settingsCard(title: "Extensions", icon: "puzzlepiece.extension.fill") {
             Text("Add GitHub-hosted repositories of declarative provider packages. Browse what a repository offers, install or update extensions, enable or disable them, and remove repositories you no longer need.")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -497,7 +368,7 @@ struct SettingsView: View {
     private var communityCard: some View {
         settingsCard(title: "Community", icon: "bubble.left.and.bubble.right.fill") {
             Text("The launch screen's Join Discord Server button opens this invite link. Paste your server's invite (for example https://discord.gg/xxxxxx); it's stored only on this device.")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -581,7 +452,7 @@ struct SettingsView: View {
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("Shows the Veyra loading screen with the Discord button and credits when the app opens.")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(Color.vTextSecondary)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -652,10 +523,10 @@ struct SettingsView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ByteCountFormatter.string(fromByteCount: downloads.totalBytesOnDisk, countStyle: .file))
-                        .font(.system(size: 19, weight: .black))
+                        .font(.system(size: 19, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("\(downloads.items.count) item\(downloads.items.count == 1 ? "" : "s")  •  \(downloads.activeCount) active")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(Color.vTextSecondary)
                 }
                 Spacer(minLength: 0)
@@ -680,7 +551,7 @@ struct SettingsView: View {
     private var libraryCard: some View {
         settingsCard(title: "Library", icon: "rectangle.stack.fill") {
             Text("\(library.entries.count) title\(library.entries.count == 1 ? "" : "s") in your library  •  \(library.continueWatching.count) in progress")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
 
             Button {
@@ -713,8 +584,8 @@ struct SettingsView: View {
 
     private var sourcesCard: some View {
         settingsCard(title: "Sources & Info", icon: "checkmark.seal.fill") {
-            Text("Anime, movies, series, free catalog films and your own direct links — all in one library.")
-                .font(.system(size: 12.5, weight: .medium))
+            Text("Anime metadata, direct video links and site shortcuts — all in one library.")
+                .font(.system(size: 12.5, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -725,35 +596,15 @@ struct SettingsView: View {
                 text: "AniList's public GraphQL API. No account needed."
             )
             bulletRow(
-                icon: "film.fill",
-                title: "Movie & series metadata & artwork",
-                text: "TMDB, with your own free API key stored on this device."
-            )
-            bulletRow(
-                icon: "archivebox.fill",
-                title: "Free catalog",
-                text: "Public-domain and Creative Commons films from the Internet Archive — stream or download them right inside Veyra, no key needed."
-            )
-            bulletRow(
-                icon: "safari.fill",
-                title: "Streaming sites",
-                text: "Pasted links to supported services open in Veyra's in-app browser, where you watch with your own account."
-            )
-            bulletRow(
                 icon: "play.rectangle.fill",
                 title: "Direct links",
-                text: "Play or download direct MP4, MOV, M4V or HLS links — your own server, public-domain or Creative Commons media."
+                text: "Play or download direct MP4, MOV, M4V or HLS links — your own server or media files."
             )
-
-            Button {
-                showSupportedSites = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "list.bullet")
-                    Text("Supported Sites")
-                }
-            }
-            .buttonStyle(SecondaryButtonStyle())
+            bulletRow(
+                icon: "square.stack.3d.up.fill",
+                title: "Providers",
+                text: "Search shortcuts that open a site's search page in Veyra's in-app browser."
+            )
         }
     }
 
@@ -792,7 +643,7 @@ struct SettingsView: View {
             }
 
             Text("Veyra is built for sideloading. An unsigned IPA contains no Apple credentials — you sign it with your own developer account before installing.")
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 10.5, weight: .regular))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -810,27 +661,25 @@ struct SettingsView: View {
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("Design by Kyuuuz 💗  •  Thank you to JohnThe3rd 💗")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(Color.vTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             .padding(10)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
             )
 
             creditRow(icon: "paintbrush.fill", title: "Design", value: "Kyuuuz 💗")
             creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
-            creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
-            creditRow(icon: "archivebox.fill", title: "Free public-domain & CC films", value: "Internet Archive")
             creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · Core Image · AVKit · SafariServices")
 
-            Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
-                .font(.system(size: 10.5, weight: .medium))
+            Text("Thank you to AniList for its public API. Updates are posted on X at @naaepx.")
+                .font(.system(size: 10.5, weight: .regular))
                 .foregroundStyle(Color.vTextTertiary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -861,13 +710,13 @@ struct SettingsView: View {
                 .buttonStyle(SecondaryButtonStyle())
 
                 Button {
-                    if let url = URL(string: "https://www.themoviedb.org") {
+                    if let url = URL(string: "https://x.com/naaepx") {
                         webURL = WebURL(url: url)
                     }
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "arrow.up.right.square")
-                        Text("themoviedb.org")
+                        Text("@naaepx")
                     }
                 }
                 .buttonStyle(SecondaryButtonStyle())
@@ -879,13 +728,13 @@ struct SettingsView: View {
         VStack(spacing: 6) {
             VeyraGlyph(size: 28)
             Text("Veyra \(appVersion)")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vTextSecondary)
             Text("Created by @JohnThe3rd-naaep")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
             Text("Thank you to Kyuuuz for the design 💗")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Color.vTextSecondary)
         }
         .frame(maxWidth: .infinity)
@@ -917,17 +766,17 @@ struct SettingsView: View {
     private func bulletRow(icon: String, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
                 .frame(width: 26, height: 26)
-                .background(Color.vPurple.opacity(0.22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.vPurple.opacity(0.20), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text(text)
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 11.5, weight: .regular))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -938,10 +787,10 @@ struct SettingsView: View {
     private func creditRow(icon: String, title: String, value: String) -> some View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
                 .frame(width: 26, height: 26)
-                .background(Color.vPurple.opacity(0.22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.vPurple.opacity(0.20), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -963,91 +812,10 @@ struct SettingsView: View {
                 .foregroundStyle(Color.vTextSecondary)
             Spacer(minLength: 0)
             Text(value)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Color.vText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
-    }
-}
-
-// MARK: - Supported sites sheet
-
-struct SupportedSitesSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ZStack {
-            VeyraBackground()
-
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Supported Sites")
-                                .font(.system(size: 22, weight: .black))
-                                .foregroundStyle(Color.vText)
-                            Text("Pasted links are recognised and opened in Veyra's in-app browser.")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(Color.vTextTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        CircleIconButton(systemName: "xmark", size: 34) {
-                            dismiss()
-                        }
-                        .accessibilityLabel("Close")
-                    }
-
-                    VStack(spacing: 10) {
-                        ForEach(LinkInspector.services) { service in
-                            HStack(spacing: 12) {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(Color.vPurple.opacity(0.25))
-                                        .frame(width: 38, height: 38)
-                                    Image(systemName: service.systemImage)
-                                        .font(.system(size: 15, weight: .bold))
-                                        .foregroundStyle(Color.vLilac)
-                                }
-
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(service.name)
-                                        .font(.system(size: 14, weight: .bold))
-                                        .foregroundStyle(Color.vText)
-                                    Text(service.domains.joined(separator: ", "))
-                                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                                        .foregroundStyle(Color.vTextTertiary)
-                                        .lineLimit(1)
-                                    Text(service.tagline)
-                                        .font(.system(size: 10.5, weight: .medium))
-                                        .foregroundStyle(Color.vTextSecondary)
-                                }
-
-                                Spacer(minLength: 0)
-                            }
-                            .padding(12)
-                            .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
-                            )
-                        }
-                    }
-
-                    Text("Using another service? Paste its link and Veyra will still open the page in the in-app browser — only the sites above get a recognised badge. You can also add your own providers in Settings → Providers.")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.vTextTertiary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(18)
-                .padding(.bottom, 16)
-            }
-        }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Color.vBackground)
-        .preferredColorScheme(.dark)
     }
 }

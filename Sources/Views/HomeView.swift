@@ -11,40 +11,26 @@ final class HomeViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    // Movies & series (TMDB)
-    @Published var trendingMovies: [Media] = []
-    @Published var topMovies: [Media] = []
-    @Published var popularSeries: [Media] = []
-    @Published var topSeries: [Media] = []
-    @Published var tmdbMessage: String?
-
-    // Free catalog (Internet Archive — public domain & Creative Commons)
-    @Published var freeFilms: [Media] = []
-
-    private var lastKey: String?
     private var hasLoaded = false
 
-    func loadIfNeeded(tmdbKey: String) async {
-        if hasLoaded && tmdbKey == lastKey { return }
-        await load(showLoader: true, tmdbKey: tmdbKey)
+    func loadIfNeeded() async {
+        if hasLoaded { return }
+        await load(showLoader: true)
     }
 
-    func refresh(tmdbKey: String) async {
-        await load(showLoader: false, tmdbKey: tmdbKey)
+    func refresh() async {
+        await load(showLoader: false)
     }
 
-    private func load(showLoader: Bool, tmdbKey: String) async {
-        lastKey = tmdbKey
+    private func load(showLoader: Bool) async {
         if showLoader && trending.isEmpty {
             isLoading = true
         }
         errorMessage = nil
-        tmdbMessage = nil
 
         let current = SeasonHelper.current()
         seasonalLabel = "\(SeasonHelper.displayName(for: current.season)) \(current.year)"
 
-        // Anime (AniList)
         do {
             async let trendingRequest = AniListService.shared.fetchTrending()
             async let seasonalRequest = AniListService.shared.fetchSeasonal()
@@ -67,48 +53,6 @@ final class HomeViewModel: ObservableObject {
             }
         }
 
-        // Movies & series (TMDB, optional key)
-        let key = tmdbKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        if key.isEmpty {
-            trendingMovies = []
-            topMovies = []
-            popularSeries = []
-            topSeries = []
-        } else {
-            do {
-                async let moviesRequest = TMDBService.shared.fetchPopularMovies(apiKey: key)
-                async let topMoviesRequest = TMDBService.shared.fetchTopRatedMovies(apiKey: key)
-                async let seriesRequest = TMDBService.shared.fetchPopularSeries(apiKey: key)
-                async let topSeriesRequest = TMDBService.shared.fetchTopRatedSeries(apiKey: key)
-
-                let moviesPage = try await moviesRequest
-                let topMoviesPage = try await topMoviesRequest
-                let seriesPage = try await seriesRequest
-                let topSeriesPage = try await topSeriesRequest
-
-                trendingMovies = moviesPage.items
-                topMovies = topMoviesPage.items
-                popularSeries = seriesPage.items
-                topSeries = topSeriesPage.items
-            } catch {
-                trendingMovies = []
-                topMovies = []
-                popularSeries = []
-                topSeries = []
-                if !Task.isCancelled {
-                    tmdbMessage = error.localizedDescription
-                }
-            }
-        }
-
-        // Free catalog (Internet Archive, key-free). Failures are silent: the rail just hides.
-        do {
-            let archivePage = try await ArchiveService.shared.fetchFreeFilms(page: 1, rows: 20)
-            freeFilms = archivePage.items
-        } catch {
-            freeFilms = []
-        }
-
         if !Task.isCancelled {
             isLoading = false
         }
@@ -120,12 +64,7 @@ final class HomeViewModel: ObservableObject {
 struct HomeView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var library: LibraryStore
-    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
     @StateObject private var viewModel = HomeViewModel()
-
-    private var trimmedKey: String {
-        tmdbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
 
     var body: some View {
         NavigationStack {
@@ -141,7 +80,7 @@ struct HomeView: View {
                     .padding(.bottom, 30)
                 }
                 .refreshable {
-                    await viewModel.refresh(tmdbKey: tmdbAPIKey)
+                    await viewModel.refresh()
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -149,8 +88,8 @@ struct HomeView: View {
                 AnimeDetailView(media: media)
             }
         }
-        .task(id: tmdbAPIKey) {
-            await viewModel.loadIfNeeded(tmdbKey: tmdbAPIKey)
+        .task {
+            await viewModel.loadIfNeeded()
         }
     }
 
@@ -187,7 +126,7 @@ struct HomeView: View {
             SkeletonRail()
         } else if let message = viewModel.errorMessage, viewModel.trending.isEmpty {
             ErrorStateView(message: message) {
-                Task { await viewModel.loadIfNeeded(tmdbKey: tmdbAPIKey) }
+                Task { await viewModel.loadIfNeeded() }
             }
             .padding(.top, 30)
         } else if let featured = viewModel.trending.first {
@@ -202,47 +141,17 @@ struct HomeView: View {
                 rail(title: "Trending Anime", subtitle: "What everyone is watching", items: viewModel.trending)
             }
 
-            if let tmdbMessage = viewModel.tmdbMessage {
-                tmdbNoticeCard(tmdbMessage)
-            } else if trimmedKey.isEmpty {
-                tmdbPromoCard
-            }
-
-            if !viewModel.freeFilms.isEmpty {
-                rail(
-                    title: "Free Public Domain Films",
-                    subtitle: "Free streams & downloads from the Internet Archive",
-                    items: viewModel.freeFilms
-                )
-            }
-
-            if !viewModel.trendingMovies.isEmpty {
-                rail(title: "Popular Movies", subtitle: "Trending films from TMDB", items: viewModel.trendingMovies)
-            }
-
-            if !viewModel.popularSeries.isEmpty {
-                rail(title: "Popular Series", subtitle: "Binge-worthy TV from TMDB", items: viewModel.popularSeries)
-            }
-
             if !viewModel.seasonal.isEmpty {
                 let label = viewModel.seasonalLabel.isEmpty ? "This Season" : viewModel.seasonalLabel
                 rail(title: "Popular in \(label)", subtitle: "Fresh from the current anime season", items: viewModel.seasonal)
             }
 
-            if !viewModel.topMovies.isEmpty {
-                rail(title: "Top Rated Movies", subtitle: "Highest rated films on TMDB", items: viewModel.topMovies)
-            }
-
             if !viewModel.popular.isEmpty {
-                rail(title: "All-Time Popular Anime", subtitle: "The hall of fame", items: viewModel.popular)
-            }
-
-            if !viewModel.topSeries.isEmpty {
-                rail(title: "Top Rated Series", subtitle: "Highest rated TV on TMDB", items: viewModel.topSeries)
+                rail(title: "All-Time Popular", subtitle: "The hall of fame", items: viewModel.popular)
             }
 
             if !viewModel.topRated.isEmpty {
-                rail(title: "Top Rated Anime", subtitle: "Highest scored on AniList", items: viewModel.topRated)
+                rail(title: "Top Rated", subtitle: "Highest scored on AniList", items: viewModel.topRated)
             }
 
             footer
@@ -285,76 +194,6 @@ struct HomeView: View {
         }
     }
 
-    // MARK: TMDB prompts
-
-    private var tmdbPromoCard: some View {
-        GlowCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    ZStack {
-                        Circle()
-                            .fill(VGradient.accent)
-                            .frame(width: 34, height: 34)
-                            
-                        Image(systemName: "film.fill")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    Text("Movies & series, too")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(Color.vText)
-                }
-
-                Text("Anime and the free public-domain films below work out of the box. Add your free TMDB API key in Settings to also unlock new-release movie and TV series rails, search, details and season-aware episode tracking.")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundStyle(Color.vTextSecondary)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Button {
-                    appState.openSettings()
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "key.fill")
-                        Text("Add TMDB Key in Settings")
-                    }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-        .padding(.horizontal, 18)
-    }
-
-    private func tmdbNoticeCard(_ message: String) -> some View {
-        GlowCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Color.vGold)
-                    Text("Movies & series couldn't load")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.vText)
-                }
-                Text(message)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.vTextSecondary)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    appState.openSettings()
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "gearshape.fill")
-                        Text("Open Settings")
-                    }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-        .padding(.horizontal, 18)
-    }
-
     // MARK: Footer & credits
 
     private var footer: some View {
@@ -364,7 +203,7 @@ struct HomeView: View {
                     Image(systemName: "person.fill")
                         .font(.system(size: 9, weight: .bold))
                     Text("Created by @JohnThe3rd-naaep")
-                        .font(.system(size: 11.5, weight: .bold))
+                        .font(.system(size: 11.5, weight: .semibold))
                 }
                 .foregroundStyle(Color.vLilac)
                 .padding(.horizontal, 13)
@@ -373,14 +212,9 @@ struct HomeView: View {
                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
             }
 
-            Text("Metadata & artwork by AniList & TMDB")
-                .font(.system(size: 11, weight: .semibold))
+            Text("Metadata & artwork by AniList")
+                .font(.system(size: 11, weight: .regular))
                 .foregroundStyle(Color.vTextTertiary)
-
-            Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
-                .font(.system(size: 9.5, weight: .medium))
-                .foregroundStyle(Color.vTextTertiary.opacity(0.7))
-                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 30)

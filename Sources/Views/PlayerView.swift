@@ -13,10 +13,8 @@ struct PlaybackRequest: Identifiable {
     let url: URL
     let isLocal: Bool
     let media: Media?
-    /// Episode number; 0 for movies and for untracked direct links.
+    /// Episode number; 0 for untracked direct links.
     let episode: Int
-    /// Season number for TV series; nil for anime, movies and untracked links.
-    let season: Int?
 }
 
 // MARK: - Player model

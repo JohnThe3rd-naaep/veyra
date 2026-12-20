@@ -1,6 +1,6 @@
 # Veyra
 
-A deep-purple, black-glow streaming library for iPhone — **anime, movies and TV series** in one place, inspired by the Netflix layout and Anymex's compact episode/detail style. It's built as an **unsigned IPA** that you sign with your own Apple developer account.
+A deep-purple, black-glow anime library for iPhone — discover anime, track what you're watching, and play or download the direct video links you provide. Inspired by modern streaming-app layouts and Anymex's compact episode/detail style. It's built as an **unsigned IPA** that you sign with your own Apple developer account.
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** · Updates on X: **[@naaepx](https://x.com/naaepx)**.
 
@@ -10,24 +10,22 @@ Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** · Updat
 
 ### What's included
 
-- **Anime + movies + series + free films in one library** — AniList for anime (no key), TMDB for movies & TV series (your own free API key in Settings), and the Internet Archive for public-domain / Creative Commons films (no key). Home rails, Continue Watching, search filters (**All / Anime / Movies / Series / Free**) and genre chips, local Library with statuses and season/episode/movie progress tracking.
-- **Video colour shaders** — colour grading applied on top of video playback (`Sources/Services/VideoColorShader.swift`) to make anime and movies look more vibrant: **Original, Vibrant** (default 70%), **Anime Pop, Cinema, Warm Glow, Cool Night, Soft HDR**. A colour button in the player opens a panel to switch presets and drag a strength slider live; **Settings → Video Colour Shader** has preset chips, a strength slider and a live sample preview. Streams that reject custom compositions fall back to original colours and say so.
-- **Player, downloads & direct links** — built-in AVPlayer with progress saving, background downloads with pause/resume, and the **Open a Link** screen for streaming-site pages (in-app browser) and direct `.mp4` / `.mov` / `.m4v` / `.m3u8` links. Seed the Internet Archive **Free Streams & Downloads** section with per-file **Play Free** / **Download**.
-- **Detail page** — banner + poster with `BackdropImage` (blurred-poster fallback), stats, expandable synopsis, Library button + status dialog, Where to Watch official links, **Find on Your Providers**, Streams & Downloads, official anime episode links, More Like This. Content is pinned to the viewport width and the action buttons use explicit half-width frames so the page can never stretch wider than the screen.
-- **Providers** — **Settings → Providers → Manage Providers**: add/edit/delete streaming sites as plain JSON search-URL templates, import/export a provider pack (`providers.example.json`), restore defaults, and open each site's search from any detail page.
+- **Anime library** — AniList for metadata, artwork, search, seasonal charts and recommendations (no key needed). Home rails, Continue Watching, genre chips, local Library with statuses and episode progress tracking.
+- **Video colour shaders** — colour grading applied on top of video playback (`Sources/Services/VideoColorShader.swift`) to make anime look more vibrant: **Original, Vibrant** (default 70%), **Anime Pop, Cinema, Warm Glow, Cool Night, Soft HDR**. A colour button in the player opens a panel to switch presets and drag a strength slider live; **Settings → Video Colour Shader** has preset chips, a strength slider and a live sample preview. Streams that reject custom compositions fall back to original colours and say so.
+- **Player, downloads & direct links** — built-in AVPlayer with progress saving, background downloads with pause/resume, and the **Open a Link** screen for web pages (in-app browser) and direct `.mp4` / `.mov` / `.m4v` / `.m3u8` links. Episode downloads are tagged `-E01` in the filename.
+- **Detail page** — banner + poster with `BackdropImage` (blurred-poster fallback), stats, airing countdown, expandable synopsis, Library button + status dialog, **Find on Your Providers**, Episodes & Streams, More Like This. Content is pinned to the viewport width and the action buttons use explicit half-width frames so the page can never stretch wider than the screen.
+- **Providers** — **Settings → Providers → Manage Providers**: add/edit/delete sites as plain JSON search-URL templates, import/export a provider pack (`providers.example.json`), and open each site's search from any detail page. Nothing is bundled by default — you add your own.
 - **Extensions** — **Settings → Extensions → Manage Extensions** with **Available / Installed / Repositories** tabs: add GitHub-hosted (or any HTTPS) extension repositories, fetch & validate JSON manifests, install/update/uninstall, enable/disable, refresh, remove, duplicate + version handling, and details with declared API endpoints. Declarative only — no downloaded Swift code, scripts or binaries are executed. Hosted sample repo: `https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json`.
 - **Design** — near-black `#07060B` canvas with two faint violet light leaks, SF Pro typography, solid `#121118` surfaces with hairline borders, a restrained `#7C5CFF` accent, glow limited to primary actions and the brand mark, a quiet solid tab bar, and the "V" tile logo / app icon.
-- **Launch screen** — "V" logo + wordmark, brief loading state, **Join our Discord server** card, credits card (*"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*) and **Continue to Veyra** / ✕ to dismiss. **Settings → Community** manages the Discord invite, the launch-screen toggle and a preview.
+- **Launch screen** — "V" logo + wordmark, brief loading state, **Join our Discord server** card, credits card (*"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*) and **Continue to Veyra** / ✕ to dismiss. **Settings → Community** manages the Discord invite, the launch-screen toggle, a preview and the **Follow @naaepx on X** button.
 - **Update prompt** — `UpdateChecker` compares the installed version with GitHub's latest release; when a newer version exists, a popup after the launch screen offers **Get the Update on GitHub** (opens the latest IPA download), **Later** and **Skip This Version**. **Settings → About → Check for Updates** runs it on demand.
-- **Settings** — profile header with plain stats, Video Colour Shader, Movies & Series (TMDB key), Providers, Extensions, Community, Downloads, Library, Sources & Info, About, Credits. Lazy card list, flat cards and a cached shader preview keep scrolling smooth.
+- **Settings** — profile header with plain stats, Video Colour Shader, Providers, Extensions, Community, Downloads, Library, Sources & Info, About, Credits. Lazy card list, flat cards and a cached shader preview keep scrolling smooth.
 
 How Veyra works:
 
-- **Anime metadata, artwork, search, seasonal charts, official links and recommendations** come from [AniList](https://anilist.co)'s public GraphQL API (no account or key needed).
-- **Movies & TV series metadata, artwork, search, trending rails, seasons and recommendations** come from [TMDB](https://www.themoviedb.org). Movies and series require **your own free TMDB API key** (or Read Access Token), pasted in Settings → Movies & Series and stored only on your device.
-- **Free catalog:** public-domain and Creative Commons films from the [Internet Archive](https://archive.org) (no key needed) — streamed and downloaded directly from archive.org inside Veyra.
-- **Streaming sites** (Crunchyroll, Netflix, HIDIVE, Prime Video, Disney+, Hulu, Max, Tubi, Pluto TV, RetroCrush, YouTube, Bilibili, iQIYI, Anime Onegai, ADN) are recognised when you paste a link and opened in an in-app browser, where you watch with your own account. Add your own streaming sites as **Providers**.
-- **Direct links** — your own Jellyfin/Plex/nginx server, a public-domain or Creative Commons file, etc. — can be played with the built-in player and downloaded for offline viewing.
+- **Anime metadata, artwork, search, seasonal charts and recommendations** come from [AniList](https://anilist.co)'s public GraphQL API (no account or key needed).
+- **Direct links** — your own Jellyfin/Plex/nginx server, a media file you host, etc. — can be played with the built-in player and downloaded for offline viewing.
+- **Web pages** pasted into **Open a Link** open in Veyra's in-app browser.
 - **Providers** are plain URL templates (JSON) that open a site's search results in the in-app browser; no extension code is loaded.
 
 ---
@@ -36,56 +34,32 @@ How Veyra works:
 
 **Tabs:** Home · Search · Library · Downloads · Settings
 
-- **Home** — hero banner, Continue Watching, Trending Anime, Free Public Domain Films (Internet Archive), Popular Movies, Popular Series, seasonal anime, Top Rated Movies, All-Time Popular Anime, Top Rated Series, Top Rated Anime. Pull-to-refresh, skeleton loading. If no TMDB key is set, a card explains how to unlock movies & series.
-- **Search** — debounced search with type filters **All / Anime / Movies / Series / Free**, genre chips for anime, infinite scroll, and an **Open a Link** mode (streaming sites + direct links) in the same tab. In the **All** view, anime comes from AniList, movies/series from TMDB and free films from the Internet Archive, interleaved; TMDB anime entries (Japanese + Animation) are skipped there so titles aren't duplicated.
-- **Detail page** — works for anime, movies and series: banner + poster, stats, airing countdown (anime), runtime (movies), expandable synopsis, Library status menu, Where to Watch (official links from AniList / TMDB), **Find on Your Providers**, Streams & Downloads, official anime episode links, More Like This.
-- **Watch / Download sheet** —
-  - Anime: episode picker.
-  - Series: **season picker + episode picker**, clamped to each season's episode count.
-  - Movies: no episode picker, labelled as a movie.
-  - Paste a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode (or next season) and finishing a series/movie marks it Completed.
+- **Home** — hero banner, Continue Watching, Trending Anime, Popular in the current season, All-Time Popular, Top Rated, plus the creator footer. Pull-to-refresh, skeleton loading.
+- **Search** — debounced anime search on AniList with genre chips, infinite scroll, and an **Open a Link** mode (direct links + web pages) in the same tab.
+- **Detail page** — banner + poster, stats, airing countdown, expandable synopsis, studio, Library status dialog, **Find on Your Providers**, Episodes & Streams, More Like This.
+- **Watch / Download sheet** — episode picker clamped to the anime's episode count, and a field for a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode and finishing the final episode marks it Completed.
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
-- **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
-- **Settings** — a profile header with plain stats (titles, downloads, providers, TMDB status), **Video Colour Shader** (presets, strength slider, live sample preview), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), **Extensions manager** (repositories, available, installed), **Community** (Discord invite + launch screen), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
-- **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used. Updates are posted on X at **[@naaepx](https://x.com/naaepx)**.
+- **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `-E02` in the filename.
+- **Settings** — a profile header with plain stats (titles, downloads, providers, extensions), **Video Colour Shader** (presets, strength slider, live sample preview), **Providers manager** (add / edit / delete, JSON import & export), **Extensions manager** (repositories, available, installed), **Community** (Discord invite, launch screen, @naaepx), storage management, library actions, source info and a **Credits** card + signature at the bottom.
+- **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList and the Apple frameworks used. Updates are posted on X at **[@naaepx](https://x.com/naaepx)**.
 
 **Design:** near-black `#07060B` canvas with two faint violet light leaks, SF Pro typography, solid dark surfaces (`#121118`) with hairline borders, a restrained `#7C5CFF` violet accent, one soft glow on primary actions, a quiet solid tab bar, and the "V" tile logo / app icon.
 
-**Tech:** SwiftUI + Core Image GPU colour shaders on video playback (`AVVideoComposition` with `CIVibrance`, `CIColorControls`, `CITemperatureAndTint`, `CIExposureAdjust`, `CISharpenLuminance`), iOS 17.0+, no third-party dependencies. Uses only AniList, TMDB, the Internet Archive, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
+**Tech:** SwiftUI + Core Image GPU colour shaders on video playback (`AVVideoComposition` with `CIVibrance`, `CIColorControls`, `CITemperatureAndTint`, `CIExposureAdjust`, `CISharpenLuminance`), iOS 17.0+, no third-party dependencies. Uses AniList, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
 
 ---
 
-## Movies & series: adding your free TMDB key
-
-Anime works immediately. For movies and TV series Veyra uses TMDB, which requires a free API key that belongs to you:
-
-1. Create a free account at [themoviedb.org](https://www.themoviedb.org/signup).
-2. Open **Settings → API** at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) and request an API key (choose the personal/hobby use option; the form is short).
-3. Copy either the **API Key (v3 auth)** or the **API Read Access Token (v4 auth)**.
-4. In Veyra open **Settings → Movies & Series**, paste it, and tap **Save Key**.
-5. Home, Search, and the **Open a Link** recogniser pick it up immediately. **Remove Key** deletes it at any time.
-
-Notes:
-- The key is stored in this app's local preferences on your device and is sent only to `api.themoviedb.org`.
-- v3 keys are sent as the `api_key` query parameter; v4 tokens (they start with `eyJ`) are sent as a `Bearer` Authorization header.
-- If TMDB rejects the key you'll see a clear "TMDB rejected the API key" message with a shortcut to Settings; anime continues to work either way.
-- TMDB attribution: *This product uses the TMDB API but is not endorsed or certified by TMDB.*
-
----
-
-## The "Open a Link" feature (streaming sites & links)
+## The "Open a Link" feature
 
 Open it from the **Open Link** pill on Home or the **Search → Open a Link** toggle.
 
 | What you paste | What Veyra does |
 | --- | --- |
-| Link to a supported streaming service (e.g. `https://www.crunchyroll.com/...`) | Shows the service badge and opens the page in an in-app `SFSafariViewController` browser. No login is handled by Veyra, no streams are extracted. |
-| Link to one of your saved **Providers'** domains | Shows the provider's name with a "Saved provider" badge and the same browser options. |
-| Link to any other website | Offers to open it in the same in-app browser. Explains that Veyra doesn't pull streams out of arbitrary pages. |
 | Direct `.mp4`, `.m4v`, `.mov` link | **Play Now** in the built-in player, or **Download File** to the Downloads tab. |
 | Direct `.m3u8` (HLS) link | **Play Now** only — HLS is a playlist of segments, not one file, so it is not saved to Downloads. |
+| Link to any website | Offers to open it in the in-app browser, or in the default browser. |
 
-The same direct-link rules apply in the detail page's **Watch / Download** sheet (anime episodes, series seasons/episodes, or movies), where playback updates your progress and Continue Watching row.
+The same direct-link rules apply in the detail page's **Watch / Download** sheet, where playback updates your progress and the Continue Watching row.
 
 ---
 
@@ -114,7 +88,7 @@ Tapping any extension opens **Details**: icon, version, id, category, author, re
   "author": "Veyra Samples",
   "version": 1,
   "extensions": [ /* inline ExtensionManifest objects (optional) */ ],
-  "manifestURLs": [ "extensions/tmdb-metadata.json" ]
+  "manifestURLs": [ "extensions/anilist-anime.json" ]
 }
 ```
 
@@ -124,20 +98,20 @@ Tapping any extension opens **Details**: icon, version, id, category, author, re
 
 ```json
 {
-  "id": "com.veyra.sample.tmdb-metadata",
-  "name": "TMDB Metadata",
-  "version": "1.2.0",
-  "description": "Declarative provider package describing TMDB v3 endpoints.",
+  "id": "com.veyra.sample.anilist-anime",
+  "name": "AniList Anime",
+  "version": "1.0.0",
+  "description": "Declarative provider package describing the AniList GraphQL endpoint Veyra uses for anime metadata, search and seasonal charts. No key required.",
   "author": "Veyra Samples",
-  "homepage": "https://developer.themoviedb.org/docs",
+  "homepage": "https://anilist.gitbook.io/anilist-apiv2-docs/",
   "category": "metadata",
-  "iconSystemName": "film.fill",
+  "iconSystemName": "sparkles",
   "endpoints": [
     {
-      "name": "Search movies",
-      "method": "GET",
-      "urlTemplate": "https://api.themoviedb.org/3/search/movie?query={query}&api_key={apiKey}",
-      "description": "Search movies by title."
+      "name": "GraphQL",
+      "method": "POST",
+      "urlTemplate": "https://graphql.anilist.co",
+      "description": "Single GraphQL endpoint for anime search, details, trending and seasonal charts."
     }
   ]
 }
@@ -153,31 +127,13 @@ The sample repository lives in this repo under `examples/extension-repo/` and is
 https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json
 ```
 
-It offers three sample extensions: **Public Domain Films** (inline, catalog), **TMDB Metadata** (`extensions/tmdb-metadata.json`, metadata), and **AniList Anime** (`extensions/anilist-anime.json`, metadata). Add it with **Add Sample Repository** or paste the URL into **Add Repository**.
+It offers one sample extension: **AniList Anime** (`extensions/anilist-anime.json`, metadata). Add it with **Add Sample Repository** or paste the URL into **Add Repository**.
 
 ### Hosting your own
 
 1. Create a `repository.json` (and optional manifest JSON files) using the formats above.
 2. Push them to a public GitHub repo / GitHub Pages / Gist or any HTTPS static host.
 3. Use the raw/HTTPS URL of `repository.json` in **Add Repository**. For local testing, serve the folder with `python3 -m http.server 8000` and add `http://localhost:8000/repository.json` (plain HTTP is allowed for localhost only).
-
----
-
-## Free catalog (Internet Archive)
-
-No API key is needed. `ArchiveService` queries two public Internet Archive endpoints:
-
-- **Search** (`https://archive.org/advancedsearch.php`): `collection:feature_films AND mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)`, sorted by downloads. The **Free** search filter adds your text term to `mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)` (Lucene characters are stripped from the input).
-- **Detail** (`https://archive.org/metadata/{identifier}`): resolves the title's metadata (title, description, year, creator, subjects, license URL) and its playable files — direct `.mp4` / `.m4v` / `.mov` files hosted on archive.org, with h.264 derivatives first.
-
-What you get in the app:
-
-- **Home → Free Public Domain Films** rail (loads automatically; hides silently if the Archive is unreachable).
-- **Search → Free** filter (empty query shows the most-downloaded free films; typing searches titles/descriptions).
-- **Detail page → Free Streams & Downloads**: per-file quality / duration / size, **Play Free** (built-in player, tracked as a movie in Library/Continue Watching) and **Download** (background downloads, tagged as a movie), plus a license badge (Public Domain / CC0 / Creative Commons) and archive.org / license links under Where to Watch.
-- Poster images come from `https://archive.org/services/img/{identifier}`; items without a thumbnail show the standard gradient placeholder and a blurred-poster backdrop.
-
-Only items carrying a public-domain or Creative Commons `licenseurl` are shown, and playback/downloads only ever use the direct archive.org file URLs listed for that item. Titles/quality depend on what the Archive holds — try *His Girl Friday*, *Carnival of Souls*, *Reefer Madness* or *House on Haunted Hill*.
 
 ---
 
@@ -206,23 +162,22 @@ Until an invite is saved, tapping **Join Discord Server** shows a short hint poi
 Veyra providers are **plain URL templates** — no scripts, no executable extension code, no scraping runtime. Each provider is just:
 
 ```
-name           display name, e.g. "Crunchyroll"
-baseURL        e.g. https://www.crunchyroll.com   (used to show the host and recognise pasted links)
-searchTemplate e.g. https://www.crunchyroll.com/search?q={title}
+name           display name, e.g. "My Site"
+baseURL        e.g. https://example.com   (used to show the host)
+searchTemplate e.g. https://example.com/search?q={title}
 systemImage    one of a small set of SF Symbol names (optional, defaults to safari.fill)
 ```
 
-`{title}` is replaced with the title (English title for anime, localized title for TMDB titles), percent-encoded automatically. On every detail page — anime, movie or series — **Find on Your Providers** shows a card per provider that opens the generated search URL in Veyra's in-app browser.
+`{title}` is replaced with the anime's English title (or display title), percent-encoded automatically. On every detail page **Find on Your Providers** shows a card per provider that opens the generated search URL in Veyra's in-app browser.
 
 **Manage them in Settings → Providers → Manage Providers:**
 
 - **Add Provider** — name, base URL, search template, icon; live preview for "Frieren" before saving.
-- **Edit / Delete** — every provider is editable, including the defaults.
-- **Restore Default Providers** — re-adds any missing defaults.
+- **Edit / Delete** — every provider is editable.
 - **Export JSON** — shares a `veyra-providers.json` pack through the iOS share sheet (save to Files, AirDrop, etc.).
 - **Import JSON** — pick a pack from Files. Entries are validated (http/https only, `{title}` required, unique names, max 60 providers, max 512 KB); invalid or duplicate entries are skipped and reported.
 
-Default providers (seeded on first launch, search URL formats checked against the live sites): Crunchyroll, Netflix, HIDIVE, Prime Video, Tubi, YouTube, Bilibili, iQIYI, RetroCrush.
+No providers are bundled — the list starts empty and you add the sites you use.
 
 Pack format (see `examples/providers.example.json`; a bare array of provider objects is also accepted):
 
@@ -231,10 +186,10 @@ Pack format (see `examples/providers.example.json`; a bare array of provider obj
   "version": 1,
   "providers": [
     {
-      "name": "Crunchyroll",
-      "baseURL": "https://www.crunchyroll.com",
-      "searchTemplate": "https://www.crunchyroll.com/search?q={title}",
-      "systemImage": "play.rectangle.fill"
+      "name": "Example",
+      "baseURL": "https://example.com",
+      "searchTemplate": "https://example.com/search?q={title}",
+      "systemImage": "safari.fill"
     }
   ]
 }
@@ -255,42 +210,42 @@ veyra/
 │  │  ├─ VeyraApp.swift            # @main, AppDelegate (background URLSession events), environment objects
 │  │  └─ RootTabView.swift         # Tab bar, AppState, SearchMode
 │  ├─ Models/
-│  │  ├─ Anime.swift               # Unified Media model (AniList + TMDB + Internet Archive fields) and display helpers
-│  │  ├─ UserModels.swift          # LibraryStatus, LibraryEntry, WatchProgress (season/episode/movie), ContinueItem
+│  │  ├─ Anime.swift               # AniList Media model and display helpers
+│  │  ├─ UserModels.swift          # LibraryStatus, LibraryEntry, WatchProgress, ContinueItem
 │  │  ├─ ExtensionModels.swift     # ExtensionManifest, ExtensionEndpoint, ExtensionRepository, InstalledExtension, ExtensionCategory, ExtensionInstallationStatus, version comparison
-│  │  └─ DownloadItem.swift        # Codable download record (season + movie flags)
+│  │  └─ DownloadItem.swift        # Codable download record
 │  ├─ Services/
 │  │  ├─ VideoColorShader.swift    # Colour-shader presets, Core Image pipeline, AVVideoComposition builder, sample preview
 │  │  ├─ AniListService.swift      # Anime GraphQL queries (trending, seasonal, popular, top rated, search, detail)
-│  │  ├─ TMDBService.swift         # Movies & series (v3 key or v4 token): trending, popular, top rated, search, detail
-│  │  ├─ ArchiveService.swift      # Free catalog: Internet Archive public-domain/CC search, metadata & playable files
 │  │  ├─ ExtensionRepositoryManager.swift # Repository URLs, manifest fetching/validation, refresh, persistence
 │  │  ├─ ExtensionManager.swift    # Installed extensions: install/uninstall/enable/update, duplicates, persistence
-│  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (season-aware rollover, movie tracking)
+│  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (episode rollover)
 │  │  ├─ DownloadManager.swift     # Background URLSession download manager (singleton)
-│  │  ├─ LinkInspector.swift       # Streaming service registry + direct-media detection
-│  │  └─ ProviderStore.swift       # Providers: validation, URL building, JSON import/export, defaults
+│  │  ├─ LinkInspector.swift       # Direct-media detection
+│  │  ├─ ProviderStore.swift       # Providers: validation, URL building, JSON import/export
+│  │  └─ UpdateChecker.swift       # GitHub latest-release check + update prompt state
 │  ├─ Theme/
 │  │  ├─ Theme.swift               # Palette, gradients, glow modifier, quiet UIKit appearance
 │  │  └─ Components.swift          # Static background, BackdropImage, VeyraGlyph, cards/chips/buttons, states, formatting
 │  ├─ Views/
-│  │  ├─ HomeView.swift            # Home rails (anime + movies + series) + HeroBanner + ContinueWatchingCard
-│  │  ├─ SearchView.swift          # Catalog search (All/Anime/Movies/Series) + mode picker
+│  │  ├─ HomeView.swift            # Home rails + HeroBanner + ContinueWatchingCard
+│  │  ├─ SearchView.swift          # Anime search + mode picker
 │  │  ├─ LinkCenterView.swift      # Open a Link feature
-│  │  ├─ AnimeDetailView.swift     # Detail page for anime, movies and series
-│  │  ├─ StreamSheet.swift         # Season/episode (or movie) + direct link sheet
+│  │  ├─ AnimeDetailView.swift     # Detail page for anime
+│  │  ├─ StreamSheet.swift         # Episode + direct link sheet
 │  │  ├─ PlayerView.swift          # AVPlayerViewController wrapper, colour-shader panel, fallback & progress reporting
 │  │  ├─ DownloadsView.swift       # Downloads tab + DownloadRow
 │  │  ├─ LibraryView.swift         # Library tab + LibraryRow
-│  │  ├─ SettingsView.swift        # Settings (appearance, TMDB key, providers, community, credits, …) + SupportedSitesSheet
+│  │  ├─ SettingsView.swift        # Settings (shader, providers, extensions, community, storage, about, credits)
 │  │  ├─ LaunchOverlayView.swift   # Launch/loading overlay: Discord card, credits, dismiss button
+│  │  ├─ UpdatePopupView.swift     # "Update available" popup for newer GitHub releases
 │  │  ├─ ExtensionsView.swift      # ExtensionsSheet (Available / Installed / Repositories), AddRepositorySheet, ExtensionDetailSheet
 │  │  ├─ ProvidersView.swift       # ProvidersSheet (manage/import/export) + ProviderEditorSheet
 │  │  └─ SafariView.swift          # SFSafariViewController wrapper
 │  └─ Assets.xcassets/AppIcon.appiconset/  # 1024px app icon
 ├─ examples/
 │  ├─ providers.example.json       # Sample provider pack for Import JSON
-│  └─ extension-repo/              # Hosted sample extension repository (repository.json + extensions/*.json)
+│  └─ extension-repo/              # Hosted sample extension repository (repository.json + extensions/anilist-anime.json)
 ├─ scripts/
 │  ├─ build-unsigned-ipa.sh        # One-command macOS build
 │  └─ make-icon.ps1                # Regenerates the icon (Windows PowerShell + System.Drawing)
@@ -351,14 +306,14 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 ## Using Veyra
 
-1. **Home** loads anime rails from AniList, plus movie and TV rails from TMDB once your key is saved. Pull to refresh.
+1. **Home** loads anime rails from AniList. Pull to refresh.
 2. Tap any poster for details. Use the **Library** menu to mark it Watching, Planned, Completed, Paused, or Dropped.
-3. To watch something, tap **Watch / Stream** (or **Choose Episode & Link** / **Choose Link**), pick the season/episode (series/anime) or skip straight to the link (movies), and paste the direct video URL. **Play Now** / **Play Movie** opens the built-in player; closing the player saves your progress and the title appears in **Continue Watching**.
-   - Progress is tracked per episode. Finishing an episode rolls to the next one, crosses into the next season at a season finale, and marks the entry Completed after the final episode or a finished movie.
-4. To save for later, use **Download Episode N** / **Download Movie** / **Download File**. Track it in the **Downloads** tab; when complete, tap **Play** to watch from local storage.
-5. To open a streaming service, tap **Open Link** on Home or use the Search toggle, paste the URL, and choose **Open in Veyra Browser**.
-6. **Where to Watch** lists official links for the title (AniList streaming links and episode links for anime; the official site and TMDB page for movies/series). **Find on Your Providers** opens the search page of any saved provider for that title in the in-app browser.
-7. **Settings → Movies & Series** holds your TMDB key; **Settings → Providers → Manage Providers** lets you add your own streaming sites, import/export a `providers.json` pack, or restore defaults. **Settings → Credits** is at the bottom.
+3. To watch something, tap **Watch / Stream** (or **Choose Episode & Link**), pick the episode, and paste the direct video URL. **Play Now** opens the built-in player; closing the player saves your progress and the title appears in **Continue Watching**.
+   - Progress is tracked per episode. Finishing an episode rolls to the next one, and marks the entry Completed after the final episode.
+4. To save for later, use **Download Episode N** / **Download File**. Track it in the **Downloads** tab; when complete, tap **Play** to watch from local storage.
+5. To open a website, tap **Open Link** on Home or use the Search toggle, paste the URL, and choose **Open in Veyra Browser**.
+6. **Find on Your Providers** opens the search page of any saved provider for that title in the in-app browser.
+7. **Settings → Providers → Manage Providers** lets you add your own sites and import/export a `providers.json` pack. **Settings → Credits** is at the bottom.
 
 ---
 
@@ -369,19 +324,15 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Theme / components:** colours and gradients in `Sources/Theme/Theme.swift`; cards, chips, buttons, logo mark and `BackdropImage` in `Sources/Theme/Components.swift`.
 - **App name / bundle ID / version:** `project.yml` (`CFBundleDisplayName`, `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`), plus the name in `scripts/build-unsigned-ipa.sh` and `.github/workflows/build-ipa.yml` if you rename the target.
 - **App icon:** `powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1` (Windows), or replace `Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` with your own 1024×1024 PNG.
-- **Supported sites:** edit `LinkInspector.services` in `Sources/Services/LinkInspector.swift`.
-- **Default providers:** edit `ProviderStore.defaultProviders` in `Sources/Services/ProviderStore.swift` (must use `{title}` in the search template). Users can also add, edit, import, and export providers inside the app.
-- **More rails:** add methods in `AniListService` / `TMDBService` and call them from `HomeViewModel`.
+- **Direct-link detection:** edit the extension lists in `Sources/Services/LinkInspector.swift`.
+- **Providers:** the list starts empty and is stored on-device; users add, edit, import, and export providers inside the app via `ProviderStore`.
+- **More rails:** add methods in `AniListService` and call them from `HomeViewModel`.
 
 ---
 
 ## Good to know / limitations
 
-- **No TMDB key → no movies/series.** Anime works fully without any key. Movies, series, their search filters and their rails need the free TMDB key described above.
-- **AniList API:** public and key-free, but rate-limited. If you see "AniList is rate limiting requests", wait a few seconds and retry. Official link availability varies by title and region.
-- **TMDB API:** rate limits and regional availability apply; the app shows the server's message if something goes wrong. TMDB entries are shown in English (`language=en-US`).
-- **"All" search:** TMDB results that are Japanese-language Animation are hidden in the All view to avoid duplicating AniList anime. Switch to **Movies** or **Series** to see everything TMDB returns.
-- **Series episode titles:** Veyra uses TMDB season metadata (season names and episode counts) for the picker; individual episode titles/air dates for TMDB shows are not shown.
+- **AniList API:** public and key-free, but rate-limited. If you see "AniList is rate limiting requests", wait a few seconds and retry.
 - **HLS downloads:** `.m3u8` links stream in the player but are not downloadable as a single file. Use direct `.mp4` / `.m4v` / `.mov` URLs for offline downloads.
 - **Download resume across app restarts:** pause/resume works while Veyra is running (resume data is kept in memory). If iOS terminates the app mid-download, unfinished downloads come back as **Paused** and resuming restarts that file from zero. Completed files are always kept.
 - **Direct link reachability:** your server must be reachable from the iPhone. App Transport Security is configured to allow plain HTTP for self-hosted links.
@@ -395,8 +346,6 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Workflow fails at `xcodegen generate`:** make sure the repository root is the folder containing `project.yml` (not its parent). The uploaded artifact is a zip - unzip it to find `Veyra-<version>.ipa`.
 - **Build fails in Xcode with signing errors:** the project is meant to build unsigned with `CODE_SIGNING_ALLOWED=NO`; if you build from Xcode, select your own team or keep signing disabled for the IPA build.
 - **"Untrusted Developer" on iPhone:** after installing, trust the developer certificate in Settings → General → VPN & Device Management.
-- **Movies & series show "TMDB rejected the API key":** re-copy the key from themoviedb.org/settings/api and paste it in Settings → Movies & Series. Both the v3 API Key and the v4 Read Access Token work.
-- **Crunchyroll/Netflix page asks you to log in or open the app:** that's expected — Veyra's browser doesn't share cookies or credentials with other apps and is not intended to bypass logins or app-only restrictions. Log in on the site's own page if you have an account.
 - **Player shows a black screen for a direct link:** the URL probably isn't a raw media file. It must return video bytes directly (e.g. `https://host/path/episode.mp4`), not an HTML page. HLS playlists must end in `.m3u8`.
 
 ---
@@ -407,9 +356,8 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Design:** Thank you to **Kyuuuz** for the design 💗
 - **Thank you to JohnThe3rd 💗**
 - **Anime metadata & artwork:** [AniList](https://anilist.co) — thank you for the public GraphQL API.
-- **Movie & series metadata & artwork:** [TMDB](https://www.themoviedb.org) — *This product uses the TMDB API but is not endorsed or certified by TMDB.*
-- **Free public-domain & Creative Commons films:** [Internet Archive](https://archive.org) — thank you for keeping public-domain and openly licensed film accessible.
 - **Built with:** SwiftUI, AVKit, SafariServices, UniformTypeIdentifiers and URLSession (Apple).
 - **Icons:** SF Symbols (Apple).
+- **Updates on X:** [@naaepx](https://x.com/naaepx)
 
 The same credits are shown inside the app at the bottom of Home and in Settings → Credits.

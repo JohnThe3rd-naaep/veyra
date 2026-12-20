@@ -6,7 +6,6 @@ struct AnimeDetailView: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var providers: ProviderStore
     @EnvironmentObject private var downloads: DownloadManager
-    @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
 
     @State private var media: Media
     @State private var didAttemptDetail = false
@@ -18,7 +17,6 @@ struct AnimeDetailView: View {
     @State private var pendingPlayback: PlaybackRequest?
     @State private var playback: PlaybackRequest?
     @State private var showLibraryOptions = false
-    @State private var queuedArchiveFiles = Set<String>()
 
     init(media: Media) {
         _media = State(initialValue: media)
@@ -46,10 +44,8 @@ struct AnimeDetailView: View {
                         }
 
                         descriptionSection
-                        watchSection
-                        providersSection
-                        archiveSection
                         episodesSection
+                        providersSection
                         moreLikeThis
                         footerNote
                     }
@@ -74,27 +70,16 @@ struct AnimeDetailView: View {
         .sheet(item: $streamSheet, onDismiss: presentPendingPlayback) { request in
             StreamSheet(
                 media: media,
-                initialSeason: request.initialSeason,
                 initialEpisode: request.initialEpisode,
                 onPlay: { playbackRequest in
                     pendingPlayback = playbackRequest
                 },
-                onDownload: { url, episode, season in
-                    let episodeTitle: String
-                    if media.isMovie {
-                        episodeTitle = "Movie"
-                    } else if let season = season, season > 0 {
-                        episodeTitle = "S\(season) E\(episode)"
-                    } else {
-                        episodeTitle = "Episode \(episode)"
-                    }
+                onDownload: { url, episode in
                     downloads.enqueue(
                         media: media,
                         remoteURL: url,
                         episodeNumber: episode,
-                        episodeTitle: episodeTitle,
-                        seasonNumber: season,
-                        isMovie: media.isMovie
+                        episodeTitle: "Episode \(episode)"
                     )
                 }
             )
@@ -372,13 +357,6 @@ struct AnimeDetailView: View {
                 .buttonStyle(.plain)
             }
 
-            if let creator = media.archiveCreator, !creator.isEmpty {
-                Text("Creator  •  \(creator)")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundStyle(Color.vTextTertiary)
-                    .padding(.top, 2)
-            }
-
             if !media.studioNames.isEmpty {
                 Text("Studio  •  \(media.studioNames.joined(separator: ", "))")
                     .font(.system(size: 11.5, weight: .semibold))
@@ -389,252 +367,76 @@ struct AnimeDetailView: View {
         .padding(.horizontal, 18)
     }
 
-    // MARK: - Free catalog (Internet Archive)
+    // MARK: - Episodes & streams
 
-    @ViewBuilder
-    private var archiveSection: some View {
-        if media.sourceKey == "archive" {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeader(
-                    title: "Free Streams & Downloads",
-                    subtitle: "Public-domain / Creative Commons files hosted by the Internet Archive"
-                )
+    private var episodesSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(
+                title: "Episodes & Streams",
+                subtitle: "Play or download from a direct link"
+            )
 
-                if let files = media.archiveFiles, !files.isEmpty {
-                    VStack(spacing: 8) {
-                        ForEach(files) { file in
-                            archiveFileRow(file)
+            GlowCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(VGradient.accent)
+                                .frame(width: 42, height: 42)
+
+                            Image(systemName: "arrow.down.circle.fill")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Add a direct video link")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Color.vText)
+                            Text("MP4, MOV or M4V to download  •  HLS (.m3u8) to stream")
+                                .font(.system(size: 10.5, weight: .medium))
+                                .foregroundStyle(Color.vTextTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.horizontal, 18)
-                } else if isLoadingDetail {
-                    LoadingIndicator(label: "Loading free files…")
-                } else {
-                    Text("No directly playable MP4 files were listed for this item. Open the Internet Archive page under Where to Watch to view it there.")
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Color.vTextTertiary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 18)
-                }
 
-                if let licenseText = media.archiveLicenseText {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 10, weight: .bold))
-                        Text("\(licenseText)  •  Free to stream and download")
-                            .font(.system(size: 11.5, weight: .semibold))
-                    }
-                    .foregroundStyle(Color.vSuccess)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Color.vSuccess.opacity(0.12), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.vSuccess.opacity(0.3), lineWidth: 1))
-                    .padding(.horizontal, 18)
-                }
-            }
-        }
-    }
-
-    private func archiveFileRow(_ file: ArchiveFile) -> some View {
-        let url = media.archiveFileURL(for: file)
-        let isQueued = queuedArchiveFiles.contains(file.name)
-
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.vPurple.opacity(0.22))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: "film.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.vLilac)
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(file.qualityText)
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(Color.vText)
-                        .lineLimit(1)
-                    Text(file.name)
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color.vTextTertiary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    HStack(spacing: 5) {
-                        if let duration = file.durationText {
-                            Text(duration)
-                        }
-                        if file.durationText != nil && file.sizeText != nil {
-                            Text("•")
-                        }
-                        if let size = file.sizeText {
-                            Text(size)
-                        }
-                    }
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(Color.vTextSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-
-            GeometryReader { geo in
-                let buttonWidth = max((geo.size.width - 8) / 2, 60)
-
-                HStack(spacing: 8) {
-                    Button {
-                        if let url = url {
-                            playArchiveFile(file, url: url)
-                        }
-                    } label: {
+                    if let progress = library.progress(for: media.uid) {
                         HStack(spacing: 6) {
+                            Image(systemName: "clock.fill")
+                                .font(.system(size: 10, weight: .bold))
+                            Text(progressLine(progress))
+                                .font(.system(size: 11.5, weight: .semibold))
+                        }
+                        .foregroundStyle(Color.vLavender)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .background(Color.vPurple.opacity(0.18), in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.vPurple.opacity(0.35), lineWidth: 1))
+                    }
+
+                    Button {
+                        openStreamSheet()
+                    } label: {
+                        HStack(spacing: 8) {
                             Image(systemName: "play.fill")
-                            Text("Play Free")
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-                        }
-                    }
-                    .buttonStyle(PrimaryGlowButtonStyle())
-                    .frame(width: buttonWidth)
-                    .disabled(url == nil)
-                    .opacity(url == nil ? 0.45 : 1)
-
-                    Button {
-                        if let url = url {
-                            downloadArchiveFile(file, url: url)
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: isQueued ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                            Text(isQueued ? "In Downloads" : "Download")
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
+                            Text("Choose Episode & Link")
                         }
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    .frame(width: buttonWidth)
-                    .disabled(url == nil || isQueued)
-                    .opacity((url == nil || isQueued) ? 0.55 : 1)
+
+                    Text("Paste a link from your own media server or another source you want to use. Veyra plays the link as-is.")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(Color.vTextTertiary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            }
-            .frame(height: 46)
-        }
-        .padding(12)
-        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-        )
-    }
-
-    private func playArchiveFile(_ file: ArchiveFile, url: URL) {
-        playback = PlaybackRequest(
-            title: media.displayTitle,
-            subtitle: "Free stream  •  \(file.qualityText)",
-            url: url,
-            isLocal: false,
-            media: media,
-            episode: 0,
-            season: nil
-        )
-    }
-
-    private func downloadArchiveFile(_ file: ArchiveFile, url: URL) {
-        downloads.enqueue(
-            media: media,
-            remoteURL: url,
-            episodeNumber: 0,
-            episodeTitle: file.qualityText,
-            seasonNumber: nil,
-            isMovie: true
-        )
-        queuedArchiveFiles.insert(file.name)
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-    }
-
-    // MARK: - Where to watch (official links)
-
-    @ViewBuilder
-    private var watchSection: some View {
-        if isLoadingDetail && media.externalLinks == nil {
-            HStack(spacing: 8) {
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(Color.vLilac)
-                    .scaleEffect(0.8)
-                Text("Loading official links…")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.vTextTertiary)
             }
             .padding(.horizontal, 18)
-        } else if !media.sortedExternalLinks.isEmpty {
-            watchLinksSection
-        }
-    }
 
-    private var watchLinksSection: some View {
-        let links = media.sortedExternalLinks
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(
-                title: "Where to Watch",
-                subtitle: "Official links from AniList & TMDB — open in Veyra's browser"
-            )
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(Array(links.enumerated()), id: \.offset) { _, link in
-                        if let urlString = link.url, let url = URL(string: urlString) {
-                            Button {
-                                webURL = WebURL(url: url)
-                            } label: {
-                                watchLinkCard(link: link, url: url)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 2)
+            if isLoadingDetail && media.episodes == nil && media.nextAiringEpisode == nil {
+                LoadingIndicator()
             }
         }
-    }
-
-    private func watchLinkCard(link: ExternalLink, url: URL) -> some View {
-        let service = LinkInspector.service(for: url)
-        let siteName = service?.name ?? link.site ?? url.host ?? "Open link"
-        let icon = service?.systemImage ?? (link.type == "STREAMING" ? "play.rectangle.fill" : "safari.fill")
-
-        return HStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.vPurple.opacity(0.22))
-                    .frame(width: 36, height: 36)
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.vLilac)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(siteName)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Color.vText)
-                    .lineLimit(1)
-                Text(hostText(url))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Color.vTextTertiary)
-                    .lineLimit(1)
-            }
-
-            Image(systemName: "arrow.up.right")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(Color.vTextTertiary)
-        }
-        .padding(10)
-        .frame(width: 190, alignment: .leading)
-        .background(VGradient.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.vStroke, lineWidth: 1)
-        )
     }
 
     // MARK: - Your providers (search shortcuts)
@@ -713,148 +515,6 @@ struct AnimeDetailView: View {
         )
     }
 
-    // MARK: - Episodes & streams
-
-    private var episodesSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(
-                title: media.isMovie ? "Streams & Downloads" : "Episodes & Streams",
-                subtitle: "Play or download from a direct link"
-            )
-
-            GlowCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(VGradient.accent)
-                                .frame(width: 42, height: 42)
-                                
-                            Image(systemName: "arrow.down.circle.fill")
-                                .font(.system(size: 17, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Add a direct video link")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(Color.vText)
-                            Text("MP4, MOV or M4V to download  •  HLS (.m3u8) to stream")
-                                .font(.system(size: 10.5, weight: .medium))
-                                .foregroundStyle(Color.vTextTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-
-                    if let progress = library.progress(for: media.uid) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "clock.fill")
-                                .font(.system(size: 10, weight: .bold))
-                            Text(progressLine(progress))
-                                .font(.system(size: 11.5, weight: .semibold))
-                        }
-                        .foregroundStyle(Color.vLavender)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 7)
-                        .background(Color.vPurple.opacity(0.18), in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.vPurple.opacity(0.35), lineWidth: 1))
-                    }
-
-                    Button {
-                        openStreamSheet()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "play.fill")
-                            Text(media.isMovie ? "Choose Link" : "Choose Episode & Link")
-                        }
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
-
-                    Text("Paste a link from your own media server or another source you want to use. Veyra plays the link as-is.")
-                        .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(Color.vTextTertiary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(.horizontal, 18)
-
-            if let episodes = media.streamingEpisodes, !episodes.isEmpty {
-                officialEpisodesSection(episodes)
-            } else if isLoadingDetail {
-                LoadingIndicator()
-            }
-        }
-    }
-
-    private func officialEpisodesSection(_ episodes: [StreamingEpisode]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Official episode links")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Color.vTextSecondary)
-                .padding(.horizontal, 18)
-
-            VStack(spacing: 8) {
-                ForEach(Array(episodes.enumerated()), id: \.offset) { index, episode in
-                    if let urlString = episode.url, let url = URL(string: urlString) {
-                        Button {
-                            webURL = WebURL(url: url)
-                        } label: {
-                            officialEpisodeRow(index: index, episode: episode, url: url)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .padding(.horizontal, 18)
-        }
-    }
-
-    private func officialEpisodeRow(index: Int, episode: StreamingEpisode, url: URL) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                RemoteImage(url: episode.thumbnail.flatMap { URL(string: $0) })
-                    .frame(width: 104, height: 60)
-                LinearGradient(
-                    colors: [Color.black.opacity(0.05), Color.black.opacity(0.55)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                Image(systemName: "play.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 26, height: 26)
-                    .background(Color.black.opacity(0.55), in: Circle())
-            }
-            .frame(width: 104, height: 60)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(episode.title ?? "Episode \(index + 1)")
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Color.vText)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Text("\(episode.site ?? hostText(url))  •  Opens in browser")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Color.vTextTertiary)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 0)
-
-            Image(systemName: "arrow.up.right")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(Color.vLilac)
-        }
-        .padding(10)
-        .background(Color.vSurface.opacity(0.75), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.vStroke, lineWidth: 1)
-        )
-    }
-
     // MARK: - Recommendations
 
     @ViewBuilder
@@ -883,7 +543,7 @@ struct AnimeDetailView: View {
     }
 
     private var footerNote: some View {
-        Text("Official links open in Veyra's in-app browser; playback and downloads use the direct links you provide.")
+        Text("Playback and downloads use the direct links you provide.")
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(Color.vTextTertiary)
             .multilineTextAlignment(.center)
@@ -895,14 +555,10 @@ struct AnimeDetailView: View {
 
     // MARK: - Helpers
 
-    private func hostText(_ url: URL) -> String {
-        (url.host ?? url.absoluteString).replacingOccurrences(of: "www.", with: "")
-    }
-
     private func progressLine(_ progress: WatchProgress) -> String {
         let label = progress.shortLabel(for: media)
         if progress.isFinished {
-            return media.isMovie ? "Movie finished" : "\(label) finished"
+            return "\(label) finished"
         }
         if progress.seconds < 1 {
             return "\(label)  •  Not started"
@@ -916,49 +572,6 @@ struct AnimeDetailView: View {
     private func openStreamSheet() {
         let existing = library.progress(for: media.uid)
 
-        // Movies: no episode picker.
-        if media.isMovie {
-            streamSheet = StreamSheetRequest(media: media, initialSeason: nil, initialEpisode: 0)
-            return
-        }
-
-        // TV series: season + episode, clamped to the season's episode count.
-        if media.isSeries, let firstSeason = media.seasonsForPicker.first {
-            let seasons = media.seasonsForPicker
-            var targetSeason = existing?.season ?? firstSeason.seasonNumber
-            if !seasons.contains(where: { $0.seasonNumber == targetSeason }) {
-                targetSeason = firstSeason.seasonNumber
-            }
-            let seasonInfo = seasons.first { $0.seasonNumber == targetSeason }
-            let seasonTotal = seasonInfo?.episodeCount ?? 0
-
-            var targetEpisode: Int
-            if let existing = existing, existing.isFinished {
-                // Progress rollover normally handles this, but stay safe if the stored state is stale.
-                if existing.season == targetSeason, seasonTotal == 0 || existing.episode < seasonTotal {
-                    targetEpisode = existing.episode + 1
-                } else if let currentIndex = seasons.firstIndex(where: { $0.seasonNumber == targetSeason }),
-                          currentIndex + 1 < seasons.count {
-                    targetSeason = seasons[currentIndex + 1].seasonNumber
-                    targetEpisode = 1
-                } else {
-                    targetEpisode = max(existing.episode, 1)
-                }
-            } else if let existing = existing, existing.season == nil || existing.season == targetSeason {
-                targetEpisode = existing.episode
-            } else {
-                targetEpisode = 1
-            }
-
-            targetEpisode = max(targetEpisode, 1)
-            if seasonTotal > 0 {
-                targetEpisode = min(targetEpisode, seasonTotal)
-            }
-            streamSheet = StreamSheetRequest(media: media, initialSeason: targetSeason, initialEpisode: targetEpisode)
-            return
-        }
-
-        // Anime: single episode sequence.
         let nextEpisode: Int
         if let existing = existing {
             nextEpisode = existing.isFinished ? existing.episode + 1 : max(existing.episode, 1)
@@ -971,7 +584,7 @@ struct AnimeDetailView: View {
             episode = min(episode, total)
         }
 
-        streamSheet = StreamSheetRequest(media: media, initialSeason: nil, initialEpisode: episode)
+        streamSheet = StreamSheetRequest(media: media, initialEpisode: episode)
     }
 
     private func presentPendingPlayback() {
@@ -987,74 +600,23 @@ struct AnimeDetailView: View {
 
     private func handlePlaybackEnded(request: PlaybackRequest, seconds: Double, duration: Double) {
         guard let media = request.media, seconds > 1 else { return }
-        if !media.isMovie && request.episode <= 0 { return }
+        guard request.episode > 0 else { return }
         library.updateProgress(
             media: media,
             episode: request.episode,
-            season: request.season,
             seconds: seconds,
             duration: duration
         )
     }
 
     private func loadDetailIfNeeded(force: Bool = false) async {
-        let usesTMDB = media.sourceKey == "tmdb"
-        let usesArchive = media.sourceKey == "archive"
         if !force && didAttemptDetail { return }
-
-        // Free catalog: fetch the Internet Archive metadata + playable files once.
-        if usesArchive {
-            if !force && !media.needsArchiveDetail {
-                didAttemptDetail = true
-                isLoadingDetail = false
-                return
-            }
-            let identifier = media.archiveIdentifier ?? ""
-            guard !identifier.isEmpty else { return }
-            didAttemptDetail = true
-            isLoadingDetail = true
-            detailError = nil
-            do {
-                let full = try await ArchiveService.shared.fetchDetail(identifier: identifier)
-                media = full
-                isLoadingDetail = false
-            } catch {
-                if Task.isCancelled {
-                    didAttemptDetail = false
-                    isLoadingDetail = false
-                    return
-                }
-                detailError = error.localizedDescription
-                isLoadingDetail = false
-            }
-            return
-        }
-
-        if usesTMDB {
-            if tmdbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                detailError = TMDBError.missingKey.errorDescription
-                isLoadingDetail = false
-                return
-            }
-            // Already have full TMDB detail (e.g. came back to this screen): nothing to fetch.
-            if !force && !media.needsTMDBDetail {
-                didAttemptDetail = true
-                isLoadingDetail = false
-                return
-            }
-        }
-
         didAttemptDetail = true
         isLoadingDetail = true
         detailError = nil
 
         do {
-            let full: Media
-            if usesTMDB {
-                full = try await TMDBService.shared.fetchDetail(id: media.id, kind: media.kindValue, apiKey: tmdbAPIKey)
-            } else {
-                full = try await AniListService.shared.fetchDetail(id: media.id)
-            }
+            let full = try await AniListService.shared.fetchDetail(id: media.id)
             media = full
             isLoadingDetail = false
         } catch {
