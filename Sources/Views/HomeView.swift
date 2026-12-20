@@ -167,22 +167,13 @@ struct HomeView: View {
                     Image(systemName: "link")
                         .font(.system(size: 11, weight: .bold))
                     Text("Open Link")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold))
                 }
                 .foregroundStyle(Color.vLavender)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(
-                    Capsule().strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.48), Color.white.opacity(0.08), Color.vPurple.opacity(0.35)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-                )
+                .background(Color.white.opacity(0.07), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
@@ -304,13 +295,13 @@ struct HomeView: View {
                         Circle()
                             .fill(VGradient.accent)
                             .frame(width: 34, height: 34)
-                            .violetGlow(radius: 10, opacity: 0.5)
+                            
                         Image(systemName: "film.fill")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(.white)
                     }
                     Text("Movies & series, too")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
 
@@ -342,7 +333,7 @@ struct HomeView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Color.vGold)
                     Text("Movies & series couldn't load")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
                 Text(message)
@@ -373,17 +364,17 @@ struct HomeView: View {
                     Image(systemName: "person.fill")
                         .font(.system(size: 9, weight: .bold))
                     Text("Created by @JohnThe3rd-naaep")
-                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                        .font(.system(size: 11.5, weight: .bold))
                 }
                 .foregroundStyle(Color.vLilac)
                 .padding(.horizontal, 13)
                 .padding(.vertical, 8)
-                .background(Color.vPurple.opacity(0.16), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.vPurple.opacity(0.3), lineWidth: 1))
+                .background(Color.white.opacity(0.06), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
             }
 
             Text("Metadata & artwork by AniList & TMDB")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vTextTertiary)
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
@@ -412,9 +403,9 @@ struct HeroBanner: View {
 
                 LinearGradient(
                     stops: [
-                        .init(color: Color.vBackground.opacity(0.10), location: 0.0),
-                        .init(color: Color.vBackground.opacity(0.35), location: 0.40),
-                        .init(color: Color.vBackground.opacity(0.88), location: 0.78),
+                        .init(color: Color.black.opacity(0.05), location: 0.0),
+                        .init(color: Color.black.opacity(0.25), location: 0.38),
+                        .init(color: Color.vBackground.opacity(0.88), location: 0.74),
                         .init(color: Color.vBackground, location: 1.0)
                     ],
                     startPoint: .top,
@@ -422,33 +413,24 @@ struct HeroBanner: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                VStack(alignment: .leading, spacing: 11) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "flame.fill")
-                            .font(.system(size: 10, weight: .bold))
-                        Text("#1 TRENDING")
-                            .font(.system(size: 10, weight: .heavy, design: .rounded))
-                            .kerning(1.4)
-                    }
-                    .foregroundStyle(Color.vLilac)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.vPurple.opacity(0.22), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.vPurple.opacity(0.5), lineWidth: 1))
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("TRENDING NOW")
+                        .font(.system(size: 10, weight: .semibold))
+                        .kerning(1.6)
+                        .foregroundStyle(Color.vLilac)
 
                     Text(media.displayTitle)
-                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .font(.system(size: 30, weight: .bold))
                         .foregroundStyle(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.65)
-                        .shadow(color: Color.vPurple.opacity(0.55), radius: 18, x: 0, y: 6)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
 
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         if let score = media.scoreText {
-                            pill(icon: "star.fill", text: score, tint: Color.vGold)
+                            metaItem(icon: "star.fill", text: score, tint: Color.vGold)
                         }
-                        pill(icon: "rectangle.stack.fill", text: media.episodesText, tint: Color.vLilac)
-                        pill(
+                        metaItem(icon: "rectangle.stack.fill", text: media.episodesText, tint: Color.vLilac)
+                        metaItem(
                             icon: "calendar",
                             text: media.year.map(String.init) ?? media.formatText,
                             tint: Color.vLilac
@@ -456,55 +438,49 @@ struct HeroBanner: View {
                     }
 
                     Text(media.cleanDescription)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .regular))
                         .foregroundStyle(Color.vTextSecondary)
-                        .lineLimit(3)
+                        .lineLimit(2)
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: 7) {
                         Image(systemName: "play.fill")
-                            .font(.system(size: 11, weight: .black))
+                            .font(.system(size: 11, weight: .bold))
                         Text("View Details")
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .font(.system(size: 14, weight: .semibold))
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.black)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 11)
-                    .background(VGradient.accentHorizontal, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
-                    .violetGlow(radius: 14, opacity: 0.55)
-                    .padding(.top, 2)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .padding(.top, 4)
                 }
-                .padding(20)
+                .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 430)
+            .frame(height: 400)
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .strokeBorder(Color.vPurple.opacity(0.28), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
             )
-            .shadow(color: Color.vPurple.opacity(0.28), radius: 26, x: 0, y: 14)
+            .shadow(color: Color.black.opacity(0.35), radius: 20, x: 0, y: 10)
         }
         .buttonStyle(.plain)
     }
 
-    private func pill(icon: String, text: String, tint: Color) -> some View {
-        HStack(spacing: 5) {
+    private func metaItem(icon: String, text: String, tint: Color) -> some View {
+        HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(tint)
             Text(text)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.vText)
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .background(Color.black.opacity(0.45), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
     }
 }
 
@@ -530,13 +506,13 @@ struct ContinueWatchingCard: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.progress.badgeText(for: item.entry.media))
-                    .font(.system(size: 9, weight: .heavy, design: .rounded))
+                    .font(.system(size: 9, weight: .semibold))
                     .kerning(1.2)
                     .foregroundStyle(Color.vLilac)
                     .lineLimit(1)
 
                 Text(item.entry.media.displayTitle)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
 
@@ -545,29 +521,29 @@ struct ContinueWatchingCard: View {
                         Capsule()
                             .fill(Color.white.opacity(0.18))
                         Capsule()
-                            .fill(VGradient.accentHorizontal)
+                            .fill(Color.vPurple)
                             .frame(width: max(geo.size.width * CGFloat(item.progress.fraction), 4))
                     }
                 }
-                .frame(height: 4)
+                .frame(height: 3.5)
             }
             .padding(12)
             .frame(width: cardWidth, alignment: .leading)
 
             Image(systemName: "play.fill")
-                .font(.system(size: 15, weight: .black))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Color.black.opacity(0.45), in: Circle())
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                .frame(width: 36, height: 36)
+                .background(Color.black.opacity(0.55), in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.20), lineWidth: 1))
                 .frame(width: cardWidth, height: cardHeight)
         }
         .frame(width: cardWidth, height: cardHeight)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.vStroke, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

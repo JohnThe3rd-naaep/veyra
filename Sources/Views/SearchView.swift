@@ -295,7 +295,7 @@ struct SearchView: View {
                 Image(systemName: icon)
                     .font(.system(size: 11, weight: .bold))
                 Text(title)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
             }
             .foregroundStyle(isSelected ? Color.white : Color.vTextSecondary)
             .frame(maxWidth: .infinity)
@@ -358,7 +358,7 @@ struct SearchView: View {
                 text: $query,
                 prompt: Text(searchPrompt).foregroundColor(Color.vTextTertiary)
             )
-            .font(.system(size: 15, weight: .medium, design: .rounded))
+            .font(.system(size: 15, weight: .medium))
             .foregroundStyle(Color.vText)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled(true)
@@ -469,7 +469,7 @@ struct SearchView: View {
                     )
                 } else if !viewModel.results.isEmpty {
                     Text(resultTitle)
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 11, weight: .heavy))
                         .kerning(1.2)
                         .foregroundStyle(Color.vTextTertiary)
                         .padding(.horizontal, 18)

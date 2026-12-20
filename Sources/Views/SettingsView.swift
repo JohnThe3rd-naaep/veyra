@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
     @EnvironmentObject private var library: LibraryStore
@@ -7,7 +8,8 @@ struct SettingsView: View {
     @EnvironmentObject private var extensionRepositories: ExtensionRepositoryManager
     @EnvironmentObject private var extensionManager: ExtensionManager
     @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
-    @AppStorage("auroraEnabled") private var auroraEnabled = true
+    @AppStorage("videoShaderID") private var videoShaderID = VideoColorShader.defaultID
+    @AppStorage("videoShaderStrength") private var videoShaderStrength = 0.7
     @AppStorage("discordInviteURL") private var discordInviteURL = ""
     @AppStorage("showLaunchScreen") private var showLaunchScreen = true
 
@@ -25,9 +27,14 @@ struct SettingsView: View {
     @State private var discordMessage: String?
     @State private var discordMessageIsError = false
     @State private var showLaunchPreview = false
+    @State private var shaderPreview: UIImage?
+
+    private var selectedShader: VideoColorShader {
+        VideoColorShader.shader(withID: videoShaderID)
+    }
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.9"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.10"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -41,7 +48,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         topHeader
                         heroCard
-                        appearanceCard
+                        videoShaderCard
                         tmdbCard
                         providersCard
                         extensionsCard
@@ -118,32 +125,23 @@ struct SettingsView: View {
     // MARK: - Header
 
     private var topHeader: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Settings")
-                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text("Tune Veyra to your liking")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color.vTextTertiary)
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundStyle(Color.vTextSecondary)
             }
             Spacer(minLength: 0)
             Text("v\(appVersion)")
-                .font(.system(size: 11, weight: .heavy, design: .monospaced))
-                .foregroundStyle(Color.vLavender)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 7)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(
-                    Capsule().strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.45), Color.white.opacity(0.08)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-                )
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundStyle(Color.vTextSecondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.06), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
         }
     }
 
@@ -153,20 +151,14 @@ struct SettingsView: View {
         GlowCard(padding: 18) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 14) {
-                    VeyraGlyph(size: 60)
+                    VeyraGlyph(size: 56)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Veyra")
-                            .font(.system(size: 24, weight: .black, design: .rounded))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [Color.white, Color.vLilac],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                        Text("Anime, movies & series in one deep-purple library.")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(Color.vText)
+                        Text("Anime, movies & series in one library.")
+                            .font(.system(size: 12, weight: .regular))
                             .foregroundStyle(Color.vTextSecondary)
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -174,58 +166,145 @@ struct SettingsView: View {
                     Spacer(minLength: 0)
                 }
 
-                HStack(spacing: 8) {
-                    statTile(icon: "rectangle.stack.fill", value: "\(library.entries.count)", label: "Titles")
-                    statTile(icon: "arrow.down.circle.fill", value: "\(downloads.items.count)", label: "Downloads")
-                    statTile(icon: "square.stack.3d.up.fill", value: "\(providers.providers.count)", label: "Providers")
-                    statTile(icon: "film.fill", value: tmdbAPIKey.isEmpty ? "Off" : "On", label: "TMDB")
+                Divider().overlay(Color.white.opacity(0.06))
+
+                HStack(spacing: 0) {
+                    statTile(value: "\(library.entries.count)", label: "Titles")
+                    statDivider
+                    statTile(value: "\(downloads.items.count)", label: "Downloads")
+                    statDivider
+                    statTile(value: "\(providers.providers.count)", label: "Providers")
+                    statDivider
+                    statTile(value: tmdbAPIKey.isEmpty ? "Off" : "On", label: "TMDB")
                 }
             }
         }
     }
 
-    private func statTile(icon: String, value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(Color.vLilac)
+    private func statTile(value: String, label: String) -> some View {
+        VStack(spacing: 3) {
             Text(value)
-                .font(.system(size: 16, weight: .black, design: .rounded))
+                .font(.system(size: 19, weight: .bold))
                 .foregroundStyle(Color.vText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.vTextTertiary)
+                .font(.system(size: 11, weight: .regular))
+                .foregroundStyle(Color.vTextSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-        )
     }
 
-    // MARK: - Appearance
+    private var statDivider: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.08))
+            .frame(width: 1, height: 28)
+    }
 
-    private var appearanceCard: some View {
-        settingsCard(title: "Appearance", icon: "sparkles") {
-            Toggle(isOn: $auroraEnabled) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Animated aurora shader")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.vText)
-                    Text("A slow, flowing violet glow rendered with a Metal shader behind the glass cards. Turn off for a static background.")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.vTextSecondary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+    // MARK: - Video colour shaders
+
+    private var videoShaderCard: some View {
+        settingsCard(title: "Video Colour Shader", icon: "camera.filters") {
+            Text("A colour shader applied on top of playback to make anime and movies look more vibrant. Pick a look and set its strength — colour grading runs on the GPU for every video you watch in Veyra.")
+                .font(.system(size: 12.5, weight: .regular))
+                .foregroundStyle(Color.vTextSecondary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            shaderPreviewView
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(VideoColorShader.presets) { preset in
+                        Button {
+                            videoShaderID = preset.id
+                        } label: {
+                            Chip(title: preset.name, isSelected: videoShaderID == preset.id)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            Text(selectedShader.subtitle)
+                .font(.system(size: 11.5, weight: .regular))
+                .foregroundStyle(Color.vTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack {
+                Text("Strength")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.vTextSecondary)
+                Spacer(minLength: 0)
+                Text("\(Int((videoShaderStrength * 100).rounded()))%")
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Color.vLilac)
+            }
+
+            Slider(value: $videoShaderStrength, in: 0...1)
+                .tint(Color.vPurple)
+                .disabled(selectedShader.isOriginal)
+                .opacity(selectedShader.isOriginal ? 0.4 : 1)
+
+            Text("The same presets are available while watching — tap the colour button in the player to switch looks or adjust the strength on the fly.")
+                .font(.system(size: 11, weight: .regular))
+                .foregroundStyle(Color.vTextTertiary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var shaderPreviewView: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let shaderPreview = shaderPreview {
+                Image(uiImage: shaderPreview)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 150)
+                    .clipped()
+            } else {
+                Color.white.opacity(0.05)
+                    .frame(height: 150)
+            }
+
+            LinearGradient(
+                colors: [Color.clear, Color.black.opacity(0.65)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+
+            HStack(spacing: 6) {
+                Text(selectedShader.name)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                if !selectedShader.isOriginal {
+                    Text("• \(Int((videoShaderStrength * 100).rounded()))%")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.vLavender)
                 }
             }
-            .tint(Color.vVeyra)
+            .padding(10)
+        }
+        .frame(height: 150)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+        )
+        .task(id: "\(videoShaderID)|\(videoShaderStrength)") {
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            if Task.isCancelled { return }
+            let shader = VideoColorShader.shader(withID: videoShaderID)
+            let strength = videoShaderStrength
+            shaderPreview = VideoShaderProcessor.previewImage(
+                shader: shader,
+                strength: strength,
+                size: CGSize(width: 640, height: 300)
+            )
         }
     }
 
@@ -244,7 +323,7 @@ struct SettingsView: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vSuccess)
                 Text(tmdbAPIKey.isEmpty ? "Not connected — anime works without a key" : "Key saved on this device — movies & series enabled")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(tmdbAPIKey.isEmpty ? Color.vTextTertiary : Color.vTextSecondary)
             }
 
@@ -280,7 +359,7 @@ struct SettingsView: View {
                         .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vSuccess)
                         .padding(.top, 1)
                     Text(tmdbMessage)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(tmdbMessageIsError ? Color.vDanger : Color.vText)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -359,7 +438,7 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("\(providers.providers.count) provider\(providers.providers.count == 1 ? "" : "s")  •  JSON import / export  •  no code")
-                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
 
             Button {
@@ -385,7 +464,7 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("\(extensionRepositories.repositories.count) repositor\(extensionRepositories.repositories.count == 1 ? "y" : "ies")  •  \(extensionManager.installed.count) installed  •  no downloaded code")
-                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
 
             Button {
@@ -423,7 +502,7 @@ struct SettingsView: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(validDiscordInvite == nil ? Color.vTextTertiary : Color.vSuccess)
                 Text(validDiscordInvite == nil ? "No invite saved — the Join button shows a hint until you add one" : "Invite saved — the Join button opens it in Veyra's browser")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(validDiscordInvite == nil ? Color.vTextTertiary : Color.vTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -460,7 +539,7 @@ struct SettingsView: View {
                         .foregroundStyle(discordMessageIsError ? Color.vDanger : Color.vSuccess)
                         .padding(.top, 1)
                     Text(discordMessage)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(discordMessageIsError ? Color.vDanger : Color.vText)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -494,7 +573,7 @@ struct SettingsView: View {
             Toggle(isOn: $showLaunchScreen) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Show launch screen")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("Shows the Veyra loading screen with the Discord button and credits when the app opens.")
                         .font(.system(size: 11, weight: .medium))
@@ -556,7 +635,7 @@ struct SettingsView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ByteCountFormatter.string(fromByteCount: downloads.totalBytesOnDisk, countStyle: .file))
-                        .font(.system(size: 19, weight: .black, design: .rounded))
+                        .font(.system(size: 19, weight: .black))
                         .foregroundStyle(Color.vText)
                     Text("\(downloads.items.count) item\(downloads.items.count == 1 ? "" : "s")  •  \(downloads.activeCount) active")
                         .font(.system(size: 11, weight: .medium))
@@ -685,7 +764,7 @@ struct SettingsView: View {
                 VeyraGlyph(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Created by @JohnThe3rd-naaep")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("Design by Kyuuuz 💗  •  Thank you to JohnThe3rd 💗")
                         .font(.system(size: 11, weight: .medium))
@@ -705,7 +784,7 @@ struct SettingsView: View {
             creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
             creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
             creditRow(icon: "archivebox.fill", title: "Free public-domain & CC films", value: "Internet Archive")
-            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · Metal · AVKit · SafariServices")
+            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · Core Image · AVKit · SafariServices")
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
                 .font(.system(size: 10.5, weight: .medium))
@@ -757,13 +836,13 @@ struct SettingsView: View {
         VStack(spacing: 6) {
             VeyraGlyph(size: 28)
             Text("Veyra \(appVersion)")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.vTextSecondary)
             Text("Created by @JohnThe3rd-naaep")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vLilac)
             Text("Thank you to Kyuuuz for the design 💗")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.vTextSecondary)
         }
         .frame(maxWidth: .infinity)
@@ -776,31 +855,15 @@ struct SettingsView: View {
     private func settingsCard<Content: View>(title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
         GlowCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 9) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(hex: 0x8B5CF6).opacity(0.65), Color(hex: 0x4C1D95).opacity(0.65)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 26, height: 26)
-                        Image(systemName: icon)
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
-                    )
-
+                HStack(spacing: 8) {
+                    Image(systemName: icon)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.vLilac)
+                        .frame(width: 16)
                     Text(title.uppercased())
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .kerning(1.4)
-                        .foregroundStyle(Color.vLavender.opacity(0.9))
-
+                        .font(.system(size: 11, weight: .semibold))
+                        .kerning(1.3)
+                        .foregroundStyle(Color.vTextSecondary)
                     Spacer(minLength: 0)
                 }
                 content()
@@ -818,7 +881,7 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text(text)
                     .font(.system(size: 11.5, weight: .medium))
@@ -839,10 +902,10 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                 Text(value)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -853,7 +916,7 @@ struct SettingsView: View {
     private func infoRow(_ label: String, _ value: String) -> some View {
         HStack(spacing: 10) {
             Text(label)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vTextSecondary)
             Spacer(minLength: 0)
             Text(value)
@@ -879,7 +942,7 @@ struct SupportedSitesSheet: View {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Supported Sites")
-                                .font(.system(size: 22, weight: .black, design: .rounded))
+                                .font(.system(size: 22, weight: .black))
                                 .foregroundStyle(Color.vText)
                             Text("Pasted links are recognised and opened in Veyra's in-app browser.")
                                 .font(.system(size: 12, weight: .medium))
@@ -907,7 +970,7 @@ struct SupportedSitesSheet: View {
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(service.name)
-                                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                                        .font(.system(size: 14, weight: .bold))
                                         .foregroundStyle(Color.vText)
                                     Text(service.domains.joined(separator: ", "))
                                         .font(.system(size: 10.5, weight: .medium, design: .monospaced))
@@ -921,10 +984,10 @@ struct SupportedSitesSheet: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(12)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                                    .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
                             )
                         }
                     }

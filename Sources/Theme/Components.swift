@@ -1,59 +1,32 @@
 import SwiftUI
 
-// MARK: - Animated aurora background (Metal shader)
+// MARK: - Background
 
+/// Calm, static near-black canvas with two faint violet light leaks.
 struct VeyraBackground: View {
-    @AppStorage("auroraEnabled") private var auroraEnabled = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size
-            let width = Float(max(size.width, 1))
-            let height = Float(max(size.height, 1))
-
-            ZStack {
-                Color.vBackground
-                if auroraEnabled {
-                    TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduceMotion)) { timeline in
-                        let time: Float = reduceMotion
-                            ? 18.0
-                            : Float(timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600))
-                        Rectangle()
-                            .fill(Color.vBackground)
-                            .colorEffect(
-                                ShaderLibrary.veyraAurora(
-                                    .float2(width, height),
-                                    .float(time)
-                                )
-                            )
-                    }
-                } else {
-                    staticFallback
-                }
-            }
-            .frame(width: size.width, height: size.height)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-
-    private var staticFallback: some View {
         ZStack {
             Color.vBackground
             RadialGradient(
-                colors: [Color(hex: 0x7C3AED).opacity(0.34), Color.clear],
-                center: UnitPoint(x: 0.92, y: 0.02),
-                startRadius: 8,
-                endRadius: 360
+                colors: [Color(hex: 0x3B2A8C).opacity(0.30), Color.clear],
+                center: UnitPoint(x: 0.88, y: -0.04),
+                startRadius: 20,
+                endRadius: 430
             )
             RadialGradient(
-                colors: [Color(hex: 0x4C1D95).opacity(0.30), Color.clear],
-                center: UnitPoint(x: 0.05, y: 0.62),
-                startRadius: 8,
-                endRadius: 340
+                colors: [Color(hex: 0x231A4D).opacity(0.32), Color.clear],
+                center: UnitPoint(x: 0.02, y: 0.84),
+                startRadius: 20,
+                endRadius: 400
+            )
+            LinearGradient(
+                colors: [Color.clear, Color.black.opacity(0.20)],
+                startPoint: .center,
+                endPoint: .bottom
             )
         }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 
@@ -72,9 +45,9 @@ struct BackdropImage: View {
                 RemoteImage(url: fallbackURL)
                     .blur(radius: 28)
                     .scaleEffect(1.35)
-                    .opacity(0.72)
+                    .opacity(0.70)
                 LinearGradient(
-                    colors: [Color.vBackground.opacity(0.20), Color.vBackground.opacity(0.78)],
+                    colors: [Color.vBackground.opacity(0.20), Color.vBackground.opacity(0.80)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -112,13 +85,13 @@ struct RemoteImage: View {
     private var placeholder: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(hex: 0x1B1130), Color(hex: 0x0C0716)],
+                colors: [Color(hex: 0x181622), Color(hex: 0x0D0C12)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             Image(systemName: "sparkles.tv")
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(Color.vPurple.opacity(0.55))
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(Color.white.opacity(0.18))
         }
     }
 }
@@ -127,7 +100,7 @@ struct RemoteImage: View {
 
 struct PosterArt: View {
     let url: URL?
-    var cornerRadius: CGFloat = 14
+    var cornerRadius: CGFloat = 12
 
     var body: some View {
         Color.clear
@@ -138,14 +111,7 @@ struct PosterArt: View {
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.38), Color.white.opacity(0.05), Color.vPurple.opacity(0.32)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
+                    .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
             }
     }
 }
@@ -155,35 +121,35 @@ struct PosterCard: View {
     var width: CGFloat = 128
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
             PosterArt(url: media.coverURL)
                 .frame(width: width, height: width * 1.5)
                 .overlay(alignment: .bottomLeading) {
                     if let score = media.scoreText {
                         HStack(spacing: 3) {
                             Image(systemName: "star.fill")
+                                .font(.system(size: 8, weight: .bold))
                             Text(score)
+                                .font(.system(size: 10, weight: .semibold))
                         }
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Color.vGold)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 4)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-                        .padding(8)
+                        .background(Color.black.opacity(0.72), in: Capsule())
+                        .padding(7)
                     }
                 }
 
             Text(media.displayTitle)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.vText)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: width, alignment: .leading)
 
             Text(media.metaLine)
-                .font(.system(size: 10.5, weight: .medium))
-                .foregroundStyle(Color.vTextTertiary)
+                .font(.system(size: 11, weight: .regular))
+                .foregroundStyle(Color.vTextSecondary)
                 .lineLimit(1)
                 .frame(width: width, alignment: .leading)
         }
@@ -202,28 +168,28 @@ struct PosterTile: View {
                     if let score = media.scoreText {
                         HStack(spacing: 3) {
                             Image(systemName: "star.fill")
+                                .font(.system(size: 8, weight: .bold))
                             Text(score)
+                                .font(.system(size: 9, weight: .semibold))
                         }
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(Color.vGold)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                        .background(Color.black.opacity(0.72), in: Capsule())
                         .padding(6)
                     }
                 }
 
             Text(media.displayTitle)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vText)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(media.formatText)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(Color.vTextTertiary)
+                .font(.system(size: 11, weight: .regular))
+                .foregroundStyle(Color.vTextSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -248,12 +214,12 @@ struct ScreenHeader<Trailing: View>: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(Color.vText)
                 if let subtitle = subtitle {
                     Text(subtitle)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.vTextTertiary)
+                        .font(.system(size: 13, weight: .regular))
+                        .foregroundStyle(Color.vTextSecondary)
                         .lineLimit(2)
                 }
             }
@@ -278,79 +244,61 @@ struct SectionHeader: View {
     var subtitle: String? = nil
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(VGradient.accentHorizontal)
-                .frame(width: 4, height: 20)
-                .violetGlow(radius: 8, opacity: 0.55)
-                .padding(.top, 1)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
-                    .foregroundStyle(Color.vText)
-                if let subtitle = subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Color.vTextTertiary)
-                }
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Color.vText)
+            if let subtitle = subtitle {
+                Text(subtitle)
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(Color.vTextSecondary)
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 18)
     }
 }
 
 // MARK: - Brand
 
-/// The Veyra "V" mark: a glowing gradient V on a glassy violet tile.
+/// The Veyra "V" mark: a violet gradient V on a dark tile.
 struct VeyraGlyph: View {
     var size: CGFloat = 36
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [Color(hex: 0x7C3AED).opacity(0.88), Color(hex: 0x2E1065).opacity(0.92), Color(hex: 0x0B0518)],
+                        colors: [Color(hex: 0x2B1F5E), Color(hex: 0x0D0B18)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
-                    )
-                )
-
-            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.30), Color.clear],
-                        startPoint: .topLeading,
-                        endPoint: .center
                     )
                 )
 
             VMarkShape()
                 .stroke(
                     LinearGradient(
-                        colors: [Color.white, Color(hex: 0xE9D5FF), Color(hex: 0xA855F7)],
+                        colors: [Color(hex: 0xFFFFFF), Color(hex: 0xD9CCFF), Color(hex: 0x8B6DFF)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
-                    style: StrokeStyle(lineWidth: size * 0.135, lineCap: .round, lineJoin: .round)
+                    style: StrokeStyle(lineWidth: size * 0.13, lineCap: .round, lineJoin: .round)
                 )
-                .padding(size * 0.24)
-                .shadow(color: Color.vPurple.opacity(0.9), radius: size * 0.16, x: 0, y: 0)
+                .padding(size * 0.25)
+                .shadow(color: Color.vPurple.opacity(0.5), radius: size * 0.12, x: 0, y: 0)
 
-            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color.white.opacity(0.78), Color.white.opacity(0.08), Color.vLilac.opacity(0.55)],
+                        colors: [Color.white.opacity(0.42), Color.white.opacity(0.06)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ),
-                    lineWidth: max(1, size * 0.03)
+                    lineWidth: max(1, size * 0.025)
                 )
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.vPurple.opacity(0.55), radius: size * 0.28, x: 0, y: size * 0.14)
     }
 }
 
@@ -366,29 +314,23 @@ struct VMarkShape: Shape {
 
 struct BrandMark: View {
     var body: some View {
-        HStack(spacing: 10) {
-            VeyraGlyph(size: 36)
+        HStack(spacing: 9) {
+            VeyraGlyph(size: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text("VEYRA")
-                    .font(.system(size: 21, weight: .black, design: .rounded))
-                    .kerning(3.5)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [Color.white, Color.vLilac],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                    .font(.system(size: 19, weight: .heavy))
+                    .kerning(4)
+                    .foregroundStyle(Color.vText)
                 Text("STREAM LIBRARY")
-                    .font(.system(size: 7.5, weight: .heavy, design: .rounded))
-                    .kerning(2.2)
+                    .font(.system(size: 7, weight: .bold))
+                    .kerning(2.4)
                     .foregroundStyle(Color.vTextTertiary)
             }
         }
     }
 }
 
-// MARK: - Glass controls
+// MARK: - Controls
 
 struct CircleIconButton: View {
     let systemName: String
@@ -398,32 +340,11 @@ struct CircleIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: size * 0.4, weight: .bold))
+                .font(.system(size: size * 0.38, weight: .semibold))
                 .foregroundStyle(Color.vText)
                 .frame(width: size, height: size)
-                .background {
-                    Circle().fill(.ultraThinMaterial)
-                }
-                .background {
-                    Circle().fill(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.16), Color.white.opacity(0.02)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                }
-                .overlay {
-                    Circle().strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.48), Color.white.opacity(0.08), Color.vPurple.opacity(0.30)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-                }
-                .shadow(color: Color.black.opacity(0.28), radius: 8, x: 0, y: 4)
+                .background(Color.black.opacity(0.45), in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -438,38 +359,31 @@ struct Chip: View {
         HStack(spacing: 6) {
             if let icon = icon {
                 Image(systemName: icon)
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.system(size: 10, weight: .semibold))
             }
             Text(title)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold))
         }
         .foregroundStyle(isSelected ? Color.white : Color.vTextSecondary)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background {
             if isSelected {
-                Capsule().fill(VGradient.accentHorizontal)
+                Capsule().fill(Color.vPurple)
             } else {
-                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(Color.white.opacity(0.06))
             }
         }
         .overlay(
             Capsule().strokeBorder(
-                LinearGradient(
-                    colors: isSelected
-                        ? [Color.white.opacity(0.55), Color.white.opacity(0.10)]
-                        : [Color.white.opacity(0.30), Color.white.opacity(0.04)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
+                isSelected ? Color.white.opacity(0.14) : Color.white.opacity(0.08),
                 lineWidth: 1
             )
         )
-        .shadow(color: isSelected ? Color.vPurple.opacity(0.45) : Color.black.opacity(0.16), radius: isSelected ? 10 : 5, x: 0, y: 4)
     }
 }
 
-// MARK: - Glass card
+// MARK: - Card surface
 
 struct GlowCard<Content: View>: View {
     var padding: CGFloat = 16
@@ -484,33 +398,12 @@ struct GlowCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.11), Color.white.opacity(0.02), Color(hex: 0x8B5CF6).opacity(0.09)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.42), Color.white.opacity(0.06), Color.vPurple.opacity(0.38)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            }
-            .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
-            .shadow(color: Color.vPurple.opacity(0.10), radius: 22, x: 0, y: 8)
+            .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Color.vStroke, lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.32), radius: 16, x: 0, y: 8)
     }
 }
 
@@ -519,38 +412,22 @@ struct GlowCard<Content: View>: View {
 struct PrimaryGlowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .bold, design: .rounded))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 18)
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .fill(VGradient.accentHorizontal)
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.32), Color.white.opacity(0.04), Color.clear],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.65), Color.white.opacity(0.12), Color.white.opacity(0.25)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            }
-            .violetGlow(radius: configuration.isPressed ? 8 : 18, opacity: configuration.isPressed ? 0.3 : 0.5)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .background(
+                VGradient.accentHorizontal,
+                in: RoundedRectangle(cornerRadius: 13, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+            )
+            .violetGlow(radius: configuration.isPressed ? 6 : 14, opacity: configuration.isPressed ? 0.2 : 0.30)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -558,38 +435,18 @@ struct PrimaryGlowButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Color.vLavender)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.14), Color.white.opacity(0.02), Color.vPurple.opacity(0.10)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.50), Color.white.opacity(0.08), Color.vPurple.opacity(0.40)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            }
-            .shadow(color: Color.black.opacity(0.25), radius: 10, x: 0, y: 5)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+            )
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -597,31 +454,18 @@ struct SecondaryButtonStyle: ButtonStyle {
 struct DangerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .bold, design: .rounded))
+            .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(Color.vDanger)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.vDanger.opacity(0.13))
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.vDanger.opacity(0.65), Color.vDanger.opacity(0.20)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            }
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .background(Color.vDanger.opacity(0.10), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(Color.vDanger.opacity(0.26), lineWidth: 1)
+            )
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -636,11 +480,10 @@ struct LoadingIndicator: View {
             ProgressView()
                 .progressViewStyle(.circular)
                 .tint(Color.vLilac)
-                .scaleEffect(1.2)
             if let label = label {
                 Text(label)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.vTextTertiary)
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(Color.vTextSecondary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -657,29 +500,19 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color.vPurple.opacity(0.35), Color.clear],
-                            center: .center,
-                            startRadius: 4,
-                            endRadius: 52
-                        )
-                    )
-                    .frame(width: 110, height: 110)
-                Image(systemName: icon)
-                    .font(.system(size: 36, weight: .semibold))
-                    .foregroundStyle(Color.vLilac)
-            }
+            Image(systemName: icon)
+                .font(.system(size: 30, weight: .medium))
+                .foregroundStyle(Color.vLilac)
+                .frame(width: 84, height: 84)
+                .background(Color.white.opacity(0.05), in: Circle())
 
             Text(title)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(Color.vText)
                 .multilineTextAlignment(.center)
 
             Text(message)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
@@ -690,7 +523,7 @@ struct EmptyStateView: View {
                     Text(actionTitle)
                 }
                 .buttonStyle(PrimaryGlowButtonStyle())
-                .frame(maxWidth: 220)
+                .frame(maxWidth: 230)
                 .padding(.top, 6)
             }
         }
@@ -708,13 +541,13 @@ struct ErrorStateView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "wifi.exclamationmark")
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 28, weight: .medium))
                 .foregroundStyle(Color.vLilac)
             Text("Something went wrong")
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(Color.vText)
             Text(message)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(Color.vTextSecondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
@@ -736,7 +569,7 @@ struct SkeletonRail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.white.opacity(0.05))
                 .frame(width: 150, height: 20)
                 .padding(.horizontal, 18)
 
@@ -744,14 +577,14 @@ struct SkeletonRail: View {
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(0..<5, id: \.self) { _ in
                         VStack(alignment: .leading, spacing: 8) {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.white.opacity(0.06))
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.white.opacity(0.05))
                                 .frame(width: 128, height: 192)
                             RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .fill(Color.white.opacity(0.06))
+                                .fill(Color.white.opacity(0.05))
                                 .frame(width: 100, height: 11)
                             RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .fill(Color.white.opacity(0.04))
+                                .fill(Color.white.opacity(0.035))
                                 .frame(width: 64, height: 9)
                         }
                     }
@@ -784,13 +617,12 @@ struct StatusBadge: View {
             Image(systemName: status.systemImage)
                 .font(.system(size: 9, weight: .bold))
             Text(status.title)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold))
         }
         .foregroundStyle(status.tint)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(status.tint.opacity(0.14), in: Capsule())
-        .overlay(Capsule().strokeBorder(status.tint.opacity(0.4), lineWidth: 1))
+        .background(status.tint.opacity(0.12), in: Capsule())
     }
 }
 

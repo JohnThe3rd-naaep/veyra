@@ -4,7 +4,20 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.9.ipa`).
+> **Releases:** [v0.10](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10) (latest — video colour shaders + design refresh) · [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (extension repository manager) · [v0.8](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8) (copy & docs cleanup) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.10.ipa`).
+
+### What's new in 0.10
+
+- **Video colour shaders** — shaders now grade the video itself, applied on top of playback to make anime and movies look more vibrant (`Sources/Services/VideoColorShader.swift`):
+  - Seven presets: **Original**, **Vibrant** (default at 70%), **Anime Pop**, **Cinema**, **Warm Glow**, **Cool Night**, **Soft HDR**.
+  - GPU colour pipeline: `CIVibrance`, `CIColorControls`, `CITemperatureAndTint`, `CIExposureAdjust`, `CISharpenLuminance`, applied per frame through `AVVideoComposition(asset:applyingCIFiltersWithHandler:)`.
+  - **In-player panel**: new colour button in the player opens a panel to switch presets and drag a strength slider (0–100%) live, keeping the playback position. If a stream rejects custom compositions (some HLS playlists), the player retries unfiltered and says so.
+  - **Settings → Video Colour Shader**: preset chips, strength slider and a live sample-scene preview of the selected look. Choice persists (`videoShaderID`, `videoShaderStrength`) and applies to every stream, local download and Archive film.
+- **Design refresh** (less "generated", more designed):
+  - Calmer near-black `#07060B` canvas with two faint violet light leaks; the animated aurora background shader (`Aurora.metal`) and its toggle are gone.
+  - SF Pro typography everywhere (the rounded font is removed), restrained `#7C5CFF` violet accent, solid dark surfaces with hairline borders, glow limited to the primary action and brand mark.
+  - Cleaner Home hero (editorial meta row, white primary button), restyled poster cards, chips, buttons, tab bar, Settings (profile header with plain stat row, simpler section headers, new Video Colour Shader card), launch overlay and Extensions rows.
+- Version bumped to `0.10.0`.
 
 ### What's new in 0.9
 
@@ -76,12 +89,12 @@ How Veyra works:
   - Paste a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode (or next season) and finishing a series/movie marks it Completed.
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
 - **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
-- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), **Extensions manager** (repositories, available, installed), **Community** (Discord invite + launch screen), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
+- **Settings** — a profile header with plain stats (titles, downloads, providers, TMDB status), **Video Colour Shader** (presets, strength slider, live sample preview), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), **Extensions manager** (repositories, available, installed), **Community** (Discord invite + launch screen), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
 - **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used.
 
-**Design:** near-black `#05030A` base with an animated violet aurora shader, violet-to-lilac glow gradients (`#6D28D9 → #8B5CF6 → #C084FC`), frosted-glass cards and controls with specular gradient borders, glowy primary buttons, a translucent glass tab bar with lilac tint, and the new glass "V" logo / app icon.
+**Design:** near-black `#07060B` canvas with two faint violet light leaks, SF Pro typography, solid dark surfaces (`#121118`) with hairline borders, a restrained `#7C5CFF` violet accent, one soft glow on primary actions, a quiet solid tab bar, and the "V" tile logo / app icon.
 
-**Tech:** SwiftUI + Metal shaders (`.colorEffect` / `TimelineView`), iOS 17.0+, no third-party dependencies. Uses only AniList, TMDB, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
+**Tech:** SwiftUI + Core Image GPU colour shaders on video playback (`AVVideoComposition` with `CIVibrance`, `CIColorControls`, `CITemperatureAndTint`, `CIExposureAdjust`, `CISharpenLuminance`), iOS 17.0+, no third-party dependencies. Uses only AniList, TMDB, the Internet Archive, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
 
 ---
 
@@ -215,7 +228,7 @@ Only items carrying a public-domain or Creative Commons `licenseurl` are shown, 
 
 When Veyra opens, `LaunchOverlayView` covers the app with a splash/loading screen:
 
-- pulsing glass "V" logo, **VEYRA** wordmark and tagline, brief "Loading your library…" state;
+- Veyra "V" logo, **VEYRA** wordmark and tagline, brief "Loading your library…" state;
 - a **Join our Discord server** card with a **Join Discord Server** button;
 - a credits card: *"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*;
 - **Continue to Veyra** and a top-corner ✕ to dismiss.
@@ -289,6 +302,7 @@ veyra/
 │  │  ├─ ExtensionModels.swift     # ExtensionManifest, ExtensionEndpoint, ExtensionRepository, InstalledExtension, ExtensionCategory, ExtensionInstallationStatus, version comparison
 │  │  └─ DownloadItem.swift        # Codable download record (season + movie flags)
 │  ├─ Services/
+│  │  ├─ VideoColorShader.swift    # Colour-shader presets, Core Image pipeline, AVVideoComposition builder, sample preview
 │  │  ├─ AniListService.swift      # Anime GraphQL queries (trending, seasonal, popular, top rated, search, detail)
 │  │  ├─ TMDBService.swift         # Movies & series (v3 key or v4 token): trending, popular, top rated, search, detail
 │  │  ├─ ArchiveService.swift      # Free catalog: Internet Archive public-domain/CC search, metadata & playable files
@@ -299,16 +313,15 @@ veyra/
 │  │  ├─ LinkInspector.swift       # Streaming service registry + direct-media detection
 │  │  └─ ProviderStore.swift       # Providers: validation, URL building, JSON import/export, defaults
 │  ├─ Theme/
-│  │  ├─ Theme.swift               # Palette, gradients, glow modifier, glass UIKit appearance
-│  │  ├─ Aurora.metal              # Animated aurora shader ([[stitchable]] veyraAurora)
-│  │  └─ Components.swift          # Shader background, BackdropImage, VeyraGlyph, glass cards/chips/buttons, states, formatting
+│  │  ├─ Theme.swift               # Palette, gradients, glow modifier, quiet UIKit appearance
+│  │  └─ Components.swift          # Static background, BackdropImage, VeyraGlyph, cards/chips/buttons, states, formatting
 │  ├─ Views/
 │  │  ├─ HomeView.swift            # Home rails (anime + movies + series) + HeroBanner + ContinueWatchingCard
 │  │  ├─ SearchView.swift          # Catalog search (All/Anime/Movies/Series) + mode picker
 │  │  ├─ LinkCenterView.swift      # Open a Link feature
 │  │  ├─ AnimeDetailView.swift     # Detail page for anime, movies and series
 │  │  ├─ StreamSheet.swift         # Season/episode (or movie) + direct link sheet
-│  │  ├─ PlayerView.swift          # AVPlayerViewController wrapper + progress reporting
+│  │  ├─ PlayerView.swift          # AVPlayerViewController wrapper, colour-shader panel, fallback & progress reporting
 │  │  ├─ DownloadsView.swift       # Downloads tab + DownloadRow
 │  │  ├─ LibraryView.swift         # Library tab + LibraryRow
 │  │  ├─ SettingsView.swift        # Settings (appearance, TMDB key, providers, community, credits, …) + SupportedSitesSheet
@@ -334,9 +347,10 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number (`Veyra-0.9.ipa`, `Veyra-0.8.ipa`, `Veyra-0.7.ipa`, `Veyra-0.6.ipa`, `Veyra-0.5.ipa`, `Veyra-0.1.ipa`). Every IPA is unsigned and needs to be signed with your own Apple developer account:
+Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number (`Veyra-0.10.ipa`, `Veyra-0.9.ipa`, `Veyra-0.8.ipa`, `Veyra-0.7.ipa`, `Veyra-0.6.ipa`, `Veyra-0.5.ipa`, `Veyra-0.1.ipa`). Every IPA is unsigned and needs to be signed with your own Apple developer account:
 
-- **v0.9 (latest):** extension repository manager (declarative JSON manifests) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
+- **v0.10 (latest):** video colour shaders (in-player panel + Settings preview) and a calmer design refresh — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.10)
+- **v0.9:** extension repository manager (declarative JSON manifests) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
 - **v0.8:** copy & docs cleanup — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.8)
 - **v0.7:** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
 - **v0.6:** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
@@ -399,8 +413,8 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 ## Customising
 
 - **Colors / glow:** `Sources/Theme/Theme.swift` (`Color.v*` and `VGradient`).
-- **Aurora shader:** edit `Sources/Theme/Aurora.metal` (colours, blob sizes, speed); users can disable the animation in Settings → Appearance.
-- **Glass cards / logo:** `Sources/Theme/Components.swift` (`GlowCard`, `Chip`, `CircleIconButton`, button styles, `VeyraGlyph` / `VMarkShape`, `BackdropImage`).
+- **Video colour shaders:** edit or add presets in `Sources/Services/VideoColorShader.swift` (`VideoColorShader.presets`: saturation, vibrance, contrast, brightness, warmth, exposure, sharpness). The selected preset and strength are stored under `videoShaderID` / `videoShaderStrength`.
+- **Theme / components:** colours and gradients in `Sources/Theme/Theme.swift`; cards, chips, buttons, logo mark and `BackdropImage` in `Sources/Theme/Components.swift`.
 - **App name / bundle ID / version:** `project.yml` (`CFBundleDisplayName`, `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`), plus the name in `scripts/build-unsigned-ipa.sh` and `.github/workflows/build-ipa.yml` if you rename the target.
 - **App icon:** `powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1` (Windows), or replace `Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` with your own 1024×1024 PNG.
 - **Supported sites:** edit `LinkInspector.services` in `Sources/Services/LinkInspector.swift`.

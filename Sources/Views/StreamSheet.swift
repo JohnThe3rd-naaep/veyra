@@ -156,7 +156,7 @@ struct StreamSheet: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(VGradient.accent)
                     .frame(width: 44, height: 44)
-                    .violetGlow(radius: 12, opacity: 0.5)
+                    
                 Image(systemName: "play.fill")
                     .font(.system(size: 16, weight: .black))
                     .foregroundStyle(.white)
@@ -165,14 +165,14 @@ struct StreamSheet: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("Watch or Download")
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .font(.system(size: 20, weight: .black))
                     .foregroundStyle(Color.vText)
                 Text(media.displayTitle)
-                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineLimit(2)
                 Text(headerMeta)
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                     .lineLimit(1)
             }
@@ -211,11 +211,11 @@ struct StreamSheet: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text("MOVIE")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 11, weight: .heavy))
                         .kerning(1.1)
                         .foregroundStyle(Color.vTextTertiary)
                     Text(media.runtimeText.map { "Feature film  •  \($0)" } ?? "Feature film")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
                 Spacer(minLength: 0)
@@ -228,14 +228,14 @@ struct StreamSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 if !seasons.isEmpty {
                     Text("SEASON")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 11, weight: .heavy))
                         .kerning(1.1)
                         .foregroundStyle(Color.vTextTertiary)
                     seasonPicker
                 }
 
                 Text("EPISODE")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.system(size: 11, weight: .heavy))
                     .kerning(1.1)
                     .foregroundStyle(Color.vTextTertiary)
 
@@ -247,7 +247,7 @@ struct StreamSheet: View {
                     TextField("", value: $episode, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .font(.system(size: 26, weight: .black))
                         .foregroundStyle(Color.vText)
                         .frame(width: 68, height: 46)
                         .background(Color.vBackgroundLift.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -274,7 +274,7 @@ struct StreamSheet: View {
 
                     if let total = totalEpisodes {
                         Text("of \(total)")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color.vTextTertiary)
                     }
                 }
@@ -322,7 +322,7 @@ struct StreamSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("DIRECT VIDEO LINK")
-                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                        .font(.system(size: 11, weight: .heavy))
                         .kerning(1.1)
                         .foregroundStyle(Color.vTextTertiary)
 
@@ -335,7 +335,7 @@ struct StreamSheet: View {
                             Image(systemName: "doc.on.clipboard")
                             Text("Paste")
                         }
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Color.vLilac)
                     }
                     .buttonStyle(.plain)
@@ -390,7 +390,7 @@ struct StreamSheet: View {
                         .padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(kind.title)  •  .\(ext)")
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(Color.vText)
                         Text(
                             kind.canDownload
@@ -439,7 +439,7 @@ struct StreamSheet: View {
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text(message)
                     .font(.system(size: 10.5, weight: .medium))
@@ -458,7 +458,7 @@ struct StreamSheet: View {
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(isError ? Color.vDanger : Color.vSuccess)
             Text(text)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(isError ? Color.vDanger : Color.vText)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)

@@ -6,10 +6,8 @@ struct LaunchOverlayView: View {
     let onDismiss: () -> Void
 
     @AppStorage("discordInviteURL") private var discordInviteURL = ""
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var revealed = false
-    @State private var pulse = false
     @State private var webURL: WebURL?
     @State private var hint: String?
 
@@ -55,15 +53,9 @@ struct LaunchOverlayView: View {
         }
         .task {
             guard !revealed else { return }
-            try? await Task.sleep(nanoseconds: 550_000_000)
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.86)) {
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            withAnimation(.easeOut(duration: 0.35)) {
                 revealed = true
-            }
-        }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
-                pulse = true
             }
         }
         .sheet(item: $webURL) { item in
@@ -75,43 +67,20 @@ struct LaunchOverlayView: View {
     // MARK: - Logo
 
     private var logoBlock: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color.vPurple.opacity(0.58), Color.clear],
-                            center: .center,
-                            startRadius: 6,
-                            endRadius: 96
-                        )
-                    )
-                    .frame(width: 190, height: 190)
-                    .scaleEffect(reduceMotion ? 1.0 : (pulse ? 1.08 : 0.94))
-                    .opacity(reduceMotion ? 0.8 : (pulse ? 0.92 : 0.6))
-
-                VeyraGlyph(size: 98)
-                    .scaleEffect(reduceMotion ? 1.0 : (pulse ? 1.03 : 0.98))
-            }
-            .frame(height: 152)
+        VStack(spacing: 14) {
+            VeyraGlyph(size: 88)
 
             Text("VEYRA")
-                .font(.system(size: 36, weight: .black, design: .rounded))
-                .kerning(6)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Color.white, Color.vLilac],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .shadow(color: Color.vPurple.opacity(0.6), radius: 18, x: 0, y: 6)
+                .font(.system(size: 34, weight: .bold))
+                .kerning(7)
+                .foregroundStyle(Color.vText)
 
             Text("ANIME  ·  MOVIES  ·  SERIES")
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                .font(.system(size: 10, weight: .semibold))
                 .kerning(2.4)
-                .foregroundStyle(Color.vTextTertiary)
+                .foregroundStyle(Color.vTextSecondary)
         }
+        .padding(.top, 14)
     }
 
     private var loadingBlock: some View {
@@ -120,7 +89,7 @@ struct LaunchOverlayView: View {
                 .progressViewStyle(.circular)
                 .tint(Color.vLilac)
             Text("Loading your library…")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vTextTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -135,23 +104,16 @@ struct LaunchOverlayView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(hex: 0x5865F2), Color(hex: 0x8B5CF6)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 46, height: 46)
-                            .violetGlow(radius: 12, opacity: 0.55)
+                            .fill(Color(hex: 0x5865F2))
+                            .frame(width: 44, height: 44)
                         Image(systemName: "bubble.left.and.bubble.right.fill")
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Join our Discord server")
-                            .font(.system(size: 18, weight: .black, design: .rounded))
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(Color.vText)
                         Text("Updates, early builds, support and a place to chat with the community.")
                             .font(.system(size: 11.5, weight: .medium))
@@ -179,7 +141,7 @@ struct LaunchOverlayView: View {
                             .foregroundStyle(Color.vGold)
                             .padding(.top, 1)
                         Text(hint)
-                            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(Color.vTextSecondary)
                             .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -194,7 +156,7 @@ struct LaunchOverlayView: View {
     private var creditsBlock: some View {
         VStack(spacing: 10) {
             Text("CREDITS")
-                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                .font(.system(size: 10.5, weight: .heavy))
                 .kerning(2.0)
                 .foregroundStyle(Color.vTextTertiary)
 
@@ -204,24 +166,17 @@ struct LaunchOverlayView: View {
             }
 
             Text("For updates, join the Discord server.")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.34), Color.white.opacity(0.05), Color.vPurple.opacity(0.32)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
         )
     }
 
@@ -231,7 +186,7 @@ struct LaunchOverlayView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
             Text(text)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.vText)
                 .multilineTextAlignment(.leading)
         }

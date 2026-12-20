@@ -158,12 +158,12 @@ struct AnimeDetailView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(media.formatText.uppercased())
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .font(.system(size: 10, weight: .heavy))
                         .kerning(1.3)
                         .foregroundStyle(Color.vLilac)
 
                     Text(media.displayTitle)
-                        .font(.system(size: 24, weight: .black, design: .rounded))
+                        .font(.system(size: 24, weight: .black))
                         .foregroundStyle(.white)
                         .lineLimit(3)
                         .minimumScaleFactor(0.7)
@@ -171,7 +171,7 @@ struct AnimeDetailView: View {
 
                     if let secondary = media.secondaryTitle {
                         Text(secondary)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color.vTextSecondary)
                             .lineLimit(1)
                     }
@@ -211,7 +211,7 @@ struct AnimeDetailView: View {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Color.vLilac)
                     Text(airing)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Color.vLavender)
                 }
                 .padding(.horizontal, 12)
@@ -225,7 +225,7 @@ struct AnimeDetailView: View {
                     HStack(spacing: 8) {
                         ForEach(genres, id: \.self) { genre in
                             Text(genre)
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(Color.vLavender)
                                 .padding(.horizontal, 11)
                                 .padding(.vertical, 6)
@@ -245,7 +245,7 @@ struct AnimeDetailView: View {
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(tint)
             Text(text)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.vText)
         }
         .padding(.horizontal, 11)
@@ -297,7 +297,7 @@ struct AnimeDetailView: View {
                 .foregroundStyle(Color.vGold)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Couldn't load extra details.")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.vTextSecondary)
                 Text(message)
                     .font(.system(size: 11, weight: .medium))
@@ -310,7 +310,7 @@ struct AnimeDetailView: View {
                 Task { await loadDetailIfNeeded(force: true) }
             } label: {
                 Text("Retry")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(Color.vLilac)
             }
             .buttonStyle(.plain)
@@ -330,7 +330,7 @@ struct AnimeDetailView: View {
     private var descriptionSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("SYNOPSIS")
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.system(size: 11, weight: .heavy))
                 .kerning(1.2)
                 .foregroundStyle(Color.vTextTertiary)
 
@@ -348,7 +348,7 @@ struct AnimeDetailView: View {
                     }
                 } label: {
                     Text(expandedDescription ? "Show less" : "Read more")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Color.vLilac)
                 }
                 .buttonStyle(.plain)
@@ -356,14 +356,14 @@ struct AnimeDetailView: View {
 
             if let creator = media.archiveCreator, !creator.isEmpty {
                 Text("Creator  •  \(creator)")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                     .padding(.top, 2)
             }
 
             if !media.studioNames.isEmpty {
                 Text("Studio  •  \(media.studioNames.joined(separator: ", "))")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                     .padding(.top, 2)
             }
@@ -405,7 +405,7 @@ struct AnimeDetailView: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: 10, weight: .bold))
                         Text("\(licenseText)  •  Free to stream and download")
-                            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11.5, weight: .semibold))
                     }
                     .foregroundStyle(Color.vSuccess)
                     .padding(.horizontal, 12)
@@ -435,7 +435,7 @@ struct AnimeDetailView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file.qualityText)
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Color.vText)
                         .lineLimit(1)
                     Text(file.name)
@@ -454,7 +454,7 @@ struct AnimeDetailView: View {
                             Text(size)
                         }
                     }
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.vTextSecondary)
                 }
                 Spacer(minLength: 0)
@@ -495,7 +495,7 @@ struct AnimeDetailView: View {
             }
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -590,7 +590,7 @@ struct AnimeDetailView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(siteName)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(1)
                 Text(hostText(url))
@@ -666,7 +666,7 @@ struct AnimeDetailView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(provider.name)
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(1)
                 Text("Search on \(provider.displayHost)")
@@ -704,7 +704,7 @@ struct AnimeDetailView: View {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(VGradient.accent)
                                 .frame(width: 42, height: 42)
-                                .violetGlow(radius: 10, opacity: 0.5)
+                                
                             Image(systemName: "arrow.down.circle.fill")
                                 .font(.system(size: 17, weight: .bold))
                                 .foregroundStyle(.white)
@@ -712,7 +712,7 @@ struct AnimeDetailView: View {
 
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Add a direct video link")
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(Color.vText)
                             Text("MP4, MOV or M4V to download  •  HLS (.m3u8) to stream")
                                 .font(.system(size: 10.5, weight: .medium))
@@ -726,7 +726,7 @@ struct AnimeDetailView: View {
                             Image(systemName: "clock.fill")
                                 .font(.system(size: 10, weight: .bold))
                             Text(progressLine(progress))
-                                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                                .font(.system(size: 11.5, weight: .semibold))
                         }
                         .foregroundStyle(Color.vLavender)
                         .padding(.horizontal, 11)
@@ -765,7 +765,7 @@ struct AnimeDetailView: View {
     private func officialEpisodesSection(_ episodes: [StreamingEpisode]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Official episode links")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Color.vTextSecondary)
                 .padding(.horizontal, 18)
 
@@ -806,7 +806,7 @@ struct AnimeDetailView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(episode.title ?? "Episode \(index + 1)")
-                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)

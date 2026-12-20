@@ -107,7 +107,7 @@ struct ProvidersSheet: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Providers")
-                    .font(.system(size: 24, weight: .black, design: .rounded))
+                    .font(.system(size: 24, weight: .black))
                     .foregroundStyle(Color.vText)
                 Text("Search shortcuts for sites you already use")
                     .font(.system(size: 12.5, weight: .medium))
@@ -129,13 +129,13 @@ struct ProvidersSheet: View {
                         Circle()
                             .fill(VGradient.accent)
                             .frame(width: 34, height: 34)
-                            .violetGlow(radius: 10, opacity: 0.5)
+                            
                         Image(systemName: "square.stack.3d.up.fill")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(.white)
                     }
                     Text("What is a provider?")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
 
@@ -199,7 +199,7 @@ struct ProvidersSheet: View {
                 .foregroundStyle(error ? Color.vDanger : Color.vSuccess)
                 .padding(.top, 1)
             Text(text)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(error ? Color.vDanger : Color.vText)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -217,7 +217,7 @@ struct ProvidersSheet: View {
     private var providerList: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("\(providers.providers.count) PROVIDER\(providers.providers.count == 1 ? "" : "S")")
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.system(size: 11, weight: .heavy))
                 .kerning(1.2)
                 .foregroundStyle(Color.vTextTertiary)
                 .padding(.horizontal, 2)
@@ -243,7 +243,7 @@ struct ProvidersSheet: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(provider.name)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(1)
                 Text(provider.displayHost)
@@ -310,7 +310,7 @@ struct ProvidersSheet: View {
                 Image(systemName: "arrow.counterclockwise")
                 Text("Restore Default Providers")
             }
-            .font(.system(size: 12, weight: .bold, design: .rounded))
+            .font(.system(size: 12, weight: .bold))
             .foregroundStyle(Color.vLilac)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
@@ -461,7 +461,7 @@ struct ProviderEditorSheet: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(draft.isNew ? "Add Provider" : "Edit Provider")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .font(.system(size: 22, weight: .black))
                     .foregroundStyle(Color.vText)
                 Text("A name, a base URL, and a search URL template")
                     .font(.system(size: 12, weight: .medium))
@@ -482,7 +482,7 @@ struct ProviderEditorSheet: View {
                 TextField("", text: $name, prompt: Text("Crunchyroll").foregroundColor(Color.vTextTertiary))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled(true)
-                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                    .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Color.vText)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 11)
@@ -533,7 +533,7 @@ struct ProviderEditorSheet: View {
 
     private func fieldLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+            .font(.system(size: 10.5, weight: .heavy))
             .kerning(1.1)
             .foregroundStyle(Color.vTextTertiary)
     }
@@ -601,7 +601,7 @@ struct ProviderEditorSheet: View {
                             .padding(.top, 1)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("“Frieren” opens")
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(Color.vText)
                             Text(url.absoluteString)
                                 .font(.system(size: 11, weight: .medium, design: .monospaced))
@@ -635,7 +635,7 @@ struct ProviderEditorSheet: View {
                 .foregroundStyle(Color.vDanger)
                 .padding(.top, 1)
             Text(text)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vDanger)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)

@@ -85,11 +85,11 @@ struct DownloadsView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("ON THIS DEVICE")
-                        .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                        .font(.system(size: 10.5, weight: .heavy))
                         .kerning(1.1)
                         .foregroundStyle(Color.vTextTertiary)
                     Text(ByteCountFormatter.string(fromByteCount: downloads.totalBytesOnDisk, countStyle: .file))
-                        .font(.system(size: 20, weight: .black, design: .rounded))
+                        .font(.system(size: 20, weight: .black))
                         .foregroundStyle(Color.vText)
                     Text("\(downloads.items.count) item\(downloads.items.count == 1 ? "" : "s") in Downloads")
                         .font(.system(size: 11, weight: .medium))
@@ -103,7 +103,7 @@ struct DownloadsView: View {
                         confirmClearCompleted = true
                     } label: {
                         Text("Clear done")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Color.vLavender)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
@@ -324,12 +324,12 @@ private struct DownloadRow: View {
         HStack(alignment: .top, spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.animeTitle)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 Text(subtitleText)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.vLilac)
                     .lineLimit(1)
             }
@@ -355,7 +355,7 @@ private struct DownloadRow: View {
             progressBar
             HStack(spacing: 8) {
                 Text("\(percentText)  •  \(sizeText)\(item.totalBytes > 0 ? " of \(ByteCountFormatter.string(fromByteCount: item.totalBytes, countStyle: .file))" : "")")
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -367,7 +367,7 @@ private struct DownloadRow: View {
             progressBar
             HStack(spacing: 8) {
                 Text("Paused  •  \(percentText)")
-                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Color.vGold)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -381,7 +381,7 @@ private struct DownloadRow: View {
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(isPlayable ? Color.vSuccess : Color.vDanger)
                     Text(isPlayable ? "Ready offline" : "File missing")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(isPlayable ? Color.vTextSecondary : Color.vDanger)
                         .lineLimit(1)
                 }
@@ -422,7 +422,7 @@ private struct DownloadRow: View {
                 Image(systemName: icon)
                     .font(.system(size: 9, weight: .bold))
                 Text(title)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .font(.system(size: 11, weight: .bold))
             }
             .foregroundStyle(prominent ? Color.white : Color.vLavender)
             .padding(.horizontal, 11)

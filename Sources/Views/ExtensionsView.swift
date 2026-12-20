@@ -27,24 +27,15 @@ private struct ExtensionDetailRequest: Identifiable {
 }
 
 private func extensionIconView(_ icon: String, size: CGFloat = 40) -> some View {
-    ZStack {
-        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [Color.vPurple.opacity(0.5), Color(hex: 0x4C1D95).opacity(0.5)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-            .frame(width: size, height: size)
-        Image(systemName: icon)
-            .font(.system(size: size * 0.42, weight: .bold))
-            .foregroundStyle(Color.vLavender)
-    }
-    .overlay(
-        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
-    )
+    Image(systemName: icon)
+        .font(.system(size: size * 0.42, weight: .semibold))
+        .foregroundStyle(Color.vLilac)
+        .frame(width: size, height: size)
+        .background(Color.vPurple.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+        )
 }
 
 private func versionPillView(_ version: String, tint: Color = .vLilac) -> some View {
@@ -70,7 +61,7 @@ private struct RowActionButton: View {
                 Image(systemName: icon)
                     .font(.system(size: 9, weight: .bold))
                 Text(title)
-                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .bold))
                     .lineLimit(1)
             }
             .foregroundStyle(foreground)
@@ -110,7 +101,7 @@ private func messageBannerView(_ text: String, error: Bool) -> some View {
             .foregroundStyle(error ? Color.vDanger : Color.vSuccess)
             .padding(.top, 1)
         Text(text)
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(error ? Color.vDanger : Color.vText)
             .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
@@ -216,7 +207,7 @@ struct ExtensionsSheet: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Extensions")
-                    .font(.system(size: 24, weight: .black, design: .rounded))
+                    .font(.system(size: 24, weight: .black))
                     .foregroundStyle(Color.vText)
                 Text("Declarative provider packages from GitHub repositories")
                     .font(.system(size: 12.5, weight: .medium))
@@ -239,13 +230,13 @@ struct ExtensionsSheet: View {
                         Circle()
                             .fill(VGradient.accent)
                             .frame(width: 34, height: 34)
-                            .violetGlow(radius: 10, opacity: 0.5)
+                            
                         Image(systemName: "puzzlepiece.extension.fill")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.white)
                     }
                     Text("What are extensions?")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
 
@@ -256,7 +247,7 @@ struct ExtensionsSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text("\(repoManager.repositories.count) repositor\(repoManager.repositories.count == 1 ? "y" : "ies")  •  \(available.count) available  •  \(extensionManager.installed.count) installed")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.vLilac)
             }
         }
@@ -271,7 +262,7 @@ struct ExtensionsSheet: View {
             tabButton(.repositories, count: repoManager.repositories.count)
         }
         .padding(4)
-        .background(.ultraThinMaterial, in: Capsule())
+        .background(Color.white.opacity(0.06), in: Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
     }
 
@@ -286,7 +277,7 @@ struct ExtensionsSheet: View {
                 Image(systemName: target.icon)
                     .font(.system(size: 10, weight: .bold))
                 Text("\(target.rawValue) \(count)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -468,7 +459,7 @@ struct ExtensionsSheet: View {
                         Image(systemName: "sparkles")
                         Text("Add Veyra Sample Repository")
                     }
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(Color.vLilac)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -579,13 +570,13 @@ private struct AvailableExtensionRow: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(available.manifest.name)
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(Color.vText)
                                 .lineLimit(1)
                             versionPillView(available.manifest.version)
                         }
                         Text("\(available.manifest.displayCategory.title)  •  \(available.repository.name)")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Color.vLilac)
                             .lineLimit(1)
                         if let description = available.manifest.description {
@@ -598,7 +589,7 @@ private struct AvailableExtensionRow: View {
                         }
                         if !available.duplicateRepositoryNames.isEmpty {
                             Text("Also offered by \(available.duplicateRepositoryNames.joined(separator: ", "))")
-                                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                                .font(.system(size: 10.5, weight: .semibold))
                                 .foregroundStyle(Color.vGold)
                                 .lineLimit(1)
                         }
@@ -615,7 +606,7 @@ private struct AvailableExtensionRow: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 10, weight: .bold))
                         Text("Installed")
-                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                            .font(.system(size: 11.5, weight: .bold))
                     }
                     .foregroundStyle(Color.vSuccess)
                     .padding(.horizontal, 10)
@@ -638,7 +629,7 @@ private struct AvailableExtensionRow: View {
                 Button(action: onDetails) {
                     HStack(spacing: 4) {
                         Text("Details")
-                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                            .font(.system(size: 11.5, weight: .bold))
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .bold))
                     }
@@ -652,7 +643,7 @@ private struct AvailableExtensionRow: View {
             }
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -692,7 +683,7 @@ private struct InstalledExtensionRow: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(installed.manifest.name)
-                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(Color.vText)
                                 .lineLimit(1)
                             versionPillView(installed.manifest.version)
@@ -701,7 +692,7 @@ private struct InstalledExtensionRow: View {
                             }
                         }
                         Text(subtitle)
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Color.vLilac)
                             .lineLimit(1)
                         if let description = installed.manifest.description {
@@ -724,7 +715,7 @@ private struct InstalledExtensionRow: View {
                     .labelsHidden()
                     .tint(Color.vVeyra)
                 Text(installed.isEnabled ? "Enabled" : "Disabled")
-                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundStyle(installed.isEnabled ? Color.vSuccess : Color.vTextTertiary)
 
                 Spacer(minLength: 0)
@@ -736,7 +727,7 @@ private struct InstalledExtensionRow: View {
             }
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -770,12 +761,12 @@ private struct RepositoryRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(repository.name)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(Color.vText)
                             .lineLimit(1)
                         if repository.isEnabled {
                             Text("Active")
-                                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                                .font(.system(size: 9.5, weight: .heavy))
                                 .foregroundStyle(Color.vSuccess)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -788,7 +779,7 @@ private struct RepositoryRow: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(metaText)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Color.vLilac)
                         .lineLimit(1)
                     if let description = repository.description {
@@ -808,7 +799,7 @@ private struct RepositoryRow: View {
                     .labelsHidden()
                     .tint(Color.vVeyra)
                 Text(repository.isEnabled ? "Enabled" : "Disabled")
-                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundStyle(repository.isEnabled ? Color.vSuccess : Color.vTextTertiary)
 
                 Spacer(minLength: 0)
@@ -826,7 +817,7 @@ private struct RepositoryRow: View {
             }
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -855,7 +846,7 @@ private struct AddRepositorySheet: View {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Add Repository")
-                                .font(.system(size: 22, weight: .black, design: .rounded))
+                                .font(.system(size: 22, weight: .black))
                                 .foregroundStyle(Color.vText)
                             Text("Point Veyra at a repository.json hosted on GitHub or any HTTPS server")
                                 .font(.system(size: 12, weight: .medium))
@@ -873,7 +864,7 @@ private struct AddRepositorySheet: View {
                     GlowCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("REPOSITORY URL")
-                                .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                                .font(.system(size: 10.5, weight: .heavy))
                                 .kerning(1.1)
                                 .foregroundStyle(Color.vTextTertiary)
 
@@ -911,7 +902,7 @@ private struct AddRepositorySheet: View {
                                     Image(systemName: "sparkles")
                                     Text("Use the Veyra sample repository")
                                 }
-                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                .font(.system(size: 11.5, weight: .bold))
                                 .foregroundStyle(Color.vLilac)
                             }
                             .buttonStyle(.plain)
@@ -1054,7 +1045,7 @@ private struct ExtensionDetailSheet: View {
                                 .foregroundStyle(Color.vGold)
                                 .padding(.top, 1)
                             Text("Duplicate extension: this id is also offered by \(request.duplicateRepositoryNames.joined(separator: ", ")). Veyra keeps the highest version in Available.")
-                                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                                .font(.system(size: 11.5, weight: .semibold))
                                 .foregroundStyle(Color.vTextSecondary)
                                 .lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -1097,7 +1088,7 @@ private struct ExtensionDetailSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(manifest.name)
-                        .font(.system(size: 20, weight: .black, design: .rounded))
+                        .font(.system(size: 20, weight: .black))
                         .foregroundStyle(Color.vText)
                         .lineLimit(2)
                     versionPillView(manifest.version)
@@ -1110,7 +1101,7 @@ private struct ExtensionDetailSheet: View {
                     Image(systemName: manifest.displayCategory.systemImage)
                         .font(.system(size: 9, weight: .bold))
                     Text(manifest.displayCategory.title)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .bold))
                 }
                 .foregroundStyle(Color.vLilac)
             }
@@ -1149,7 +1140,7 @@ private struct ExtensionDetailSheet: View {
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
-                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                        .font(.system(size: 11.5, weight: .bold))
                         .foregroundStyle(Color.vLilac)
                     }
                     .buttonStyle(.plain)
@@ -1194,7 +1185,7 @@ private struct ExtensionDetailSheet: View {
                     .background(methodTint.opacity(0.14), in: Capsule())
                     .overlay(Capsule().strokeBorder(methodTint.opacity(0.3), lineWidth: 1))
                 Text(endpoint.name)
-                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(Color.vText)
                     .lineLimit(1)
             }
@@ -1230,7 +1221,7 @@ private struct ExtensionDetailSheet: View {
             )) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Extension enabled")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(Color.vText)
                     Text("Disabled extensions stay installed but are marked inactive.")
                         .font(.system(size: 11, weight: .medium))
@@ -1240,7 +1231,7 @@ private struct ExtensionDetailSheet: View {
             }
             .tint(Color.vVeyra)
             .padding(14)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Color.vSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
@@ -1308,7 +1299,7 @@ private struct ExtensionDetailSheet: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+            .font(.system(size: 10.5, weight: .heavy))
             .kerning(1.2)
             .foregroundStyle(Color.vTextTertiary)
     }
@@ -1316,11 +1307,11 @@ private struct ExtensionDetailSheet: View {
     private func infoRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(label)
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color.vTextSecondary)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.vText)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)

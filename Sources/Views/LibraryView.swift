@@ -116,7 +116,7 @@ private struct LibraryRow: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .top, spacing: 6) {
                         Text(entry.media.displayTitle)
-                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(Color.vText)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -125,7 +125,7 @@ private struct LibraryRow: View {
                     }
 
                     Text(entry.media.metaLine)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Color.vTextSecondary)
                         .lineLimit(1)
 
@@ -142,7 +142,7 @@ private struct LibraryRow: View {
                             .frame(height: 4)
 
                             Text(progressText(progress))
-                                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                                .font(.system(size: 10.5, weight: .semibold))
                                 .foregroundStyle(Color.vTextTertiary)
                                 .lineLimit(1)
                         }
@@ -152,7 +152,7 @@ private struct LibraryRow: View {
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(Color.vGold)
                             Text("\(score) on AniList")
-                                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                                .font(.system(size: 10.5, weight: .semibold))
                                 .foregroundStyle(Color.vTextTertiary)
                         }
                     }

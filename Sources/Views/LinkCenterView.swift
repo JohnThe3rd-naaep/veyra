@@ -74,13 +74,13 @@ struct LinkCenterView: View {
                         Circle()
                             .fill(VGradient.accent)
                             .frame(width: 34, height: 34)
-                            .violetGlow(radius: 10, opacity: 0.5)
+                            
                         Image(systemName: "link")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.white)
                     }
                     Text("Open a website or stream link")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Color.vText)
                 }
 
@@ -94,7 +94,7 @@ struct LinkCenterView: View {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 10, weight: .bold))
                     Text("Streaming pages open in the built-in browser  •  Video files play in Veyra")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(Color.vLilac)
@@ -107,7 +107,7 @@ struct LinkCenterView: View {
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("LINK")
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.system(size: 11, weight: .heavy))
                 .kerning(1.2)
                 .foregroundStyle(Color.vTextTertiary)
 
@@ -121,7 +121,7 @@ struct LinkCenterView: View {
                     text: inputBinding,
                     prompt: Text("https://… or a direct .mp4 / .m3u8 link").foregroundColor(Color.vTextTertiary)
                 )
-                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.vText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
@@ -167,7 +167,7 @@ struct LinkCenterView: View {
 
             if let validationMessage = validationMessage {
                 Text(validationMessage)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.vDanger)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -268,7 +268,7 @@ struct LinkCenterView: View {
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle(Color.vSuccess)
                             Text(downloadMessage)
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(Color.vText)
                                 .lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -343,10 +343,10 @@ struct LinkCenterView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text(subtitle)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Color.vTextTertiary)
                     .lineLimit(2)
             }
@@ -368,7 +368,7 @@ struct LinkCenterView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Supported sites")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(Color.vText)
                 Text("Recognised automatically and opened in Veyra's in-app browser.")
                     .font(.system(size: 12, weight: .medium))
@@ -388,7 +388,7 @@ struct LinkCenterView: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(service.name)
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Color.vText)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)

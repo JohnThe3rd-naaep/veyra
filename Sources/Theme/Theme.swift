@@ -11,31 +11,31 @@ extension Color {
         self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
     }
 
-    // Deep black with a violet tint
-    static let vBackground = Color(hex: 0x05030A)
-    static let vBackgroundLift = Color(hex: 0x0A0614)
-    static let vSurface = Color(hex: 0x120B20)
-    static let vSurfaceHigh = Color(hex: 0x1A1030)
+    // Surfaces — near-black with a faint cool tint
+    static let vBackground = Color(hex: 0x07060B)
+    static let vBackgroundLift = Color(hex: 0x0C0B12)
+    static let vSurface = Color(hex: 0x121118)
+    static let vSurfaceHigh = Color(hex: 0x1A1822)
 
-    // Borders
-    static let vStroke = Color.white.opacity(0.08)
-    static let vStrokeStrong = Color(hex: 0xA855F7).opacity(0.35)
+    // Hairline borders
+    static let vStroke = Color.white.opacity(0.07)
+    static let vStrokeStrong = Color(hex: 0x8B6DFF).opacity(0.42)
 
-    // Purple accent ramp
-    static let vPurple = Color(hex: 0x8B5CF6)
-    static let vVeyra = Color(hex: 0xA855F7)
-    static let vLilac = Color(hex: 0xC084FC)
-    static let vLavender = Color(hex: 0xE9D5FF)
+    // Violet accent ramp
+    static let vPurple = Color(hex: 0x7C5CFF)
+    static let vVeyra = Color(hex: 0x8B6DFF)
+    static let vLilac = Color(hex: 0xB7A2FF)
+    static let vLavender = Color(hex: 0xE4DDFF)
 
     // Text
-    static let vText = Color(hex: 0xF5F3FF)
-    static let vTextSecondary = Color(hex: 0xA79FC2)
-    static let vTextTertiary = Color(hex: 0x6E6688)
+    static let vText = Color(hex: 0xF4F2FA)
+    static let vTextSecondary = Color(hex: 0xA7A1B8)
+    static let vTextTertiary = Color(hex: 0x6F6A80)
 
     // Status
-    static let vSuccess = Color(hex: 0x34D399)
+    static let vSuccess = Color(hex: 0x3DD68C)
     static let vDanger = Color(hex: 0xFB7185)
-    static let vGold = Color(hex: 0xFBBF24)
+    static let vGold = Color(hex: 0xF5C451)
     static let vInfo = Color(hex: 0x60A5FA)
 }
 
@@ -43,19 +43,19 @@ extension Color {
 
 enum VGradient {
     static let accent = LinearGradient(
-        colors: [Color(hex: 0x6D28D9), Color(hex: 0x8B5CF6), Color(hex: 0xC084FC)],
+        colors: [Color(hex: 0x6D4DF2), Color(hex: 0x8B6DFF), Color(hex: 0xA78BFA)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
 
     static let accentHorizontal = LinearGradient(
-        colors: [Color(hex: 0x7C3AED), Color(hex: 0xA855F7)],
+        colors: [Color(hex: 0x6D4DF2), Color(hex: 0x8B6DFF)],
         startPoint: .leading,
         endPoint: .trailing
     )
 
     static let surface = LinearGradient(
-        colors: [Color(hex: 0x1B1130).opacity(0.95), Color(hex: 0x0E0819).opacity(0.95)],
+        colors: [Color(hex: 0x15131D), Color(hex: 0x100E16)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
@@ -64,8 +64,9 @@ enum VGradient {
 // MARK: - Glow
 
 extension View {
-    func violetGlow(color: Color = .vPurple, radius: CGFloat = 18, opacity: Double = 0.45) -> some View {
-        self.shadow(color: color.opacity(opacity), radius: radius, x: 0, y: 8)
+    /// Soft coloured shadow for primary actions and the brand mark. Use sparingly.
+    func violetGlow(color: Color = .vPurple, radius: CGFloat = 16, opacity: Double = 0.35) -> some View {
+        self.shadow(color: color.opacity(opacity), radius: radius, x: 0, y: 6)
     }
 }
 
@@ -74,12 +75,11 @@ extension View {
 enum VeyraAppearance {
     @MainActor
     static func configure() {
-        // Glass tab bar: translucent ultra-thin dark blur with a violet tint.
+        // Solid, quiet tab bar with a hairline separator (no blur, no neon).
         let tab = UITabBarAppearance()
-        tab.configureWithDefaultBackground()
-        tab.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-        tab.backgroundColor = UIColor(red: 0.035, green: 0.02, blue: 0.075, alpha: 0.42)
-        tab.shadowColor = UIColor(Color.vPurple.opacity(0.30))
+        tab.configureWithOpaqueBackground()
+        tab.backgroundColor = UIColor(Color.vBackgroundLift)
+        tab.shadowColor = UIColor(white: 1.0, alpha: 0.07)
 
         let normal = UIColor(Color.vTextTertiary)
         let selected = UIColor(Color.vLilac)
@@ -104,7 +104,6 @@ enum VeyraAppearance {
         UITabBar.appearance().standardAppearance = tab
         UITabBar.appearance().scrollEdgeAppearance = tab
         UITabBar.appearance().unselectedItemTintColor = normal
-        UITabBar.appearance().isTranslucent = true
 
         let nav = UINavigationBarAppearance()
         nav.configureWithTransparentBackground()
