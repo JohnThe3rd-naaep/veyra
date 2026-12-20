@@ -1338,14 +1338,14 @@ private struct ExtensionDetailSheet: View {
 private struct ExtensionEndpointTestSheet: View {
     let endpoint: ExtensionEndpoint
 
-    @Environment(\\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @State private var parameters: [String: String] = [:]
     @State private var isRunning = false
     @State private var output: String?
     @State private var failed = false
 
     private var parameterNames: [String] {
-        let pattern = #"\\{([A-Za-z0-9_]+)\\}"#
+        let pattern = #"\{([A-Za-z0-9_]+)\}"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let range = NSRange(endpoint.urlTemplate.startIndex..<endpoint.urlTemplate.endIndex, in: endpoint.urlTemplate)
         var seen = Set<String>()
@@ -1397,12 +1397,12 @@ private struct ExtensionEndpointTestSheet: View {
                                 Text("REQUEST PARAMETERS")
                                     .font(.system(size: 10, weight: .heavy))
                                     .foregroundStyle(Color.vTextTertiary)
-                                ForEach(parameterNames, id: \\.self) { name in
+                                ForEach(parameterNames, id: \.self) { name in
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(name)
                                             .font(.system(size: 11, weight: .bold))
                                             .foregroundStyle(Color.vTextSecondary)
-                                        TextField("Enter \\(name)", text: Binding(
+                                        TextField("Enter \(name)", text: Binding(
                                             get: { parameters[name, default: ""] },
                                             set: { parameters[name] = $0 }
                                         ))
