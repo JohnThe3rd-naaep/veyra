@@ -144,7 +144,6 @@ struct AnimeDetailView: View {
             HStack(alignment: .bottom, spacing: 14) {
                 PosterArt(url: media.coverURL, cornerRadius: 14)
                     .frame(width: 104, height: 156)
-                    .fixedSize()
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .strokeBorder(Color.vPurple.opacity(0.35), lineWidth: 1)

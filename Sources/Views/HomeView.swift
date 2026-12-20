@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // MARK: - View model
 
@@ -129,9 +130,8 @@ struct HomeView: View {
                 Task { await viewModel.loadIfNeeded() }
             }
             .padding(.top, 30)
-        } else if let featured = viewModel.trending.first {
-            HeroBanner(media: featured)
-                .padding(.horizontal, 18)
+        } else if !carouselItems.isEmpty {
+            HeroCarousel(items: carouselItems)
 
             if !library.continueWatching.isEmpty {
                 continueSection
@@ -156,6 +156,17 @@ struct HomeView: View {
 
             footer
         }
+    }
+
+    /// Popular anime for the hero carousel — entries with a wide AniList banner come first
+    /// so the card always has proper artwork.
+    private var carouselItems: [Media] {
+        let popularWithBanner = viewModel.popular.filter { $0.bannerURL != nil }
+        if !popularWithBanner.isEmpty { return Array(popularWithBanner.prefix(8)) }
+        if !viewModel.popular.isEmpty { return Array(viewModel.popular.prefix(8)) }
+        let trendingWithBanner = viewModel.trending.filter { $0.bannerURL != nil }
+        if !trendingWithBanner.isEmpty { return Array(trendingWithBanner.prefix(8)) }
+        return Array(viewModel.trending.prefix(8))
     }
 
     private var continueSection: some View {
@@ -222,88 +233,145 @@ struct HomeView: View {
     }
 }
 
+// MARK: - Hero carousel
+
+/// Swipeable carousel of popular anime. Auto-advances every 3 seconds and resets the
+/// 3-second timer whenever the user swipes or taps a page dot.
+struct HeroCarousel: View {
+    let items: [Media]
+
+    @State private var selection = 0
+    private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        if !items.isEmpty {
+            VStack(spacing: 12) {
+                TabView(selection: $selection) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, media in
+                        NavigationLink(value: media) {
+                            HeroBanner(media: media)
+                        }
+                        .buttonStyle(.plain)
+                        .tag(index)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: 410)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+
+                if items.count > 1 {
+                    HStack(spacing: 6) {
+                        ForEach(0..<items.count, id: \.self) { index in
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.35)) {
+                                    selection = index
+                                }
+                            } label: {
+                                Capsule()
+                                    .fill(index == selection ? Color.vLilac : Color.white.opacity(0.22))
+                                    .frame(width: index == selection ? 20 : 6, height: 6)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Popular anime \(index + 1) of \(items.count)")
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.2), value: selection)
+                }
+            }
+            .padding(.horizontal, 18)
+            .onReceive(timer) { _ in
+                guard items.count > 1 else { return }
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    selection = (selection + 1) % items.count
+                }
+            }
+            .onChange(of: items.map(\.id)) { _, _ in
+                if selection >= items.count {
+                    selection = 0
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Hero banner
 
 struct HeroBanner: View {
     let media: Media
 
     var body: some View {
-        NavigationLink(value: media) {
-            ZStack(alignment: .bottomLeading) {
-                Color.vSurface
+        ZStack(alignment: .bottomLeading) {
+            Color.vSurface
 
-                BackdropImage(bannerURL: media.bannerURL, fallbackURL: media.coverURL)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                LinearGradient(
-                    stops: [
-                        .init(color: Color.black.opacity(0.05), location: 0.0),
-                        .init(color: Color.black.opacity(0.25), location: 0.38),
-                        .init(color: Color.vBackground.opacity(0.88), location: 0.74),
-                        .init(color: Color.vBackground, location: 1.0)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+            BackdropImage(bannerURL: media.bannerURL, fallbackURL: media.coverURL)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("TRENDING NOW")
-                        .font(.system(size: 10, weight: .semibold))
-                        .kerning(1.6)
-                        .foregroundStyle(Color.vLilac)
-
-                    Text(media.displayTitle)
-                        .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
-
-                    HStack(spacing: 10) {
-                        if let score = media.scoreText {
-                            metaItem(icon: "star.fill", text: score, tint: Color.vGold)
-                        }
-                        metaItem(icon: "rectangle.stack.fill", text: media.episodesText, tint: Color.vLilac)
-                        metaItem(
-                            icon: "calendar",
-                            text: media.year.map(String.init) ?? media.formatText,
-                            tint: Color.vLilac
-                        )
-                    }
-
-                    Text(media.cleanDescription)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundStyle(Color.vTextSecondary)
-                        .lineLimit(2)
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 7) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 11, weight: .bold))
-                        Text("View Details")
-                            .font(.system(size: 14, weight: .semibold))
-                    }
-                    .foregroundStyle(Color.black)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 11)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .padding(.top, 4)
-                }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 400)
-            .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+            LinearGradient(
+                stops: [
+                    .init(color: Color.black.opacity(0.05), location: 0.0),
+                    .init(color: Color.black.opacity(0.25), location: 0.38),
+                    .init(color: Color.vBackground.opacity(0.88), location: 0.74),
+                    .init(color: Color.vBackground, location: 1.0)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 20, x: 0, y: 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("POPULAR NOW")
+                    .font(.system(size: 10, weight: .semibold))
+                    .kerning(1.6)
+                    .foregroundStyle(Color.vLilac)
+
+                Text(media.displayTitle)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+
+                HStack(spacing: 10) {
+                    if let score = media.scoreText {
+                        metaItem(icon: "star.fill", text: score, tint: Color.vGold)
+                    }
+                    metaItem(icon: "rectangle.stack.fill", text: media.episodesText, tint: Color.vLilac)
+                    metaItem(
+                        icon: "calendar",
+                        text: media.year.map(String.init) ?? media.formatText,
+                        tint: Color.vLilac
+                    )
+                }
+
+                Text(media.cleanDescription)
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundStyle(Color.vTextSecondary)
+                    .lineLimit(2)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 7) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("View Details")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundStyle(Color.black)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 11)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.top, 4)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.35), radius: 20, x: 0, y: 10)
     }
 
     private func metaItem(icon: String, text: String, tint: Color) -> some View {

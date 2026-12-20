@@ -42,12 +42,14 @@ struct BackdropImage: View {
         } else if let fallbackURL = fallbackURL {
             ZStack {
                 Color.vSurface
+                // Cover fill for titles that don't have a wide banner on AniList.
+                // The slight blur keeps it readable as artwork instead of a flat wash.
                 RemoteImage(url: fallbackURL)
-                    .blur(radius: 28)
-                    .scaleEffect(1.35)
-                    .opacity(0.70)
+                    .blur(radius: 10)
+                    .scaleEffect(1.18)
+                    .opacity(0.92)
                 LinearGradient(
-                    colors: [Color.vBackground.opacity(0.20), Color.vBackground.opacity(0.80)],
+                    colors: [Color.vBackground.opacity(0.10), Color.vBackground.opacity(0.62)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -65,21 +67,27 @@ struct RemoteImage: View {
     let url: URL?
 
     var body: some View {
-        AsyncImage(url: url, transaction: Transaction(animation: .easeInOut(duration: 0.25))) { phase in
-            switch phase {
-            case .success(let image):
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .clipped()
-            case .failure:
-                placeholder
-            case .empty:
-                placeholder
-            @unknown default:
-                placeholder
+        // The clear base view defines the layout size (from the parent's proposal) and the
+        // image is drawn in an overlay, so scaledToFill can never push neighbouring content
+        // around or inflate the card it sits in.
+        Color.clear
+            .overlay {
+                AsyncImage(url: url, transaction: Transaction(animation: .easeInOut(duration: 0.25))) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        placeholder
+                    case .empty:
+                        placeholder
+                    @unknown default:
+                        placeholder
+                    }
+                }
             }
-        }
+            .clipped()
     }
 
     private var placeholder: some View {
