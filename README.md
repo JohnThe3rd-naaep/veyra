@@ -363,3 +363,12 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Updates on X:** [@naaepx](https://x.com/naaepx)
 
 The same credits are shown inside the app at the bottom of Home and in Settings → Credits.
+
+
+### External catalogue compatibility
+
+Veyra recognises the Mangayomi anime catalogue at:
+
+`https://m2k3a.github.io/mangayomi-extensions/anime_index.json`
+
+Use **Extensions → Repositories → Add Mangayomi Anime Catalogue** to save it as a catalogue-only repository. Its entries target the Mangayomi extension runtime, which Veyra does not implement; they are therefore not shown as installable Veyra extensions and their downloaded scripts are never executed. This is catalogue recognition, not runtime compatibility.
