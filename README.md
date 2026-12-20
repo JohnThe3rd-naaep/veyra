@@ -6,7 +6,7 @@ Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** · Updat
 
 [![X: @naaepx](https://img.shields.io/badge/X-@naaepx-000000?logo=x&logoColor=white)](https://x.com/naaepx) [![GitHub: @JohnThe3rd-naaep](https://img.shields.io/badge/GitHub-@JohnThe3rd--naaep-181717?logo=github&logoColor=white)](https://github.com/JohnThe3rd-naaep)
 
-> **Release:** [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) — initial release. Download `Veyra-0.1.ipa` from the release page.
+> **Release:** [v0.3](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.3) — latest build (`veyra-v0.3.ipa`). The initial release is [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (`Veyra-0.1.ipa`).
 
 ### What's included
 
@@ -219,6 +219,7 @@ veyra/
 │  │  ├─ AniListService.swift      # Anime GraphQL queries (trending, seasonal, popular, top rated, search, detail)
 │  │  ├─ ExtensionRepositoryManager.swift # Repository URLs, manifest fetching/validation, refresh, persistence
 │  │  ├─ ExtensionManager.swift    # Installed extensions: install/uninstall/enable/update, duplicates, persistence
+│  │  ├─ ExtensionRuntime.swift    # Runs a declarative extension endpoint's declared HTTP request template
 │  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (episode rollover)
 │  │  ├─ DownloadManager.swift     # Background URLSession download manager (singleton)
 │  │  ├─ LinkInspector.swift       # Direct-media detection
@@ -239,7 +240,7 @@ veyra/
 │  │  ├─ SettingsView.swift        # Settings (shader, providers, extensions, community, storage, about, credits)
 │  │  ├─ LaunchOverlayView.swift   # Launch/loading overlay: Discord card, credits, dismiss button
 │  │  ├─ UpdatePopupView.swift     # "Update available" popup for newer GitHub releases
-│  │  ├─ ExtensionsView.swift      # ExtensionsSheet (Available / Installed / Repositories), AddRepositorySheet, ExtensionDetailSheet
+│  │  ├─ ExtensionsView.swift      # ExtensionsSheet (Available / Installed / Repositories), AddRepositorySheet, ExtensionDetailSheet, endpoint test sheet
 │  │  ├─ ProvidersView.swift       # ProvidersSheet (manage/import/export) + ProviderEditorSheet
 │  │  └─ SafariView.swift          # SFSafariViewController wrapper
 │  └─ Assets.xcassets/AppIcon.appiconset/  # 1024px app icon
@@ -249,7 +250,7 @@ veyra/
 ├─ scripts/
 │  ├─ build-unsigned-ipa.sh        # One-command macOS build
 │  └─ make-icon.ps1                # Regenerates the icon (Windows PowerShell + System.Drawing)
-└─ .github/workflows/build-ipa.yml # GitHub Actions: builds + uploads Veyra-<version>.ipa
+└─ .github/workflows/build-ipa.yml # GitHub Actions: builds veyra-v<version>.ipa + publishes the v0.3 release
 ```
 
 ---
@@ -260,19 +261,20 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-The [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) holds the initial release:
+The [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) holds:
 
-- **v0.1 — Initial release** (everything listed under *What's included*): [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) · `Veyra-0.1.ipa`
+- **v0.3 — Latest build:** [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.3) · `veyra-v0.3.ipa`
+- **v0.1 — Initial release:** [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) · `Veyra-0.1.ipa`
 
 Every IPA is unsigned and needs to be signed with your own Apple developer account. Download it straight from there and sign it (see below).
 
 ### Option A — GitHub Actions (no Mac needed)
 
 1. Push to `main`/`master`, or open **Actions → Build unsigned IPA → Run workflow**.
-2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.1.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
+2. When the run finishes, download the **`veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `veyra-v<version>.ipa` (for example `veyra-v0.3.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
 3. Or use the release asset, which is the same IPA without the extra zip.
 
-The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.1.0` → `Veyra-0.1.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
+The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `veyra-v<version>.ipa` (e.g. `MARKETING_VERSION 0.3.0` → `veyra-v0.3.ipa`), uploads it as the `veyra-ipa` artifact, uploads `xcodebuild.log` so build errors are easy to inspect, and on pushes to `main` publishes the `v0.3` GitHub release automatically.
 
 ### Option B — Build on a Mac
 
@@ -283,7 +285,7 @@ cd veyra
 bash scripts/build-unsigned-ipa.sh
 ```
 
-The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.1.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
+The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `veyra-v<version>.ipa` (for example `veyra-v0.3.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
 
 If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To install straight from Xcode instead of producing an IPA, pick your team under **Signing & Capabilities** and run on your device.
 
@@ -293,7 +295,7 @@ If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To in
 
 The IPA is intentionally unsigned — it contains no certificates or provisioning profiles. Use whichever tool you normally use:
 
-- **Sideloadly** (Windows/Mac): connect your iPhone, drag `Veyra-<version>.ipa` in, sign in with your Apple ID, start. Free Apple IDs work but the app expires after 7 days; a paid developer account gives a 1-year profile.
+- **Sideloadly** (Windows/Mac): connect your iPhone, drag `veyra-v<version>.ipa` in, sign in with your Apple ID, start. Free Apple IDs work but the app expires after 7 days; a paid developer account gives a 1-year profile.
 - **AltStore / SideStore**: add the IPA to AltStore and sign with your Apple ID.
 - **ESign / Feather / Scarlet**: import the IPA and sign with your certificate + provisioning profile, then install over the air.
 - **Xcode / Apple Configurator**: re-sign with your team, or just run the project from Xcode.
@@ -343,7 +345,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 ## Troubleshooting
 
-- **Workflow fails at `xcodegen generate`:** make sure the repository root is the folder containing `project.yml` (not its parent). The uploaded artifact is a zip - unzip it to find `Veyra-<version>.ipa`.
+- **Workflow fails at `xcodegen generate`:** make sure the repository root is the folder containing `project.yml` (not its parent). The uploaded artifact is a zip - unzip it to find `veyra-v<version>.ipa`.
 - **Build fails in Xcode with signing errors:** the project is meant to build unsigned with `CODE_SIGNING_ALLOWED=NO`; if you build from Xcode, select your own team or keep signing disabled for the IPA build.
 - **"Untrusted Developer" on iPhone:** after installing, trust the developer certificate in Settings → General → VPN & Device Management.
 - **Player shows a black screen for a direct link:** the URL probably isn't a raw media file. It must return video bytes directly (e.g. `https://host/path/episode.mp4`), not an HTML page. HLS playlists must end in `.m3u8`.
