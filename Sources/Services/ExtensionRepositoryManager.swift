@@ -346,6 +346,44 @@ final class ExtensionRepositoryManager: ObservableObject {
             )
         }
 
+        // Stremio add-on manifests are a separate protocol from Veyra's
+        // declarative extension repository format. Recognise and describe the
+        // manifest without importing add-on code or enabling stream resources.
+        if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let addonID = object["id"] as? String,
+           let addonName = object["name"] as? String,
+           let addonVersion = object["version"] as? String,
+           let resources = object["resources"] as? [Any],
+           !addonID.isEmpty, !addonName.isEmpty, !addonVersion.isEmpty {
+            let resourceNames = resources.compactMap { item -> String? in
+                if let name = item as? String { return name }
+                if let descriptor = item as? [String: Any] { return descriptor["name"] as? String }
+                return nil
+            }
+            let supportedResources = resourceNames.filter {
+                let value = $0.lowercased()
+                return value == "catalog" || value == "meta"
+            }
+            let hasStreamResource = resourceNames.contains { $0.lowercased() == "stream" }
+            let typeNames = (object["types"] as? [String]) ?? []
+            let catalogCount = (object["catalogs"] as? [[String: Any]])?.count ?? 0
+            let details = [
+                "Stremio add-on manifest recognised.",
+                supportedResources.isEmpty ? "No catalogue or metadata resources declared." : "Declared catalogue/metadata resources: " + supportedResources.joined(separator: ", ") + ".",
+                typeNames.isEmpty ? nil : "Content types: " + typeNames.joined(separator: ", ") + ".",
+                catalogCount == 0 ? nil : "\(catalogCount) catalogue definition(s).",
+                hasStreamResource ? "Stream resource detected but not enabled in Veyra." : "Stream resources are not enabled in this compatibility layer."
+            ].compactMap { $0 }.joined(separator: " ")
+            return FetchedRepository(
+                name: String(addonName.prefix(60)),
+                description: String(details.prefix(800)),
+                author: (object["id"] as? String).map { String($0.prefix(80)) },
+                version: nil,
+                extensions: [],
+                catalogueOnly: true
+            )
+        }
+
         let dto: RepositoryManifestDTO
         do {
             dto = try JSONDecoder().decode(RepositoryManifestDTO.self, from: data)
