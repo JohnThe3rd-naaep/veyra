@@ -182,6 +182,7 @@ private struct FetchedRepository {
 
 final class ExtensionRepositoryManager: ObservableObject {
     static let sampleRepositoryURL = "https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json"
+    static let mangayomiAnimeCatalogueURL = "https://m2k3a.github.io/mangayomi-extensions/anime_index.json"
     static let maxRepositoryBytes = 1024 * 1024
     static let maxManifestBytes = 512 * 1024
     static let maxExtensionsPerRepository = 100
