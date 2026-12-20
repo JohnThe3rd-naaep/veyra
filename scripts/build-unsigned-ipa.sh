@@ -34,10 +34,9 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
-# Version comes from project.yml: MARKETING_VERSION 0.1.0 -> Veyra-0.1.ipa
 FULL_VERSION="$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')"
 VERSION="${FULL_VERSION%.0}"
-IPA_NAME="Veyra-${VERSION}.ipa"
+IPA_NAME="veyra-v${VERSION}.ipa"
 
 echo "Packaging unsigned IPA as ${IPA_NAME}..."
 rm -rf Payload "$IPA_NAME"
