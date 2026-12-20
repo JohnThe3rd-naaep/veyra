@@ -78,7 +78,7 @@ enum ExtensionValidator {
         let homepage = trimmedOrNil(manifest.homepage)
         if let homepage = homepage {
             guard let url = URL(string: homepage),
-                  let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+                  let scheme = url.scheme?.lowercased(), (scheme == "https" || (scheme == "http" && (url.host?.lowercased() == "localhost" || url.host?.lowercased() == "127.0.0.1"))),
                   let host = url.host, !host.isEmpty else {
                 throw ExtensionError.invalidManifest("\(id): homepage must be a valid http(s) URL.")
             }
@@ -175,7 +175,7 @@ private struct FetchedRepository {
     let author: String?
     let version: Int?
     let extensions: [ExtensionManifest]
-    let catalogueOnly: Bool = false
+    let catalogueOnly: Bool
 }
 
 // MARK: - ExtensionRepositoryManager
@@ -392,7 +392,8 @@ final class ExtensionRepositoryManager: ObservableObject {
             description: repoDescription,
             author: repoAuthor,
             version: dto.version,
-            extensions: manifests
+            extensions: manifests,
+            catalogueOnly: false
         )
     }
 
