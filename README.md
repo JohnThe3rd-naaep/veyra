@@ -2,7 +2,9 @@
 
 A deep-purple, black-glow streaming library for iPhone — **anime, movies and TV series** in one place, inspired by the Netflix layout and Anymex's compact episode/detail style. It's built as an **unsigned IPA** that you sign with your own Apple developer account.
 
-Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
+Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** · Updates on X: **[@naaepx](https://x.com/naaepx)**.
+
+[![X: @naaepx](https://img.shields.io/badge/X-@naaepx-000000?logo=x&logoColor=white)](https://x.com/naaepx) [![GitHub: @JohnThe3rd-naaep](https://img.shields.io/badge/GitHub-@JohnThe3rd--naaep-181717?logo=github&logoColor=white)](https://github.com/JohnThe3rd-naaep)
 
 > **Release:** [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) — initial release. Download `Veyra-0.1.ipa` from the release page.
 
@@ -45,7 +47,7 @@ How Veyra works:
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
 - **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
 - **Settings** — a profile header with plain stats (titles, downloads, providers, TMDB status), **Video Colour Shader** (presets, strength slider, live sample preview), **Movies & Series (TMDB key)**, **Providers manager** (add / edit / delete, JSON import & export, restore defaults), **Extensions manager** (repositories, available, installed), **Community** (Discord invite + launch screen), storage management, library actions, supported sites sheet, source info, version details, and a **Credits** card + signature at the bottom.
-- **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used.
+- **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used. Updates are posted on X at **[@naaepx](https://x.com/naaepx)**.
 
 **Design:** near-black `#07060B` canvas with two faint violet light leaks, SF Pro typography, solid dark surfaces (`#121118`) with hairline borders, a restrained `#7C5CFF` violet accent, one soft glow on primary actions, a quiet solid tab bar, and the "V" tile logo / app icon.
 
@@ -193,6 +195,7 @@ When Veyra opens, `LaunchOverlayView` covers the app with a splash/loading scree
 1. Create a Discord server and generate an invite link (`https://discord.gg/…` or `https://discord.com/invite/…`).
 2. In Veyra open **Settings → Community**, paste the invite and tap **Save Invite** (stored on-device under `discordInviteURL`).
 3. Toggle **Show launch screen** to control whether the overlay appears on launch; **Preview Launch Screen** shows it immediately.
+4. **Follow @naaepx on X** — the same Community section links to [x.com/naaepx](https://x.com/naaepx) for update posts.
 
 Until an invite is saved, tapping **Join Discord Server** shows a short hint pointing to Settings → Community. You can also change the default by setting `discordInviteURL` in `SettingsView` / `LaunchOverlayView` (`@AppStorage("discordInviteURL")`).
 

@@ -598,6 +598,18 @@ struct SettingsView: View {
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
+
+            Button {
+                if let url = URL(string: "https://x.com/naaepx") {
+                    webURL = WebURL(url: url)
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.up.right.square")
+                    Text("Follow @naaepx on X")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
         }
     }
 
