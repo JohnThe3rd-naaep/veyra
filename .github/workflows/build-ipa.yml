@@ -80,4 +80,5 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Veyra v0.3
           generate_release_notes: true
+          overwrite_files: true
           files: dist/*.ipa
