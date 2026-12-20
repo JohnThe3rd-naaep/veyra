@@ -161,8 +161,17 @@ struct HomeView: View {
                 .foregroundStyle(Color.vLavender)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.vSurface.opacity(0.9), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.vStrokeStrong, lineWidth: 1))
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(
+                    Capsule().strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.48), Color.white.opacity(0.08), Color.vPurple.opacity(0.35)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+                )
             }
             .buttonStyle(.plain)
         }
@@ -385,7 +394,7 @@ struct HeroBanner: View {
             ZStack(alignment: .bottomLeading) {
                 Color.vSurface
 
-                RemoteImage(url: media.bannerURL ?? media.coverURL)
+                BackdropImage(bannerURL: media.bannerURL, fallbackURL: media.coverURL)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 LinearGradient(
@@ -496,7 +505,7 @@ struct ContinueWatchingCard: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            RemoteImage(url: item.entry.media.bannerURL ?? item.entry.media.coverURL)
+            BackdropImage(bannerURL: item.entry.media.bannerURL, fallbackURL: item.entry.media.coverURL)
                 .frame(width: cardWidth, height: cardHeight)
 
             LinearGradient(

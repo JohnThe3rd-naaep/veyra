@@ -16,6 +16,7 @@ struct AnimeDetailView: View {
     @State private var streamSheet: StreamSheetRequest?
     @State private var pendingPlayback: PlaybackRequest?
     @State private var playback: PlaybackRequest?
+    @State private var showLibraryOptions = false
 
     init(media: Media) {
         _media = State(initialValue: media)
@@ -42,6 +43,7 @@ struct AnimeDetailView: View {
                     moreLikeThis
                     footerNote
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 36)
             }
             .ignoresSafeArea(edges: .top)
@@ -89,6 +91,21 @@ struct AnimeDetailView: View {
                 handlePlaybackEnded(request: request, seconds: seconds, duration: duration)
             }
         }
+        .confirmationDialog("Library", isPresented: $showLibraryOptions, titleVisibility: .visible) {
+            ForEach(LibraryStatus.allCases) { status in
+                Button(status.title) {
+                    library.setStatus(status, for: media)
+                }
+            }
+            if library.status(for: media.uid) != nil {
+                Button("Remove from Library", role: .destructive) {
+                    library.setStatus(nil, for: media)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("\(media.displayTitle) — \(library.status(for: media.uid)?.title ?? "Not in library")")
+        }
     }
 
     // MARK: - Top bar
@@ -111,7 +128,7 @@ struct AnimeDetailView: View {
         ZStack(alignment: .bottomLeading) {
             Color.vBackgroundLift
 
-            RemoteImage(url: media.bannerURL ?? media.coverURL)
+            BackdropImage(bannerURL: media.bannerURL, fallbackURL: media.coverURL)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             LinearGradient(
@@ -129,6 +146,7 @@ struct AnimeDetailView: View {
             HStack(alignment: .bottom, spacing: 14) {
                 PosterArt(url: media.coverURL, cornerRadius: 14)
                     .frame(width: 104, height: 156)
+                    .fixedSize()
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .strokeBorder(Color.vPurple.opacity(0.35), lineWidth: 1)
@@ -155,8 +173,10 @@ struct AnimeDetailView: View {
                             .lineLimit(1)
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 18)
             .padding(.bottom, 14)
         }
@@ -247,22 +267,11 @@ struct AnimeDetailView: View {
             }
             .buttonStyle(PrimaryGlowButtonStyle())
 
-            Menu {
-                ForEach(LibraryStatus.allCases) { status in
-                    Button {
-                        library.setStatus(status, for: media)
-                    } label: {
-                        Label(status.title, systemImage: status.systemImage)
-                    }
-                }
-                if library.status(for: media.uid) != nil {
-                    Divider()
-                    Button(role: .destructive) {
-                        library.setStatus(nil, for: media)
-                    } label: {
-                        Label("Remove from Library", systemImage: "trash")
-                    }
-                }
+            // A plain Button + confirmation dialog is used instead of a Menu here:
+            // Menus with flexible labels inside an HStack could stretch the row past the
+            // screen edge and make both buttons unreliable to tap on detail pages.
+            Button {
+                showLibraryOptions = true
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: library.status(for: media.uid)?.systemImage ?? "plus")
@@ -270,18 +279,11 @@ struct AnimeDetailView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.vLavender)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 13)
-                .frame(maxWidth: .infinity)
-                .background(Color.vSurface.opacity(0.95), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.vStrokeStrong, lineWidth: 1)
-                )
             }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityLabel("Library options")
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 18)
     }
 

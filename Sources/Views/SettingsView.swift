@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var downloads: DownloadManager
     @EnvironmentObject private var providers: ProviderStore
     @AppStorage("tmdbAPIKey") private var tmdbAPIKey = ""
+    @AppStorage("auroraEnabled") private var auroraEnabled = true
 
     @State private var showSupportedSites = false
     @State private var showProviders = false
@@ -17,7 +18,7 @@ struct SettingsView: View {
     @State private var tmdbMessageIsError = false
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -28,21 +29,23 @@ struct SettingsView: View {
                 VeyraBackground()
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        ScreenHeader(title: "Settings", subtitle: "Veyra \(appVersion)")
-
-                        VStack(alignment: .leading, spacing: 16) {
-                            downloadsCard
-                            libraryCard
-                            tmdbCard
-                            providersCard
-                            legalCard
-                            aboutCard
-                            creditsCard
-                        }
-                        .padding(.horizontal, 18)
+                    VStack(alignment: .leading, spacing: 16) {
+                        topHeader
+                        heroCard
+                        appearanceCard
+                        tmdbCard
+                        providersCard
+                        downloadsCard
+                        libraryCard
+                        legalCard
+                        aboutCard
+                        creditsCard
+                        bottomSignature
                     }
-                    .padding(.bottom, 28)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 36)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -92,67 +95,117 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Downloads
+    // MARK: - Header
 
-    private var downloadsCard: some View {
-        settingsCard(title: "Downloads", icon: "arrow.down.circle.fill") {
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(ByteCountFormatter.string(fromByteCount: downloads.totalBytesOnDisk, countStyle: .file))
-                        .font(.system(size: 19, weight: .black, design: .rounded))
-                        .foregroundStyle(Color.vText)
-                    Text("\(downloads.items.count) item\(downloads.items.count == 1 ? "" : "s")  •  \(downloads.activeCount) active")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.vTextSecondary)
-                }
-                Spacer(minLength: 0)
+    private var topHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Settings")
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.vText)
+                Text("Tune Veyra to your liking")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.vTextTertiary)
             }
-
-            Button(role: .destructive) {
-                confirmClearDownloads = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "trash")
-                    Text("Delete All Downloads")
-                }
-            }
-            .buttonStyle(DangerButtonStyle())
-            .disabled(downloads.items.isEmpty)
-            .opacity(downloads.items.isEmpty ? 0.45 : 1)
+            Spacer(minLength: 0)
+            Text("v\(appVersion)")
+                .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                .foregroundStyle(Color.vLavender)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 7)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(
+                    Capsule().strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.45), Color.white.opacity(0.08)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+                )
         }
     }
 
-    // MARK: - Library
+    // MARK: - Hero
 
-    private var libraryCard: some View {
-        settingsCard(title: "Library", icon: "rectangle.stack.fill") {
-            Text("\(library.entries.count) title\(library.entries.count == 1 ? "" : "s") in your library  •  \(library.continueWatching.count) in progress")
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(Color.vTextSecondary)
+    private var heroCard: some View {
+        GlowCard(padding: 18) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 14) {
+                    VeyraGlyph(size: 60)
 
-            Button {
-                confirmResetProgress = true
-            } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Veyra")
+                            .font(.system(size: 24, weight: .black, design: .rounded))
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [Color.white, Color.vLilac],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                        Text("Anime, movies & series in one deep-purple library.")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Color.vTextSecondary)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+
                 HStack(spacing: 8) {
-                    Image(systemName: "arrow.counterclockwise")
-                    Text("Reset Watch Progress")
+                    statTile(icon: "rectangle.stack.fill", value: "\(library.entries.count)", label: "Titles")
+                    statTile(icon: "arrow.down.circle.fill", value: "\(downloads.items.count)", label: "Downloads")
+                    statTile(icon: "square.stack.3d.up.fill", value: "\(providers.providers.count)", label: "Providers")
+                    statTile(icon: "film.fill", value: tmdbAPIKey.isEmpty ? "Off" : "On", label: "TMDB")
                 }
             }
-            .buttonStyle(SecondaryButtonStyle())
-            .disabled(library.progress.isEmpty)
-            .opacity(library.progress.isEmpty ? 0.45 : 1)
+        }
+    }
 
-            Button(role: .destructive) {
-                confirmClearLibrary = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "trash")
-                    Text("Clear Library & Progress")
+    private func statTile(icon: String, value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Color.vLilac)
+            Text(value)
+                .font(.system(size: 16, weight: .black, design: .rounded))
+                .foregroundStyle(Color.vText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.vTextTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+        )
+    }
+
+    // MARK: - Appearance
+
+    private var appearanceCard: some View {
+        settingsCard(title: "Appearance", icon: "sparkles") {
+            Toggle(isOn: $auroraEnabled) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Animated aurora shader")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                    Text("A slow, flowing violet glow rendered with a Metal shader behind the glass cards. Turn off for a static background.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.vTextSecondary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .buttonStyle(DangerButtonStyle())
-            .disabled(library.entries.isEmpty && library.progress.isEmpty)
-            .opacity((library.entries.isEmpty && library.progress.isEmpty) ? 0.45 : 1)
+            .tint(Color.vViolet)
         }
     }
 
@@ -190,11 +243,11 @@ struct SettingsView: View {
             .padding(.vertical, 11)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.vBackgroundLift.opacity(0.8))
+                    .fill(Color.white.opacity(0.06))
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color.vStrokeStrong, lineWidth: 1)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
             }
             .onChange(of: tmdbDraft) { _, _ in
                 tmdbMessage = nil
@@ -301,6 +354,70 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Downloads
+
+    private var downloadsCard: some View {
+        settingsCard(title: "Downloads", icon: "arrow.down.circle.fill") {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(ByteCountFormatter.string(fromByteCount: downloads.totalBytesOnDisk, countStyle: .file))
+                        .font(.system(size: 19, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                    Text("\(downloads.items.count) item\(downloads.items.count == 1 ? "" : "s")  •  \(downloads.activeCount) active")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.vTextSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            Button(role: .destructive) {
+                confirmClearDownloads = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "trash")
+                    Text("Delete All Downloads")
+                }
+            }
+            .buttonStyle(DangerButtonStyle())
+            .disabled(downloads.items.isEmpty)
+            .opacity(downloads.items.isEmpty ? 0.45 : 1)
+        }
+    }
+
+    // MARK: - Library
+
+    private var libraryCard: some View {
+        settingsCard(title: "Library", icon: "rectangle.stack.fill") {
+            Text("\(library.entries.count) title\(library.entries.count == 1 ? "" : "s") in your library  •  \(library.continueWatching.count) in progress")
+                .font(.system(size: 12.5, weight: .medium))
+                .foregroundStyle(Color.vTextSecondary)
+
+            Button {
+                confirmResetProgress = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.counterclockwise")
+                    Text("Reset Watch Progress")
+                }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(library.progress.isEmpty)
+            .opacity(library.progress.isEmpty ? 0.45 : 1)
+
+            Button(role: .destructive) {
+                confirmClearLibrary = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "trash")
+                    Text("Clear Library & Progress")
+                }
+            }
+            .buttonStyle(DangerButtonStyle())
+            .disabled(library.entries.isEmpty && library.progress.isEmpty)
+            .opacity((library.entries.isEmpty && library.progress.isEmpty) ? 0.45 : 1)
+        }
+    }
+
     // MARK: - Legal
 
     private var legalCard: some View {
@@ -364,10 +481,29 @@ struct SettingsView: View {
 
     private var creditsCard: some View {
         settingsCard(title: "Credits", icon: "heart.fill") {
-            creditRow(icon: "person.fill", title: "Created by", value: "@JohnThe3rd-naaep")
+            HStack(spacing: 12) {
+                VeyraGlyph(size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Created by @JohnThe3rd-naaep")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                    Text("Code, design, providers and everything in between.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.vTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+            )
+
             creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
             creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
-            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · AVKit · SafariServices")
+            creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · AVKit · SafariServices · Metal")
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
                 .font(.system(size: 10.5, weight: .medium))
@@ -415,19 +551,52 @@ struct SettingsView: View {
         }
     }
 
+    private var bottomSignature: some View {
+        VStack(spacing: 6) {
+            VeyraGlyph(size: 28)
+            Text("Veyra \(appVersion)")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.vTextSecondary)
+            Text("Created by @JohnThe3rd-naaep")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(Color.vLilac)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+    }
+
     // MARK: - Helpers
 
     private func settingsCard<Content: View>(title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
         GlowCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Image(systemName: icon)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Color.vLilac)
+                HStack(spacing: 9) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: 0x8B5CF6).opacity(0.65), Color(hex: 0x4C1D95).opacity(0.65)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 26, height: 26)
+                        Image(systemName: icon)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                    )
+
                     Text(title.uppercased())
                         .font(.system(size: 11, weight: .heavy, design: .rounded))
-                        .kerning(1.2)
-                        .foregroundStyle(Color.vTextSecondary)
+                        .kerning(1.4)
+                        .foregroundStyle(Color.vLavender.opacity(0.9))
+
+                    Spacer(minLength: 0)
                 }
                 content()
             }
@@ -440,7 +609,7 @@ struct SettingsView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .frame(width: 26, height: 26)
-                .background(Color.vPurple.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.vPurple.opacity(0.22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -461,7 +630,7 @@ struct SettingsView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(Color.vLilac)
                 .frame(width: 26, height: 26)
-                .background(Color.vPurple.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.vPurple.opacity(0.22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -524,7 +693,7 @@ struct SupportedSitesSheet: View {
                             HStack(spacing: 12) {
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(Color.vPurple.opacity(0.22))
+                                        .fill(Color.vPurple.opacity(0.25))
                                         .frame(width: 38, height: 38)
                                     Image(systemName: service.systemImage)
                                         .font(.system(size: 15, weight: .bold))
@@ -547,10 +716,10 @@ struct SupportedSitesSheet: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(12)
-                            .background(VGradient.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .strokeBorder(Color.vStroke, lineWidth: 1)
+                                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                             )
                         }
                     }

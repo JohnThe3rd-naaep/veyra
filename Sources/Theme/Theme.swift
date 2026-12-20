@@ -74,10 +74,12 @@ extension View {
 enum VeyraAppearance {
     @MainActor
     static func configure() {
+        // Glass tab bar: translucent ultra-thin dark blur with a violet tint.
         let tab = UITabBarAppearance()
-        tab.configureWithOpaqueBackground()
-        tab.backgroundColor = UIColor(Color.vBackgroundLift)
-        tab.shadowColor = UIColor(Color.vPurple.opacity(0.25))
+        tab.configureWithDefaultBackground()
+        tab.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        tab.backgroundColor = UIColor(red: 0.035, green: 0.02, blue: 0.075, alpha: 0.42)
+        tab.shadowColor = UIColor(Color.vPurple.opacity(0.30))
 
         let normal = UIColor(Color.vTextTertiary)
         let selected = UIColor(Color.vLilac)
@@ -102,6 +104,7 @@ enum VeyraAppearance {
         UITabBar.appearance().standardAppearance = tab
         UITabBar.appearance().scrollEdgeAppearance = tab
         UITabBar.appearance().unselectedItemTintColor = normal
+        UITabBar.appearance().isTranslucent = true
 
         let nav = UINavigationBarAppearance()
         nav.configureWithTransparentBackground()

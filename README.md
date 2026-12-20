@@ -4,6 +4,17 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
+> **Releases:** [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (latest — glass interface, animated aurora shader, new logo, redesigned Settings, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Both include `Veyra-unsigned.ipa`.
+
+### What's new in 0.5
+
+- **Glass interface** — cards, chips, buttons, icon buttons, score badges, the detail action row and the tab bar now use blurred ultra-thin materials with gradient specular borders and soft violet glow.
+- **Animated aurora Metal shader** — the app background is rendered by `Sources/Theme/Aurora.metal` (`[[stitchable]] veyraAurora`): three drifting violet glow blobs with shimmering ribbons, animated through SwiftUI's `TimelineView` + `.colorEffect`. Pauses automatically with Reduce Motion and can be switched off in Settings → Appearance → *Animated aurora shader*.
+- **New logo & app icon** — a glassy violet tile with a glowing gradient "V" mark (`VeyraGlyph` in-app, regenerated 1024px icon via `scripts/make-icon.ps1`), plus a new "VEYRA · STREAM LIBRARY" wordmark.
+- **Redesigned Settings tab** — glass hero card with the new glyph and live stat tiles (titles, downloads, providers, TMDB on/off), section cards with icon chips, the new Appearance toggle, and a Credits card + signature at the bottom crediting **@JohnThe3rd-naaep**.
+- **Series detail fixes** — the Library `Menu` that could stretch the action row past the screen edge and swallow taps was replaced by a normal glass button that opens a status dialog; detail content is width-constrained; backdrops use a new `BackdropImage` (real banner when present, blurred poster fallback otherwise) so banners are no longer stretched.
+- Versioning reset: the previous release is now **v0.1**; this release is **v0.5** (`MARKETING_VERSION 0.5.0`).
+
 Veyra is a legal front end:
 
 - **Anime metadata, artwork, search, seasonal charts, official links and recommendations** come from [AniList](https://anilist.co)'s public GraphQL API (no account or key needed).
@@ -30,12 +41,12 @@ Veyra is a legal front end:
   - Paste a direct `.mp4` / `.mov` / `.m4v` (play + download) or `.m3u8` (play only) link. Closing the player saves your position; finishing an episode rolls over to the next episode (or next season) and finishing a series/movie marks it Completed.
 - **Library** — All / Watching / Planned / Completed / Paused / Dropped filters, progress bars, long-press context menu to change status or remove.
 - **Downloads** — real background downloads via a `URLSession` background session: progress, pause/resume (with stale-task protection), retry, delete, clear completed, storage summary, offline playback from local files, tab-bar badge for active downloads. Episode downloads are tagged `S01E02`, movie downloads are labelled as movies.
-- **Settings** — storage management, reset watch progress, clear library, **Movies & Series (TMDB key)**, **Legal Providers manager** (add / edit / delete, JSON import & export, restore defaults), supported legal sites sheet, legal info, version details, and a **Credits** card at the bottom.
+- **Settings** — a glass hero card with live stat tiles (titles, downloads, providers, TMDB status), **Appearance** (animated aurora shader toggle), **Movies & Series (TMDB key)**, **Legal Providers manager** (add / edit / delete, JSON import & export, restore defaults), storage management, library actions, supported legal sites sheet, legal info, version details, and a **Credits** card + signature at the bottom.
 - **Credits** — shown at the bottom of Home and in Settings → Credits, crediting **@JohnThe3rd-naaep**, AniList, TMDB and the Apple frameworks used.
 
-**Design:** near-black `#05030A` base, violet-to-lilac glow gradients (`#6D28D9 → #8B5CF6 → #C084FC`), glowy primary buttons, rounded cards, dark translucent tab bar with lilac tint, custom app icon.
+**Design:** near-black `#05030A` base with an animated violet aurora shader, violet-to-lilac glow gradients (`#6D28D9 → #8B5CF6 → #C084FC`), frosted-glass cards and controls with specular gradient borders, glowy primary buttons, a translucent glass tab bar with lilac tint, and the new glass "V" logo / app icon.
 
-**Tech:** SwiftUI, iOS 17.0+, no third-party dependencies. Uses only AniList, TMDB, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
+**Tech:** SwiftUI + Metal shaders (`.colorEffect` / `TimelineView`), iOS 17.0+, no third-party dependencies. Uses only AniList, TMDB, `AVKit`, `SafariServices`, `UniformTypeIdentifiers`, and `URLSession`.
 
 ---
 
@@ -138,8 +149,9 @@ veyra/
 │  │  ├─ LinkInspector.swift       # Legal service registry + direct-media detection
 │  │  └─ ProviderStore.swift       # Legal providers: validation, URL building, JSON import/export, defaults
 │  ├─ Theme/
-│  │  ├─ Theme.swift               # Palette, gradients, glow modifier, UIKit appearance
-│  │  └─ Components.swift          # VeyraBackground, cards, chips, buttons, states, formatting
+│  │  ├─ Theme.swift               # Palette, gradients, glow modifier, glass UIKit appearance
+│  │  ├─ Aurora.metal              # Animated aurora shader ([[stitchable]] veyraAurora)
+│  │  └─ Components.swift          # Shader background, BackdropImage, VeyraGlyph, glass cards/chips/buttons, states, formatting
 │  ├─ Views/
 │  │  ├─ HomeView.swift            # Home rails (anime + movies + series) + HeroBanner + ContinueWatchingCard
 │  │  ├─ SearchView.swift          # Catalog search (All/Anime/Movies/Series) + mode picker
@@ -168,7 +180,12 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**. Download it straight from there and sign it (see below).
+Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
+
+- **v0.5 (latest):** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
+- **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
+
+Download the IPA straight from there and sign it (see below).
 
 ### Option A — GitHub Actions (no Mac needed)
 
@@ -224,6 +241,8 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 ## Customising
 
 - **Colors / glow:** `Sources/Theme/Theme.swift` (`Color.v*` and `VGradient`).
+- **Aurora shader:** edit `Sources/Theme/Aurora.metal` (colours, blob sizes, speed); users can disable the animation in Settings → Appearance.
+- **Glass cards / logo:** `Sources/Theme/Components.swift` (`GlowCard`, `Chip`, `CircleIconButton`, button styles, `VeyraGlyph` / `VMarkShape`, `BackdropImage`).
 - **App name / bundle ID / version:** `project.yml` (`CFBundleDisplayName`, `PRODUCT_BUNDLE_IDENTIFIER`, `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`), plus the name in `scripts/build-unsigned-ipa.sh` and `.github/workflows/build-ipa.yml` if you rename the target.
 - **App icon:** `powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1` (Windows), or replace `Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` with your own 1024×1024 PNG.
 - **Supported legal sites:** edit `LinkInspector.legalServices` in `Sources/Services/LinkInspector.swift`.
@@ -260,7 +279,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 
 ## Credits
 
-- **Created by [@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**
+- **Created by [@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)** — code, design, logo, providers and everything in between.
 - **Anime metadata & artwork:** [AniList](https://anilist.co) — thank you for the public GraphQL API.
 - **Movie & series metadata & artwork:** [TMDB](https://www.themoviedb.org) — *This product uses the TMDB API but is not endorsed or certified by TMDB.*
 - **Built with:** SwiftUI, AVKit, SafariServices, UniformTypeIdentifiers and URLSession (Apple).
