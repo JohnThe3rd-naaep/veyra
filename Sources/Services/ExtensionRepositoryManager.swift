@@ -175,6 +175,7 @@ private struct FetchedRepository {
     let author: String?
     let version: Int?
     let extensions: [ExtensionManifest]
+    let catalogueOnly: Bool = false
 }
 
 // MARK: - ExtensionRepositoryManager
@@ -251,7 +252,8 @@ final class ExtensionRepositoryManager: ObservableObject {
             lastRefreshedAt: Date(),
             isEnabled: true,
             formatVersion: fetched.version,
-            extensions: fetched.extensions
+            extensions: fetched.extensions,
+            catalogueOnly: fetched.catalogueOnly
         )
         repositories.append(repository)
         repositories.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -277,6 +279,7 @@ final class ExtensionRepositoryManager: ObservableObject {
         repositories[index].author = fetched.author
         repositories[index].formatVersion = fetched.version
         repositories[index].extensions = fetched.extensions
+        repositories[index].catalogueOnly = fetched.catalogueOnly
         repositories[index].lastRefreshedAt = Date()
         save()
         return repositories[index]
@@ -315,6 +318,21 @@ final class ExtensionRepositoryManager: ObservableObject {
 
     private func fetchRepository(from url: URL) async throws -> FetchedRepository {
         let data = try await fetchData(from: url, maxBytes: Self.maxRepositoryBytes)
+
+        // Mangayomi's anime_index.json is a catalogue of app-specific executable
+        // extensions, not Veyra's declarative repository format. Recognise and
+        // retain the repository without importing or executing those sources.
+        if url.lastPathComponent.lowercased() == "anime_index.json",
+           (try? JSONSerialization.jsonObject(with: data)) is [Any] {
+            return FetchedRepository(
+                name: "Mangayomi Anime Catalogue",
+                description: "Recognised external anime catalogue. Its extension scripts use a different runtime and are not installable in Veyra.",
+                author: "m2k3a",
+                version: nil,
+                extensions: [],
+                catalogueOnly: true
+            )
+        }
 
         let dto: RepositoryManifestDTO
         do {
