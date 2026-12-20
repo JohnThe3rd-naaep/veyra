@@ -196,7 +196,14 @@ extension Media {
             tmdbFormat: format,
             tmdbSeasons: seasons,
             tmdbRecommendations: recommendations,
-            tmdbExternalLinks: externalLinks
+            tmdbExternalLinks: externalLinks,
+            archiveIdentifier: nil,
+            archiveTitle: nil,
+            archiveOverview: nil,
+            archiveYear: nil,
+            archiveCreator: nil,
+            archiveLicenseURL: nil,
+            archiveFiles: nil
         )
     }
 }

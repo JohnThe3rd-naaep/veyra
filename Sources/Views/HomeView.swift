@@ -18,6 +18,9 @@ final class HomeViewModel: ObservableObject {
     @Published var topSeries: [Media] = []
     @Published var tmdbMessage: String?
 
+    // Free catalog (Internet Archive — public domain & Creative Commons)
+    @Published var freeFilms: [Media] = []
+
     private var lastKey: String?
     private var hasLoaded = false
 
@@ -96,6 +99,14 @@ final class HomeViewModel: ObservableObject {
                     tmdbMessage = error.localizedDescription
                 }
             }
+        }
+
+        // Free catalog (Internet Archive, key-free). Failures are silent: the rail just hides.
+        do {
+            let archivePage = try await ArchiveService.shared.fetchFreeFilms(page: 1, rows: 20)
+            freeFilms = archivePage.items
+        } catch {
+            freeFilms = []
         }
 
         if !Task.isCancelled {
@@ -206,6 +217,14 @@ struct HomeView: View {
                 tmdbPromoCard
             }
 
+            if !viewModel.freeFilms.isEmpty {
+                rail(
+                    title: "Free Public Domain Films",
+                    subtitle: "Legal free streams & downloads from the Internet Archive",
+                    items: viewModel.freeFilms
+                )
+            }
+
             if !viewModel.trendingMovies.isEmpty {
                 rail(title: "Popular Movies", subtitle: "Trending films from TMDB", items: viewModel.trendingMovies)
             }
@@ -295,7 +314,7 @@ struct HomeView: View {
                         .foregroundStyle(Color.vText)
                 }
 
-                Text("Anime works out of the box. Add your free TMDB API key in Settings to unlock movie and TV series rails, search, details and season-aware episode tracking alongside anime.")
+                Text("Anime and the free public-domain films below work out of the box. Add your free TMDB API key in Settings to also unlock new-release movie and TV series rails, search, details and season-aware episode tracking.")
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Color.vTextSecondary)
                     .lineSpacing(3)

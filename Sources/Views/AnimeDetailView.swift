@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct AnimeDetailView: View {
     @Environment(\.dismiss) private var dismiss
@@ -17,6 +18,7 @@ struct AnimeDetailView: View {
     @State private var pendingPlayback: PlaybackRequest?
     @State private var playback: PlaybackRequest?
     @State private var showLibraryOptions = false
+    @State private var queuedArchiveFiles = Set<String>()
 
     init(media: Media) {
         _media = State(initialValue: media)
@@ -39,6 +41,7 @@ struct AnimeDetailView: View {
                     descriptionSection
                     watchSection
                     providersSection
+                    archiveSection
                     episodesSection
                     moreLikeThis
                     footerNote
@@ -351,6 +354,13 @@ struct AnimeDetailView: View {
                 .buttonStyle(.plain)
             }
 
+            if let creator = media.archiveCreator, !creator.isEmpty {
+                Text("Creator  •  \(creator)")
+                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.vTextTertiary)
+                    .padding(.top, 2)
+            }
+
             if !media.studioNames.isEmpty {
                 Text("Studio  •  \(media.studioNames.joined(separator: ", "))")
                     .font(.system(size: 11.5, weight: .semibold, design: .rounded))
@@ -359,6 +369,162 @@ struct AnimeDetailView: View {
             }
         }
         .padding(.horizontal, 18)
+    }
+
+    // MARK: - Free catalog (Internet Archive)
+
+    @ViewBuilder
+    private var archiveSection: some View {
+        if media.sourceKey == "archive" {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeader(
+                    title: "Free Streams & Downloads",
+                    subtitle: "Public-domain / Creative Commons files hosted by the Internet Archive"
+                )
+
+                if let files = media.archiveFiles, !files.isEmpty {
+                    VStack(spacing: 8) {
+                        ForEach(files) { file in
+                            archiveFileRow(file)
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                } else if isLoadingDetail {
+                    LoadingIndicator(label: "Loading free files…")
+                } else {
+                    Text("No directly playable MP4 files were listed for this item. Open the Internet Archive page under Where to Watch to view it there.")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.vTextTertiary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 18)
+                }
+
+                if let licenseText = media.archiveLicenseText {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 10, weight: .bold))
+                        Text("\(licenseText)  •  Free to stream and download")
+                            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundStyle(Color.vSuccess)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Color.vSuccess.opacity(0.12), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.vSuccess.opacity(0.3), lineWidth: 1))
+                    .padding(.horizontal, 18)
+                }
+            }
+        }
+    }
+
+    private func archiveFileRow(_ file: ArchiveFile) -> some View {
+        let url = media.archiveFileURL(for: file)
+        let isQueued = queuedArchiveFiles.contains(file.name)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.vPurple.opacity(0.22))
+                        .frame(width: 38, height: 38)
+                    Image(systemName: "film.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color.vLilac)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(file.qualityText)
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(Color.vText)
+                        .lineLimit(1)
+                    Text(file.name)
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Color.vTextTertiary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    HStack(spacing: 5) {
+                        if let duration = file.durationText {
+                            Text(duration)
+                        }
+                        if file.durationText != nil && file.sizeText != nil {
+                            Text("•")
+                        }
+                        if let size = file.sizeText {
+                            Text(size)
+                        }
+                    }
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color.vTextSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    if let url = url {
+                        playArchiveFile(file, url: url)
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Play Free")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
+                .buttonStyle(PrimaryGlowButtonStyle())
+                .disabled(url == nil)
+                .opacity(url == nil ? 0.45 : 1)
+
+                Button {
+                    if let url = url {
+                        downloadArchiveFile(file, url: url)
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: isQueued ? "checkmark.circle.fill" : "arrow.down.circle.fill")
+                        Text(isQueued ? "In Downloads" : "Download")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(url == nil || isQueued)
+                .opacity((url == nil || isQueued) ? 0.55 : 1)
+            }
+        }
+        .padding(12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+        )
+    }
+
+    private func playArchiveFile(_ file: ArchiveFile, url: URL) {
+        playback = PlaybackRequest(
+            title: media.displayTitle,
+            subtitle: "Free stream  •  \(file.qualityText)",
+            url: url,
+            isLocal: false,
+            media: media,
+            episode: 0,
+            season: nil
+        )
+    }
+
+    private func downloadArchiveFile(_ file: ArchiveFile, url: URL) {
+        downloads.enqueue(
+            media: media,
+            remoteURL: url,
+            episodeNumber: 0,
+            episodeTitle: file.qualityText,
+            seasonNumber: nil,
+            isMovie: true
+        )
+        queuedArchiveFiles.insert(file.name)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
     // MARK: - Where to watch (official links)
@@ -808,7 +974,36 @@ struct AnimeDetailView: View {
 
     private func loadDetailIfNeeded(force: Bool = false) async {
         let usesTMDB = media.sourceKey == "tmdb"
+        let usesArchive = media.sourceKey == "archive"
         if !force && didAttemptDetail { return }
+
+        // Free catalog: fetch the Internet Archive metadata + playable files once.
+        if usesArchive {
+            if !force && !media.needsArchiveDetail {
+                didAttemptDetail = true
+                isLoadingDetail = false
+                return
+            }
+            let identifier = media.archiveIdentifier ?? ""
+            guard !identifier.isEmpty else { return }
+            didAttemptDetail = true
+            isLoadingDetail = true
+            detailError = nil
+            do {
+                let full = try await ArchiveService.shared.fetchDetail(identifier: identifier)
+                media = full
+                isLoadingDetail = false
+            } catch {
+                if Task.isCancelled {
+                    didAttemptDetail = false
+                    isLoadingDetail = false
+                    return
+                }
+                detailError = error.localizedDescription
+                isLoadingDetail = false
+            }
+            return
+        }
 
         if usesTMDB {
             if tmdbAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

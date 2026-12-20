@@ -4,7 +4,18 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (latest — launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+> **Releases:** [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (latest — free public-domain & Creative Commons film catalog from the Internet Archive) · [v0.6](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6) (launch screen with Discord panel + credits) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (glass interface, aurora shader, new logo, Settings redesign, series detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-unsigned.ipa`.
+
+### What's new in 0.7
+
+- **Legal free catalog (Internet Archive)** — `Sources/Services/ArchiveService.swift` uses the key-free Internet Archive APIs:
+  - `advancedsearch.php` for feature films filtered to `licenseurl:*publicdomain*` or `licenseurl:*creativecommons*`, sorted by downloads.
+  - `metadata/{identifier}` for full item details and its list of playable video files (`.mp4` / `.m4v` / `.mov`, h.264 derivatives first).
+- **Home** — new rail **Free Public Domain Films** ("Legal free streams & downloads from the Internet Archive") that loads without any API key.
+- **Search** — new **Free** filter chip, and the **All** filter now mixes free films alongside AniList anime and TMDB titles (three-way interleave). Example searches: *His Girl Friday*, *Carnival of Souls*, *Reefer Madness*.
+- **Detail page** — archive items get a **Free Streams & Downloads** section: each playable file shows quality, duration and size with **Play Free** (built-in player, progress tracked as a movie) and **Download** (background download manager, tagged as a movie). A license badge shows Public Domain / CC0 / Creative Commons; Where to Watch links to the archive.org item page and license.
+- **Free** results are strictly limited to items whose Archive metadata carries a public-domain or Creative Commons license URL, and only direct files hosted by archive.org are played/downloaded.
+- Version bumped to `0.7.0`.
 
 ### What's new in 0.6
 
@@ -26,6 +37,7 @@ Veyra is a legal front end:
 
 - **Anime metadata, artwork, search, seasonal charts, official links and recommendations** come from [AniList](https://anilist.co)'s public GraphQL API (no account or key needed).
 - **Movies & TV series metadata, artwork, search, trending rails, seasons and recommendations** come from [TMDB](https://www.themoviedb.org). Movies and series require **your own free TMDB API key** (or Read Access Token), pasted in Settings → Movies & Series and stored only on your device.
+- **Free catalog:** public-domain and Creative Commons films from the [Internet Archive](https://archive.org) (no key needed) — streamed and downloaded directly from archive.org inside Veyra.
 - **Legal streaming sites** (Crunchyroll, Netflix, HIDIVE, Prime Video, Disney+, Hulu, Max, Tubi, Pluto TV, RetroCrush, YouTube, Bilibili, iQIYI, Anime Onegai, ADN) are recognised when you paste a link and opened in an in-app browser, where you watch with your own account. Add your own legal sites as **Legal Providers**.
 - **Direct links** you're allowed to use — your own Jellyfin/Plex/nginx server, a public-domain or Creative Commons file, etc. — can be played with the built-in player and downloaded for offline viewing.
 - It **does not** scrape streaming sites, load scraper extensions, extract streams from third-party pages, bypass DRM, or rip videos from streaming services.
@@ -38,8 +50,8 @@ Veyra is a legal front end:
 
 **Tabs:** Home · Search · Library · Downloads · Settings
 
-- **Home** — hero banner, Continue Watching, Trending Anime, Popular Movies, Popular Series, seasonal anime, Top Rated Movies, All-Time Popular Anime, Top Rated Series, Top Rated Anime. Pull-to-refresh, skeleton loading. If no TMDB key is set, a card explains how to unlock movies & series.
-- **Search** — debounced search with type filters **All / Anime / Movies / Series**, genre chips for anime, infinite scroll, and an **Open a Link** mode (legal streaming sites + direct links) in the same tab. In the **All** view, anime comes from AniList and movies/series from TMDB, interleaved; TMDB anime entries (Japanese + Animation) are skipped there so titles aren't duplicated.
+- **Home** — hero banner, Continue Watching, Trending Anime, Free Public Domain Films (Internet Archive), Popular Movies, Popular Series, seasonal anime, Top Rated Movies, All-Time Popular Anime, Top Rated Series, Top Rated Anime. Pull-to-refresh, skeleton loading. If no TMDB key is set, a card explains how to unlock movies & series.
+- **Search** — debounced search with type filters **All / Anime / Movies / Series / Free**, genre chips for anime, infinite scroll, and an **Open a Link** mode (legal streaming sites + direct links) in the same tab. In the **All** view, anime comes from AniList, movies/series from TMDB and free films from the Internet Archive, interleaved; TMDB anime entries (Japanese + Animation) are skipped there so titles aren't duplicated.
 - **Detail page** — works for anime, movies and series: banner + poster, stats, airing countdown (anime), runtime (movies), expandable synopsis, Library status menu, Where to Watch (official links from AniList / TMDB), **Find on Your Providers**, Streams & Downloads, official anime episode links, More Like This.
 - **Watch / Download sheet** —
   - Anime: episode picker.
@@ -88,6 +100,24 @@ Open it from the **Open Link** pill on Home or the **Search → Open a Link** to
 | Direct `.m3u8` (HLS) link | **Play Now** only — HLS is a playlist of segments, not one file, so it is not saved to Downloads. |
 
 The same direct-link rules apply in the detail page's **Watch / Download** sheet (anime episodes, series seasons/episodes, or movies), where playback updates your progress and Continue Watching row.
+
+---
+
+## Free catalog (Internet Archive)
+
+No API key is needed. `ArchiveService` queries two public Internet Archive endpoints:
+
+- **Search** (`https://archive.org/advancedsearch.php`): `collection:feature_films AND mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)`, sorted by downloads. The **Free** search filter adds your text term to `mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)` (Lucene characters are stripped from the input).
+- **Detail** (`https://archive.org/metadata/{identifier}`): resolves the title's metadata (title, description, year, creator, subjects, license URL) and its playable files — direct `.mp4` / `.m4v` / `.mov` files hosted on archive.org, with h.264 derivatives first.
+
+What you get in the app:
+
+- **Home → Free Public Domain Films** rail (loads automatically; hides silently if the Archive is unreachable).
+- **Search → Free** filter (empty query shows the most-downloaded free films; typing searches titles/descriptions).
+- **Detail page → Free Streams & Downloads**: per-file quality / duration / size, **Play Free** (built-in player, tracked as a movie in Library/Continue Watching) and **Download** (background downloads, tagged as a movie), plus a license badge (Public Domain / CC0 / Creative Commons) and archive.org / license links under Where to Watch.
+- Poster images come from `https://archive.org/services/img/{identifier}`; items without a thumbnail show the standard gradient placeholder and a blurred-poster backdrop.
+
+Only items carrying a public-domain or Creative Commons `licenseurl` are shown, and playback/downloads only ever use the direct archive.org file URLs listed for that item. Titles/quality depend on what the Archive holds — try *His Girl Friday*, *Carnival of Souls*, *Reefer Madness* or *House on Haunted Hill*.
 
 ---
 
@@ -170,6 +200,7 @@ veyra/
 │  ├─ Services/
 │  │  ├─ AniListService.swift      # Anime GraphQL queries (trending, seasonal, popular, top rated, search, detail)
 │  │  ├─ TMDBService.swift         # Movies & series (v3 key or v4 token): trending, popular, top rated, search, detail
+│  │  ├─ ArchiveService.swift      # Free catalog: Internet Archive public-domain/CC search, metadata & playable files
 │  │  ├─ LibraryStore.swift        # JSON-persisted library + watch progress (season-aware rollover, movie tracking)
 │  │  ├─ DownloadManager.swift     # Background URLSession download manager (singleton)
 │  │  ├─ LinkInspector.swift       # Legal service registry + direct-media detection
@@ -209,7 +240,8 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-unsigned.ipa`**:
 
-- **v0.6 (latest):** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
+- **v0.7 (latest):** free public-domain & Creative Commons film catalog from the Internet Archive — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
+- **v0.6:** launch screen with Discord panel + credits, Community settings — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.6)
 - **v0.5:** glass interface, aurora shader, new logo, redesigned Settings, series detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
 - **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
 
@@ -312,6 +344,7 @@ On iOS 16+ you may need to enable **Developer Mode** (Settings → Privacy & Sec
 - **Thank you to JohnThe3rd 💗**
 - **Anime metadata & artwork:** [AniList](https://anilist.co) — thank you for the public GraphQL API.
 - **Movie & series metadata & artwork:** [TMDB](https://www.themoviedb.org) — *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+- **Free public-domain & Creative Commons films:** [Internet Archive](https://archive.org) — thank you for keeping public-domain and openly licensed film accessible.
 - **Built with:** SwiftUI, AVKit, SafariServices, UniformTypeIdentifiers and URLSession (Apple).
 - **Icons:** SF Symbols (Apple).
 

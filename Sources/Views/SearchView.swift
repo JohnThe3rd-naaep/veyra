@@ -5,6 +5,7 @@ enum CatalogFilter: String, CaseIterable, Identifiable {
     case anime = "Anime"
     case movies = "Movies"
     case series = "Series"
+    case free = "Free"
 
     var id: String { rawValue }
 
@@ -14,6 +15,7 @@ enum CatalogFilter: String, CaseIterable, Identifiable {
         case .anime: return "sparkles.tv.fill"
         case .movies: return "film.fill"
         case .series: return "tv.fill"
+        case .free: return "archivebox.fill"
         }
     }
 }
@@ -132,6 +134,10 @@ final class SearchViewModel: ObservableObject {
             }
             return PageOutcome(items: result.items, hasNext: result.hasNext, needsTMDBKey: false)
 
+        case .free:
+            let result = try await ArchiveService.shared.searchFreeFilms(query: currentQuery, page: page, rows: perPage)
+            return PageOutcome(items: result.items, hasNext: result.hasNext, needsTMDBKey: false)
+
         case .all:
             var animeItems: [Media] = []
             var animeHasNext = false
@@ -163,13 +169,26 @@ final class SearchViewModel: ObservableObject {
                 }
             }
 
-            if animeItems.isEmpty && tmdbItems.isEmpty {
+            // Free catalog: public-domain / Creative Commons films from the Internet Archive.
+            var archiveItems: [Media] = []
+            var archiveHasNext = false
+            do {
+                let result = try await ArchiveService.shared.searchFreeFilms(query: currentQuery, page: page, rows: perPage)
+                archiveItems = result.items
+                archiveHasNext = result.hasNext
+            } catch {
+                archiveItems = []
+            }
+
+            if animeItems.isEmpty && tmdbItems.isEmpty && archiveItems.isEmpty {
                 if let tmdbError = tmdbError { throw tmdbError }
                 if let animeError = animeError { throw animeError }
             }
 
-            let merged = interleave(animeItems, tmdbItems)
-            return PageOutcome(items: merged, hasNext: animeHasNext || tmdbHasNext, needsTMDBKey: false)
+            // Spread the three catalogs evenly: [anime, tmdb, anime, tmdb, …] interleaved with free films.
+            let merged = interleave(interleave(animeItems, tmdbItems), archiveItems)
+            let hasMore = animeHasNext || tmdbHasNext || archiveHasNext
+            return PageOutcome(items: merged, hasNext: hasMore, needsTMDBKey: false)
         }
     }
 
@@ -367,10 +386,11 @@ struct SearchView: View {
 
     private var searchPrompt: String {
         switch selectedFilter {
-        case .all: return "Search anime, movies & series"
+        case .all: return "Search anime, movies, series & free films"
         case .anime: return "Search anime, e.g. Frieren"
         case .movies: return "Search movies, e.g. Inception"
         case .series: return "Search series, e.g. Breaking Bad"
+        case .free: return "Search free films, e.g. His Girl Friday"
         }
     }
 
@@ -487,6 +507,8 @@ struct SearchView: View {
             return "Try a different movie title."
         case .series:
             return "Try a different series title."
+        case .free:
+            return "Try another title. Free results are public-domain and Creative Commons films from the Internet Archive."
         case .all:
             return "Try a different title. " + (trimmedKey.isEmpty ? "Add a TMDB key in Settings to search movies and series too." : "Check the spelling or try another search.")
         }
@@ -496,7 +518,7 @@ struct SearchView: View {
         if debouncedQuery.isEmpty {
             switch selectedFilter {
             case .all:
-                return trimmedKey.isEmpty ? "POPULAR ANIME" : "TRENDING ACROSS ANIME, MOVIES & SERIES"
+                return trimmedKey.isEmpty ? "POPULAR ANIME & FREE FILMS" : "TRENDING ACROSS ANIME, MOVIES, SERIES & FREE FILMS"
             case .anime:
                 if let genre = selectedGenre {
                     return "POPULAR \(genre.uppercased()) ANIME"
@@ -506,6 +528,8 @@ struct SearchView: View {
                 return "POPULAR MOVIES"
             case .series:
                 return "POPULAR SERIES"
+            case .free:
+                return "FREE PUBLIC DOMAIN & CREATIVE COMMONS FILMS"
             }
         }
         return "RESULTS"

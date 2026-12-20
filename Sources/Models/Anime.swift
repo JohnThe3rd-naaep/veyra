@@ -49,6 +49,52 @@ struct Media: Codable, Hashable, Identifiable {
     let tmdbSeasons: [SeasonInfo]?
     let tmdbRecommendations: [Media]?
     let tmdbExternalLinks: [ExternalLink]?
+
+    // Internet Archive / free catalog fields (nil for AniList & TMDB titles)
+    let archiveIdentifier: String?
+    let archiveTitle: String?
+    let archiveOverview: String?
+    let archiveYear: Int?
+    let archiveCreator: String?
+    let archiveLicenseURL: String?
+    let archiveFiles: [ArchiveFile]?
+}
+
+/// A directly playable / downloadable file listed by the Internet Archive for an item.
+struct ArchiveFile: Codable, Hashable, Identifiable {
+    let name: String
+    let format: String?
+    let sizeBytes: Int64?
+    let lengthSeconds: Double?
+    let height: Int?
+
+    var id: String { name }
+
+    var sizeText: String? {
+        guard let size = sizeBytes, size > 0 else { return nil }
+        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    }
+
+    var durationText: String? {
+        guard let seconds = lengthSeconds, seconds.isFinite, seconds > 0 else { return nil }
+        return formatClock(seconds)
+    }
+
+    var qualityText: String {
+        var parts: [String] = []
+        if let height = height, height > 0 {
+            parts.append(height >= 720 ? "\(height)p HD" : "\(height)p")
+        }
+        if let format = format, !format.isEmpty, !format.localizedCaseInsensitiveContains("mpeg4") {
+            parts.append(format)
+        } else if parts.isEmpty, let format = format, !format.isEmpty {
+            parts.append(format)
+        }
+        if parts.isEmpty {
+            parts.append("MP4")
+        }
+        return parts.joined(separator: " · ")
+    }
 }
 
 enum TitleKind: String, Codable {
@@ -156,9 +202,12 @@ extension Media {
     var isMovie: Bool { kindValue == .movie }
     var isSeries: Bool { kindValue == .series }
 
-    /// Stable catalog key that can't collide between AniList and TMDB ids.
+    /// Stable catalog key that can't collide between AniList, TMDB and Internet Archive ids.
     var uid: String {
-        "\(sourceKey):\(kindValue.rawValue):\(id)"
+        if sourceKey == "archive", let archiveIdentifier = archiveIdentifier, !archiveIdentifier.isEmpty {
+            return "archive:\(archiveIdentifier)"
+        }
+        return "\(sourceKey):\(kindValue.rawValue):\(id)"
     }
 
     /// True for TMDB entries that look like anime (Japanese + Animation) and would duplicate an AniList result.
@@ -172,6 +221,7 @@ extension Media {
 
     var displayTitle: String {
         if let tmdbTitle = tmdbTitle, !tmdbTitle.isEmpty { return tmdbTitle }
+        if let archiveTitle = archiveTitle, !archiveTitle.isEmpty { return archiveTitle }
         if let english = title?.english, !english.isEmpty { return english }
         if let romaji = title?.romaji, !romaji.isEmpty { return romaji }
         if let native = title?.native, !native.isEmpty { return native }
@@ -203,7 +253,7 @@ extension Media {
     // MARK: Stats
 
     var year: Int? {
-        seasonYear ?? tmdbYear
+        seasonYear ?? tmdbYear ?? archiveYear
     }
 
     var scoreText: String? {
@@ -245,6 +295,16 @@ extension Media {
     }
 
     var formatText: String {
+        if sourceKey == "archive" {
+            let license = (archiveLicenseURL ?? "").lowercased()
+            if license.contains("publicdomain") {
+                return "Public Domain"
+            }
+            if license.contains("creativecommons") {
+                return "Creative Commons"
+            }
+            return "Free Film"
+        }
         if let tmdbFormat = tmdbFormat, !tmdbFormat.isEmpty {
             return tmdbFormat
         }
@@ -262,6 +322,9 @@ extension Media {
     }
 
     var statusText: String {
+        if sourceKey == "archive" {
+            return "Free to stream"
+        }
         if let tmdbStatus = tmdbStatus, !tmdbStatus.isEmpty {
             return tmdbStatus
         }
@@ -305,11 +368,21 @@ extension Media {
         if let overview = tmdbOverview?.trimmingCharacters(in: .whitespacesAndNewlines), !overview.isEmpty {
             return overview
         }
+        if let raw = archiveOverview, !raw.isEmpty {
+            let cleaned = Media.plainText(fromHTML: raw)
+            if !cleaned.isEmpty { return cleaned }
+        }
         guard let description = description, !description.isEmpty else {
             return "No synopsis available."
         }
-        var text = description
-        let lineBreaks = ["<br>", "<br/>", "<br />", "<br />\n"]
+        let cleaned = Media.plainText(fromHTML: description)
+        return cleaned.isEmpty ? "No synopsis available." : cleaned
+    }
+
+    /// Strips HTML tags / entities from AniList and Internet Archive descriptions.
+    static func plainText(fromHTML raw: String) -> String {
+        var text = raw
+        let lineBreaks = ["<br>", "<br/>", "<br />", "<br />\n", "<br/>\n", "<p>", "</p>"]
         for token in lineBreaks {
             text = text.replacingOccurrences(of: token, with: "\n")
         }
@@ -332,9 +405,9 @@ extension Media {
         }
 
         // Collapse runs of blank lines left behind by stripped tags.
+        text = text.replacingOccurrences(of: "[ \t]{2,}", with: " ", options: .regularExpression)
         text = text.replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "No synopsis available." : trimmed
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     // MARK: Anime-specific extras
@@ -366,12 +439,48 @@ extension Media {
     // MARK: Links & recommendations
 
     var sortedExternalLinks: [ExternalLink] {
-        let combined = (externalLinks ?? []) + (tmdbExternalLinks ?? [])
+        var combined = (externalLinks ?? []) + (tmdbExternalLinks ?? [])
+        if sourceKey == "archive", let identifier = archiveIdentifier, !identifier.isEmpty {
+            combined.append(ExternalLink(id: 9001, url: "https://archive.org/details/\(identifier)", site: "Internet Archive", type: "INFO"))
+            if let license = archiveLicenseURL, !license.isEmpty {
+                combined.append(ExternalLink(id: 9002, url: license, site: "License", type: "INFO"))
+            }
+        }
         return combined.filter { $0.url != nil }.sorted { lhs, rhs in
             let l = lhs.type == "STREAMING" ? 0 : 1
             let r = rhs.type == "STREAMING" ? 0 : 1
             return l < r
         }
+    }
+
+    // MARK: Internet Archive helpers
+
+    /// TMDB list/search responses only carry partial data; detail screens fetch the rest once.
+    var needsArchiveDetail: Bool {
+        sourceKey == "archive" && archiveFiles == nil
+    }
+
+    var archiveLicenseText: String? {
+        guard sourceKey == "archive", let raw = archiveLicenseURL?.lowercased(), !raw.isEmpty else { return nil }
+        if raw.contains("publicdomain/zero") {
+            return "CC0 · Public Domain"
+        }
+        if raw.contains("publicdomain") {
+            return "Public Domain"
+        }
+        if raw.contains("creativecommons") {
+            return "Creative Commons license"
+        }
+        return nil
+    }
+
+    func archiveFileURL(for file: ArchiveFile) -> URL? {
+        guard let identifier = archiveIdentifier, !identifier.isEmpty,
+              let encodedID = identifier.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let encodedName = file.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else {
+            return nil
+        }
+        return URL(string: "https://archive.org/download/\(encodedID)/\(encodedName)")
     }
 
     var recommendedMedia: [Media] {

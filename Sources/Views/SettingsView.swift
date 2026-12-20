@@ -24,7 +24,7 @@ struct SettingsView: View {
     @State private var showLaunchPreview = false
 
     private var appVersion: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.6"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.7"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(version) (\(build))"
     }
@@ -601,6 +601,11 @@ struct SettingsView: View {
                 text: "TMDB, with your own free API key stored on this device."
             )
             bulletRow(
+                icon: "archivebox.fill",
+                title: "Free catalog",
+                text: "Public-domain and Creative Commons films from the Internet Archive — stream or download them right inside Veyra, no key needed."
+            )
+            bulletRow(
                 icon: "safari.fill",
                 title: "Legal streaming sites",
                 text: "Pasted links to supported services open in Veyra's in-app browser, where you watch with your own account."
@@ -666,6 +671,7 @@ struct SettingsView: View {
             creditRow(icon: "paintbrush.fill", title: "Design", value: "Kyuuuz 💗")
             creditRow(icon: "sparkles", title: "Anime metadata & artwork", value: "AniList")
             creditRow(icon: "film.fill", title: "Movie & series metadata & artwork", value: "TMDB")
+            creditRow(icon: "archivebox.fill", title: "Free public-domain & CC films", value: "Internet Archive")
             creditRow(icon: "hammer.fill", title: "Built with", value: "SwiftUI · Metal · AVKit · SafariServices")
 
             Text("This product uses the TMDB API but is not endorsed or certified by TMDB. Thank you to AniList and TMDB for their public APIs.")
