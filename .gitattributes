@@ -1,0 +1,10 @@
+# Keep LF line endings everywhere so shell scripts, YAML and Swift sources work on macOS/Linux/Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ipa binary
+*.xcassets binary

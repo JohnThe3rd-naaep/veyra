@@ -1,0 +1,15 @@
+# Xcode / XcodeGen generated files
+Violet.xcodeproj/
+Support/Info.plist
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+
+# Build output
+*.ipa
+Payload/
+xcodebuild.log
+
+# macOS
+.DS_Store
