@@ -4,47 +4,22 @@ A deep-purple, black-glow streaming library for iPhone — **anime, movies and T
 
 Created by **[@JohnThe3rd-naaep](https://github.com/JohnThe3rd-naaep)**.
 
-> **Releases:** [v0.9](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9) (latest — in-app update prompt + Settings scrolling fix) · [v0.7](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7) (consolidated update since 0.5) · [v0.5](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5) (new logo, Settings redesign, detail fixes) · [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) (initial release). Every release includes `Veyra-<version>.ipa` named after its release number (for example `Veyra-0.9.ipa`).
+> **Release:** [v0.1](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) — the initial release, containing everything in the app. Download `Veyra-0.1.ipa` from the release page.
 >
-> **Versioning:** release numbers go up by **0.2** from 0.1 — 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 → 1.3 … — and a release is only cut for **significant app updates**. Small fixes are batched into the next release instead of shipping a new version for every detail.
+> **Versioning:** future releases are only published for **significant app updates**, moving up by **0.2** — 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 … — so the Releases page stays uncluttered. Small fixes are batched into the next release. Each future build checks GitHub on launch and prompts older installs when a newer release exists.
 
-### What's new in 0.9
+### What's included in 0.1
 
-- **In-app update prompt** — `Sources/Services/UpdateChecker.swift` + `Sources/Views/UpdatePopupView.swift`:
-  - At launch (and when returning to the app, throttled to once every 30 minutes) Veyra asks GitHub for the latest release (`api.github.com/repos/JohnThe3rd-naaep/veyra/releases/latest`) and compares it numerically with the installed version.
-  - If GitHub has a newer release, a modal popup appears after the launch screen: **"Veyra <version> is out"**, Installed → Latest version chips, and **Get the Update on GitHub**, which opens Safari on the latest `Veyra-<version>.ipa` download from GitHub (falls back to the release page if there is no IPA asset). **Later** hides it for this session; **Skip This Version** stops prompting for that exact version (newer versions still prompt).
-  - **Settings → About → Check for Updates** runs the check on demand and reports "You're on the latest version" or a connection error inline.
-  - Note: the checker ships in 0.9 onward, so 0.9+ installs will prompt automatically as soon as a newer release (for example 1.1) is published. Older builds (0.7 and earlier) don't contain the checker yet.
-- **Settings scrolling performance** — removed the per-card shadow from `GlowCard` (solid surface + hairline border is much cheaper to composite), switched the Settings scroll content to a `LazyVStack` so cards are built only as they scroll into view, and the colour-shader preview now debounces slider changes (140 ms), renders at 480×225 and is cached per preset + strength with `NSCache`.
-- Version `0.9.0`.
-
-### What's new in 0.7
-
-This release rolls up every significant change made since 0.5:
-
-- **Video colour shaders** — colour grading applied on top of video playback (`Sources/Services/VideoColorShader.swift`) to make anime and movies look more vibrant:
-  - Seven presets: **Original**, **Vibrant** (default at 70%), **Anime Pop**, **Cinema**, **Warm Glow**, **Cool Night**, **Soft HDR**.
-  - GPU colour pipeline — `CIVibrance`, `CIColorControls`, `CITemperatureAndTint`, `CIExposureAdjust`, `CISharpenLuminance` — applied per frame through `AVVideoComposition(asset:applyingCIFiltersWithHandler:)`.
-  - **In-player panel**: the colour button in the player opens a panel to switch presets and drag a strength slider (0–100%) live while keeping the playback position. Streams that reject custom compositions (some HLS playlists) fall back to original colours and say so.
-  - **Settings → Video Colour Shader**: preset chips, strength slider and a live sample-scene preview; stored under `videoShaderID` / `videoShaderStrength`.
-- **Design refresh** — calmer near-black `#07060B` canvas with two faint violet light leaks; the animated aurora background shader (`Aurora.metal`) and its toggle are gone; SF Pro typography everywhere (rounded font removed); restrained `#7C5CFF` accent, solid `#121118` surfaces with hairline borders, glow limited to primary actions and the brand mark; cleaner Home hero, poster cards, chips, buttons, tab bar, Settings, launch overlay and Extensions rows.
-- **Detail page layout fix** — scroll content is pinned to the exact viewport width with `GeometryReader` + `.frame(width: contentWidth)`, so no child can stretch the detail screen wider than the display; the **Watch / Stream** and **Library** buttons (and the Archive **Play Free** / **Download** row) get explicit half-width frames so they always fit on one row with visible labels and full tap targets.
-- **Extension repository manager** — **Settings → Extensions → Manage Extensions** with **Available / Installed / Repositories** tabs: add GitHub-hosted (or any HTTPS) repositories, fetch and validate their JSON manifests with `URLSession`, install / update / uninstall, enable / disable, refresh (single or all), remove with confirmation, de-duplicate extension ids across repositories, compare numeric versions, and inspect details plus declared API endpoints. Declarative only — manifests are stored as data; no downloaded Swift code, scripts or binaries are executed.
-  - Hosted sample repository: `https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json` (Public Domain Films, TMDB Metadata, AniList Anime).
-- **Free catalog (Internet Archive)** — key-free public-domain / Creative Commons film catalog: **Free Public Domain Films** rail on Home, **Free** filter in Search (the **All** filter mixes anime, TMDB and free films), and a **Free Streams & Downloads** section on archive detail pages with per-file **Play Free** / **Download**, licence badge and archive.org / licence links.
-- **Launch screen** — opening Veyra shows the "V" logo and wordmark, a brief loading state, then a **Join our Discord server** card, the credits card (*"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*) and **Continue to Veyra** / ✕ dismiss buttons.
-  - **Settings → Community**: save a Discord invite link (`discordInviteURL`), toggle **Show launch screen**, and **Preview Launch Screen**.
-- **Providers, Sources & Sites copy cleanup** — licence/disclaimer wording removed from the UI and docs; feature names are **Providers**, **Sources & Info**, **Supported Sites**; identifiers are `StreamingService`, `StreamingProvider`, `LinkInspector.services`.
-- Version `0.7.0`.
-
-### What's new in 0.5
-
-- **Glass interface** — cards, chips, buttons, icon buttons, score badges, the detail action row and the tab bar now use blurred ultra-thin materials with gradient specular borders and soft violet glow.
-- **Animated aurora Metal shader** — the app background is rendered by `Sources/Theme/Aurora.metal` (`[[stitchable]] veyraAurora`): three drifting violet glow blobs with shimmering ribbons, animated through SwiftUI's `TimelineView` + `.colorEffect`. Pauses automatically with Reduce Motion and can be switched off in Settings → Appearance → *Animated aurora shader*.
-- **New logo & app icon** — a glassy violet tile with a glowing gradient "V" mark (`VeyraGlyph` in-app, regenerated 1024px icon via `scripts/make-icon.ps1`), plus a new "VEYRA · STREAM LIBRARY" wordmark.
-- **Redesigned Settings tab** — glass hero card with the new glyph and live stat tiles (titles, downloads, providers, TMDB on/off), section cards with icon chips, the new Appearance toggle, and a Credits card + signature at the bottom crediting **@JohnThe3rd-naaep**.
-- **Series detail fixes** — the Library `Menu` that could stretch the action row past the screen edge and swallow taps was replaced by a normal glass button that opens a status dialog; detail content is width-constrained; backdrops use a new `BackdropImage` (real banner when present, blurred poster fallback otherwise) so banners are no longer stretched.
-- Versioning reset: the previous release is now **v0.1**; this release is **v0.5** (`MARKETING_VERSION 0.5.0`).
+- **Anime + movies + series + free films in one library** — AniList for anime (no key), TMDB for movies & TV series (your own free API key in Settings), and the Internet Archive for public-domain / Creative Commons films (no key). Home rails, Continue Watching, search filters (**All / Anime / Movies / Series / Free**) and genre chips, local Library with statuses and season/episode/movie progress tracking.
+- **Video colour shaders** — colour grading applied on top of video playback (`Sources/Services/VideoColorShader.swift`) to make anime and movies look more vibrant: **Original, Vibrant** (default 70%), **Anime Pop, Cinema, Warm Glow, Cool Night, Soft HDR**. A colour button in the player opens a panel to switch presets and drag a strength slider live; **Settings → Video Colour Shader** has preset chips, a strength slider and a live sample preview. Streams that reject custom compositions fall back to original colours and say so.
+- **Player, downloads & direct links** — built-in AVPlayer with progress saving, background downloads with pause/resume, and the **Open a Link** screen for streaming-site pages (in-app browser) and direct `.mp4` / `.mov` / `.m4v` / `.m3u8` links. Seed the Internet Archive **Free Streams & Downloads** section with per-file **Play Free** / **Download**.
+- **Detail page** — banner + poster with `BackdropImage` (blurred-poster fallback), stats, expandable synopsis, Library button + status dialog, Where to Watch official links, **Find on Your Providers**, Streams & Downloads, official anime episode links, More Like This. Content is pinned to the viewport width and the action buttons use explicit half-width frames so the page can never stretch wider than the screen.
+- **Providers** — **Settings → Providers → Manage Providers**: add/edit/delete streaming sites as plain JSON search-URL templates, import/export a provider pack (`providers.example.json`), restore defaults, and open each site's search from any detail page.
+- **Extensions** — **Settings → Extensions → Manage Extensions** with **Available / Installed / Repositories** tabs: add GitHub-hosted (or any HTTPS) extension repositories, fetch & validate JSON manifests, install/update/uninstall, enable/disable, refresh, remove, duplicate + version handling, and details with declared API endpoints. Declarative only — no downloaded Swift code, scripts or binaries are executed. Hosted sample repo: `https://raw.githubusercontent.com/JohnThe3rd-naaep/veyra/main/examples/extension-repo/repository.json`.
+- **Design** — near-black `#07060B` canvas with two faint violet light leaks, SF Pro typography, solid `#121118` surfaces with hairline borders, a restrained `#7C5CFF` accent, glow limited to primary actions and the brand mark, a quiet solid tab bar, and the "V" tile logo / app icon.
+- **Launch screen** — "V" logo + wordmark, brief loading state, **Join our Discord server** card, credits card (*"Thank you to Kyuuuz for the design 💗"*, *"Thank you to JohnThe3rd 💗"*, *"For updates, join the Discord server."*) and **Continue to Veyra** / ✕ to dismiss. **Settings → Community** manages the Discord invite, the launch-screen toggle and a preview.
+- **Update prompt (dormant until a newer release ships)** — `UpdateChecker` compares the installed version with GitHub's latest release; when a newer version exists, a popup after the launch screen offers **Get the Update on GitHub** (opens the latest IPA download), **Later** and **Skip This Version**. **Settings → About → Check for Updates** runs it on demand.
+- **Settings** — profile header with plain stats, Video Colour Shader, Movies & Series (TMDB key), Providers, Extensions, Community, Downloads, Library, Sources & Info, About, Credits. Lazy card list, flat cards and a cached shader preview keep scrolling smooth.
 
 How Veyra works:
 
@@ -329,22 +304,19 @@ This project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ### Download from Releases
 
-Every tagged version is attached to the [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) as **`Veyra-<version>.ipa`** — the file name matches the release number. Releases follow the 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 scheme and are only cut for significant updates. Every IPA is unsigned and needs to be signed with your own Apple developer account:
+The [Releases page](https://github.com/JohnThe3rd-naaep/veyra/releases) holds a single release:
 
-- **v0.9 (latest):** in-app update prompt (opens the latest GitHub download) + Settings scrolling performance fix — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.9)
-- **v0.7:** consolidated update since 0.5 — video colour shaders, design refresh, extension repository manager, Internet Archive free catalog, launch screen, detail layout fix — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.7)
-- **v0.5:** new logo, Settings redesign, detail fixes — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.5)
-- **v0.1:** initial release (anime + movies/series, providers, downloads) — [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1)
+- **v0.1 — Initial release** (everything listed under *What's included in 0.1*): [release page](https://github.com/JohnThe3rd-naaep/veyra/releases/tag/v0.1) · `Veyra-0.1.ipa`
 
-Download the IPA straight from there and sign it (see below).
+Future releases will only be added for significant updates, numbered 0.1 → 0.3 → 0.5 → 0.7 → 0.9 → 1.1 …, each with a `Veyra-<version>.ipa` asset. Every IPA is unsigned and needs to be signed with your own Apple developer account. Download it straight from there and sign it (see below).
 
 ### Option A — GitHub Actions (no Mac needed)
 
 1. Push to `main`/`master`, or open **Actions → Build unsigned IPA → Run workflow**.
-2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.7.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
+2. When the run finishes, download the **`Veyra-ipa`** artifact from the run's summary page. GitHub wraps artifacts in a zip, so unzip it to get `Veyra-<version>.ipa` (for example `Veyra-0.1.ipa`, taken from `MARKETING_VERSION` in `project.yml`).
 3. Or use the release asset, which is the same IPA without the extra zip.
 
-The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.7.0` → `Veyra-0.7.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
+The workflow runs on `macos-15`, installs XcodeGen via Homebrew, builds with `CODE_SIGNING_ALLOWED=NO`, packages `Payload/Veyra.app` into `Veyra-<version>.ipa` (e.g. `MARKETING_VERSION 0.1.0` → `Veyra-0.1.ipa`), uploads it as the `Veyra-ipa` artifact, and uploads `xcodebuild.log` so build errors are easy to inspect.
 
 ### Option B — Build on a Mac
 
@@ -355,7 +327,7 @@ cd veyra
 bash scripts/build-unsigned-ipa.sh
 ```
 
-The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.7.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
+The script installs XcodeGen if needed, runs `xcodegen generate`, builds a Release device binary with code signing disabled, and writes `Veyra-<version>.ipa` (for example `Veyra-0.1.ipa`) in the project root. `xcodebuild` logs are saved to `xcodebuild.log`.
 
 If you prefer Xcode's UI, run `xcodegen generate && open Veyra.xcodeproj`. To install straight from Xcode instead of producing an IPA, pick your team under **Signing & Capabilities** and run on your device.
 
